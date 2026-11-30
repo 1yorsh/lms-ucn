@@ -12,7 +12,8 @@ import { PrismaClient, type TipoContenido, type EstadoModulo } from "@prisma/cli
 import bcrypt from "bcryptjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CONTENIDO, MODULO_SIGUIENTE, VIDEO_DEMO } from "./seed-data";
+import { CONTENIDO, VIDEO_DEMO } from "./seed-data";
+import { cargarModulos } from "./modulos/cargar";
 
 const prisma = new PrismaClient();
 export const PASSWORD_DEMO = "Lms2026!";
@@ -102,12 +103,13 @@ async function main() {
   const modulosCsv = leerCsv("LMS_Modulos.csv");
   const moduloPorSpId = new Map<number, number>();
   for (const [idx, m] of modulosCsv.entries()) {
-    const esPlaceholder = !valor(m.Title);
+    // Las filas sin título ([COMPLETAR_...]) se omiten: esos módulos vienen de prisma/modulos/.
+    if (!valor(m.Title)) continue;
     const creado = await prisma.modulo.create({
       data: {
         codigo: m.CodigoModulo,
-        title: esPlaceholder ? MODULO_SIGUIENTE.title : m.Title,
-        descripcion: valor(m.Descripcion) ?? (esPlaceholder ? MODULO_SIGUIENTE.descripcion : null),
+        title: m.Title,
+        descripcion: valor(m.Descripcion),
         orden: Number(m.Orden) || idx + 1,
         estado: (m.Estado === "Publicado" ? "Publicado" : "Borrador") as EstadoModulo,
         bloqueoSecuencial: true,
@@ -153,29 +155,9 @@ async function main() {
     itemPorPrefijo.set(prefijo(it.Title), creado.id);
   }
 
-  // ---------- MOD-03 (borrador): lección de ejemplo ----------
-  const mod3 = await prisma.modulo.findFirst({ where: { estado: "Borrador" }, orderBy: { orden: "asc" } });
-  if (mod3 && (await prisma.leccion.count({ where: { moduloId: mod3.id } })) === 0) {
-    for (const [i, l] of MODULO_SIGUIENTE.lecciones.entries()) {
-      const leccion = await prisma.leccion.create({
-        data: { moduloId: mod3.id, subgrupo: l.subgrupo, title: l.title, objetivo: l.objetivo, orden: i + 1 },
-      });
-      for (const [j, it] of l.items.entries()) {
-        await prisma.itemContenido.create({
-          data: {
-            moduloId: mod3.id,
-            leccionId: leccion.id,
-            title: it.title,
-            tipoContenido: it.tipo,
-            duracionMin: it.duracion,
-            orden: j + 1,
-            urlVideo: it.tipo === "Video" ? VIDEO_DEMO : null,
-            contenidoHtml: CONTENIDO[`M3-${prefijo(it.title)}`]?.html ?? null,
-          },
-        });
-      }
-    }
-  }
+  // ---------- Módulos 1 a 4 (prisma/modulos/): MÓD 1, 3 y 4 completos + desafío final del MÓD 2 ----------
+  console.log("→ Cargando módulos del curso…");
+  await cargarModulos(prisma, { estadoNuevo: PRODUCCION ? "Borrador" : "Publicado" });
 
   // ---------- Progreso de prueba (sólo local) ----------
   if (!PRODUCCION) {

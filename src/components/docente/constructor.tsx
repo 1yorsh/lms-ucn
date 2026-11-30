@@ -392,8 +392,8 @@ function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
 
       {tipo === "Video" && (
         <>
-          <Field label="URL del video" hint={url ? (fuente.tipo === "invalido" ? "⚠ URL no válida" : `Detectado: ${{ youtube: "YouTube", vimeo: "Vimeo", archivo: "archivo de video directo" }[fuente.tipo]}`) : "Acepta .mp4 directo o enlaces de YouTube / Vimeo"}>
-            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=… o https://…/video.mp4" type="url" required />
+          <Field label="URL del video" hint={url ? (fuente.tipo === "invalido" ? "⚠ URL no válida" : `Detectado: ${{ youtube: "YouTube", vimeo: "Vimeo", archivo: "archivo de video directo" }[fuente.tipo]}`) : "Acepta .mp4 directo, enlaces de YouTube / Vimeo o videos de la plataforma (/videos/…)"}>
+            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=… o /videos/capi/video.mp4" type="text" required />
           </Field>
           <Field label="Descripción bajo el video (opcional)">
             <HtmlEditor value={html} onChange={setHtml} rows={5} placeholder="Resumen o guion de la cápsula…" />

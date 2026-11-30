@@ -8,6 +8,7 @@ import { sesionDocente } from "@/lib/auth-guards";
 import { sanitizarHtml } from "@/lib/sanitize";
 import { resolverActividad } from "@/lib/actividad";
 import { quizSchema } from "@/lib/quiz";
+import { esRutaLocal } from "@/lib/video";
 import type { ActionResult } from "../types";
 
 type Entidad = "modulo" | "leccion" | "item";
@@ -95,8 +96,8 @@ const itemSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.tipoContenido === "Video") {
-      const ok = !!v.urlVideo && /^https?:\/\/\S+$/i.test(v.urlVideo);
-      if (!ok) ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "Ingresa una URL de video válida (https://…)" });
+      const ok = !!v.urlVideo && (/^https?:\/\/\S+$/i.test(v.urlVideo) || esRutaLocal(v.urlVideo));
+      if (!ok) ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "Ingresa una URL de video válida (https://… o /videos/…)" });
     }
     if (v.tipoContenido === "ActividadHTML" && v.urlVideo && !resolverActividad(v.urlVideo)) {
       ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "La actividad interactiva debe ser /actividades/… o un enlace https://…" });
