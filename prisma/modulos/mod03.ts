@@ -4,7 +4,7 @@
  * Clase 8 (Plan de gestión de cambio) y Clase 10 (Clima y cultura organizacional, caso Producciones Sigma).
  * Resultados de aprendizaje 5 y 6 del programa.
  */
-import { p, type ModuloDef } from "./tipos";
+import { p, VIDEOS, type ModuloDef } from "./tipos";
 
 export const MOD03: ModuloDef = {
   codigo: "MOD-03",
@@ -21,8 +21,9 @@ export const MOD03: ModuloDef = {
       title: "Lección 1: Motivación y conducta humana",
       objetivo: "Explicar qué es la motivación, cómo se origina la conducta humana y aplicar las principales teorías de motivación.",
       items: [
+        { title: "1.1 Cápsula: Motivación, el motor invisible", tipo: "Video", duracion: 4, video: VIDEOS.m3motivacion },
         {
-          title: "1.1 Lectura: ¿Qué nos motiva a trabajar?",
+          title: "1.2 Lectura: ¿Qué nos motiva a trabajar?",
           tipo: "Lectura",
           duracion: 4,
           html: `<h2>Motivación</h2>
@@ -45,7 +46,7 @@ export const MOD03: ModuloDef = {
 <blockquote>Recuerda la conducta organizacional del Módulo 1: cuando organización y personas se entienden, el resultado es la productividad. La motivación es el motor de esa ecuación.</blockquote>`,
         },
         {
-          title: "1.2 Lectura: Las teorías de la motivación",
+          title: "1.3 Lectura: Las teorías de la motivación",
           tipo: "Lectura",
           duracion: 6,
           html: `<h2>Teorías de la motivación</h2>
@@ -64,7 +65,7 @@ export const MOD03: ModuloDef = {
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Comportamiento organizacional</em>, cap. 9; Robbins, <em>Comportamiento organizacional</em>, caps. 6, 7 y 17.</p>`,
         },
         {
-          title: "1.3 Actividad: ¿Qué teoría lo explica?",
+          title: "1.4 Actividad: ¿Qué teoría lo explica?",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Identifica el concepto o la teoría de motivación que mejor explica cada situación.</p>`,
@@ -86,8 +87,9 @@ export const MOD03: ModuloDef = {
       title: "Lección 2: Clima, cultura y resistencia al cambio",
       objetivo: "Diferenciar clima y cultura organizacional, reconocer tipos de cultura y las causas de la resistencia al cambio, y cómo reducirla.",
       items: [
+        { title: "2.1 Cápsula: Clima, cultura y resistencia al cambio", tipo: "Video", duracion: 4, video: VIDEOS.m3climaCultura },
         {
-          title: "2.1 Lectura: Clima y cultura organizacional",
+          title: "2.2 Lectura: Clima y cultura organizacional",
           tipo: "Lectura",
           duracion: 5,
           html: `<h2>Clima vs. cultura</h2>
@@ -112,7 +114,7 @@ export const MOD03: ModuloDef = {
 </table>`,
         },
         {
-          title: "2.2 Lectura: La resistencia al cambio",
+          title: "2.3 Lectura: La resistencia al cambio",
           tipo: "Lectura",
           duracion: 3,
           html: `<h2>Resistencia al cambio</h2>
@@ -130,7 +132,7 @@ export const MOD03: ModuloDef = {
 <blockquote>Conecta con el Módulo 1: el gestor que acompaña este proceso ejerce el rol de <strong>agente de cambio</strong>.</blockquote>`,
         },
         {
-          title: "2.3 Actividad: Clima, cultura y resistencia",
+          title: "2.4 Actividad: Clima, cultura y resistencia",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Clasifica cada situación.</p>`,
@@ -152,8 +154,9 @@ export const MOD03: ModuloDef = {
       title: "Lección 3: Desarrollo organizacional y modelo de Lewin",
       objetivo: "Comprender el desarrollo organizacional, el modelo de cambio de Kurt Lewin y construir un diagrama de campo de fuerzas.",
       items: [
+        { title: "3.1 Cápsula: Desarrollo organizacional y modelo de Lewin", tipo: "Video", duracion: 4, video: VIDEOS.m3lewin },
         {
-          title: "3.1 Lectura: Desarrollo organizacional y modelo de Lewin",
+          title: "3.2 Lectura: Desarrollo organizacional y modelo de Lewin",
           tipo: "Lectura",
           duracion: 5,
           html: `<h2>Desarrollo organizacional (DO)</h2>
@@ -176,7 +179,7 @@ export const MOD03: ModuloDef = {
 <p>Durante todo el proceso actúa el <strong>agente de cambio</strong>.</p>`,
         },
         {
-          title: "3.2 Lectura: El diagrama de campo de fuerzas",
+          title: "3.3 Lectura: El diagrama de campo de fuerzas",
           tipo: "Lectura",
           duracion: 4,
           html: `<h2>Diagrama de campo de fuerzas (Kurt Lewin)</h2>
@@ -195,7 +198,7 @@ export const MOD03: ModuloDef = {
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Comportamiento organizacional</em>, caps. 14 y 15; Robbins, cap. 1.</p>`,
         },
         {
-          title: "3.3 Actividad: Lewin y campo de fuerzas",
+          title: "3.4 Actividad: Lewin y campo de fuerzas",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Aplica el modelo de Lewin y el diagrama de campo de fuerzas.</p>`,
@@ -218,8 +221,9 @@ export const MOD03: ModuloDef = {
       title: "Lección 4: El plan de gestión del cambio",
       objetivo: "Reconocer los modelos de cambio organizacional y estructurar un plan de gestión del cambio por fases.",
       items: [
+        { title: "4.1 Cápsula: El plan de gestión del cambio, paso a paso", tipo: "Video", duracion: 3, video: VIDEOS.m3planCambio },
         {
-          title: "4.1 Lectura: Modelos y plan de gestión del cambio",
+          title: "4.2 Lectura: Modelos y plan de gestión del cambio",
           tipo: "Lectura",
           duracion: 6,
           html: `<h2>Modelos de cambio organizacional</h2>
@@ -256,7 +260,7 @@ export const MOD03: ModuloDef = {
 <blockquote>Muy importante: un buen plan responde <strong>¿cómo hacemos el cambio?</strong> Su estructura se adapta a cada organización y debe ser flexible ante lo inesperado.</blockquote>`,
         },
         {
-          title: "4.2 Actividad: Arma el plan de cambio",
+          title: "4.3 Actividad: Arma el plan de cambio",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Ubica cada acción en la fase correcta del plan de gestión del cambio.</p>`,

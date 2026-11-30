@@ -54,4 +54,14 @@ export const VIDEOS = {
   quintaDisciplina: "/videos/capi/06-quinta-disciplina.mp4",
   procesosConducta: "/videos/capi/07-procesos-y-conducta.mp4",
   porras: "/videos/capi/08-modelo-jerry-porras.mp4",
+  // Módulo 3
+  m3motivacion: "/videos/mod-03/capsula-1-1.mp4",
+  m3climaCultura: "/videos/mod-03/capsula-2-1.mp4",
+  m3lewin: "/videos/mod-03/capsula-3-1.mp4",
+  m3planCambio: "/videos/mod-03/capsula-4-1.mp4",
+  // Módulo 4
+  m4funciones: "/videos/mod-04/capsula-1-1.mp4",
+  m4integracion: "/videos/mod-04/capsula-2-1.mp4",
+  m4retencion: "/videos/mod-04/capsula-2-2.mp4",
+  m4descriptor: "/videos/mod-04/capsula-4-1.mp4",
 } as const;
