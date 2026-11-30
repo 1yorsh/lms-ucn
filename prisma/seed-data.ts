@@ -9,23 +9,6 @@ import type { Pregunta } from "../src/lib/quiz";
 // Vídeo de muestra CC0 (MDN). Reemplazar por las cápsulas reales (.mp4 o YouTube).
 export const VIDEO_DEMO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
 
-export const MODULO_SIGUIENTE = {
-  title: "Diagnóstico de la Solución",
-  descripcion:
-    "Transformar la jerarquía de objetivos en alternativas de intervención y evaluar su viabilidad para la Gestión de Capital Humano.",
-  lecciones: [
-    {
-      subgrupo: "Parte A: De objetivos a alternativas",
-      title: "Lección 1: Análisis de alternativas de intervención",
-      objetivo: "Identificar y comparar alternativas de solución a partir de la jerarquía de objetivos.",
-      items: [
-        { title: "1.1 Cápsula: De la jerarquía de objetivos a las alternativas", tipo: "Video" as const, duracion: 4 },
-        { title: "1.2 Lectura: Criterios de viabilidad técnica, económica y social", tipo: "Lectura" as const, duracion: 3 },
-      ],
-    },
-  ],
-};
-
 export const CONTENIDO: Record<string, { html?: string; quiz?: Pregunta[] }> = {
   // ---------- Lección 1 ----------
   "1.1": {
@@ -174,12 +157,5 @@ export const CONTENIDO: Record<string, { html?: string; quiz?: Pregunta[] }> = {
 </ul>
 <blockquote>Ejemplo: "Docentes con bajo dominio de herramientas digitales" → "Docentes con dominio adecuado de herramientas digitales".</blockquote>
 <p>Revisa la lógica de abajo hacia arriba: si se logran los medios, ¿se alcanza el objetivo? Si se alcanza el objetivo, ¿se logran los fines?</p>`,
-  },
-  // ---------- MOD-03 ----------
-  "M3-1.1": {
-    html: `<p>Cómo pasar de los medios de la jerarquía de objetivos a alternativas de intervención concretas.</p>`,
-  },
-  "M3-1.2": {
-    html: `<h2>Criterios de viabilidad</h2><ul><li><strong>Técnica:</strong> ¿existen las capacidades y herramientas?</li><li><strong>Económica:</strong> ¿el costo es razonable frente al beneficio?</li><li><strong>Social:</strong> ¿cuenta con el apoyo de las personas involucradas?</li></ul>`,
   },
 };

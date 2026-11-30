@@ -218,25 +218,29 @@ Vercel detecta el push a `main` y despliega en 1 a 3 minutos. Si abres un Pull R
 > **Settings → Environment Variables**. Para probar sin tocar datos reales, crea una rama de base de datos en Neon
 > (**Branches → Create branch**) y asígnala sólo al entorno *Preview*.
 
-### 6.5 Cambios en la base de datos (nuevas columnas o tablas)
+### 6.5 Cargar o actualizar los módulos del curso
+
+El contenido de los módulos 1 a 4 (lecciones, lecturas, actividades y desafíos finales) está en `prisma/modulos/`.
+Para llevarlo a producción:
+
+```bash
+npm run prod:modulos -- --validar            # sólo revisa el contenido
+npm run prod:modulos                         # crea los módulos que falten (quedan en Borrador)
+npm run prod:modulos -- --excluir MOD-02     # igual, pero sin tocar el contenido del MÓD 2
+npm run prod:modulos -- --publicar           # además, deja todos los módulos publicados
+```
+
+- Un módulo nuevo se crea en **Borrador**: revísalo en el Constructor y publícalo desde ahí.
+- Si un módulo ya tiene **progreso de estudiantes**, el script no lo modifica (salvo `--forzar`, que borra ese progreso).
+- El MÓD 2 sólo recibe su lección de desafío final si no la tiene; nunca se borra su contenido.
+- Los videos de Capi del MÓD 1 están en `public/videos/capi/` y se ven una vez desplegado el código.
+
+### 6.6 Cambios en la base de datos (nuevas columnas o tablas)
 
 1. Edita `prisma/schema.prisma` en tu PC.
 2. Ejecuta `npm run db:migrate -- --name descripcion_del_cambio` contra tu base local (Docker).
 3. Haz commit de la carpeta `prisma/migrations/` nueva y luego `git push`.
 4. El build de Vercel ejecuta `prisma migrate deploy` y la aplica en Neon automáticamente.
-
-### 6.6 Cargar o actualizar los módulos del curso
-
-El contenido de los módulos 1, 3 y 4 (y el desafío en cascada que se agrega al módulo 2) está en `prisma/modulos/`. Para cargarlo en producción, desde la carpeta del proyecto en tu PC:
-
-```powershell
-npm.cmd run prod:modulos
-```
-
-- Crea los módulos que no existen y reemplaza los que todavía no tienen avance de estudiantes.
-- Si un módulo ya tiene avance, no lo toca. Para reemplazarlo igual (se pierde ese avance): `npm.cmd run prod:modulos -- --forzar`.
-- Para cargarlos sin publicar: `npm.cmd run prod:modulos -- --borrador`.
-- Es seguro ejecutarlo varias veces: no duplica ítems. Ojo: si editaste un módulo en el Constructor y vuelves a ejecutarlo antes de que tenga avance, se reemplaza por la versión de `prisma/modulos/`.
 
 ### 6.7 Respaldos
 

@@ -1,0 +1,151 @@
+/**
+ * Carga los módulos definidos en prisma/modulos/*.ts en la base de datos.
+ * Lo usan el seed (bases nuevas) y `npm run modulos` / `npm run prod:modulos` (bases existentes).
+ *
+ * Reglas de seguridad:
+ *  - modo "completo": si el módulo ya existe y algún estudiante tiene progreso en él,
+ *    NO se toca (salvo con `forzar`). Si no hay progreso, se reemplazan sus lecciones.
+ *  - modo "agregar": sólo agrega lecciones nuevas (por título) y aplica parches puntuales;
+ *    nunca borra contenido ni progreso.
+ *  - El estado (Borrador/Publicado) de un módulo existente no se cambia, salvo con `publicar`.
+ */
+import type { EstadoModulo, PrismaClient } from "@prisma/client";
+import { quizSchema } from "../../src/lib/quiz";
+import type { LeccionDef, ModuloDef } from "./tipos";
+import { MOD01 } from "./mod01";
+import { MOD02 } from "./mod02-desafio";
+import { MOD03 } from "./mod03";
+import { MOD04 } from "./mod04";
+
+export const MODULOS: ModuloDef[] = [MOD01, MOD02, MOD03, MOD04];
+
+export interface OpcionesCarga {
+  /** Estado de los módulos que se crean desde cero. */
+  estadoNuevo?: EstadoModulo;
+  /** Publica todos los módulos cargados (incluidos los existentes). */
+  publicar?: boolean;
+  /** Reemplaza módulos "completo" aunque tengan progreso de estudiantes (se pierde ese progreso). */
+  forzar?: boolean;
+  /** Códigos de módulos que no se deben tocar (p. ej. un módulo publicado que se revisará después). */
+  excluir?: string[];
+  log?: (msg: string) => void;
+}
+
+/** Revisa que cada cuestionario tenga el formato que espera la plataforma. */
+export function validarModulos(modulos = MODULOS) {
+  const errores: string[] = [];
+  for (const m of modulos)
+    for (const l of m.lecciones)
+      for (const it of l.items) {
+        if (it.tipo === "ActividadHTML") {
+          const r = quizSchema.safeParse(it.quiz ?? []);
+          if (!r.success || !it.quiz?.length) errores.push(`${m.codigo} · ${it.title}: cuestionario inválido o vacío`);
+        }
+        if (it.tipo === "Video" && !it.video) errores.push(`${m.codigo} · ${it.title}: video sin URL`);
+        if (it.tipo === "Lectura" && !it.html) errores.push(`${m.codigo} · ${it.title}: lectura sin contenido`);
+      }
+  return errores;
+}
+
+async function crearLeccion(prisma: PrismaClient, moduloId: number, l: LeccionDef, orden: number) {
+  const leccion = await prisma.leccion.create({
+    data: { moduloId, subgrupo: l.subgrupo, title: l.title, objetivo: l.objetivo, orden },
+  });
+  for (const [j, it] of l.items.entries()) {
+    await prisma.itemContenido.create({
+      data: {
+        moduloId,
+        leccionId: leccion.id,
+        title: it.title,
+        tipoContenido: it.tipo,
+        duracionMin: it.duracion,
+        orden: j + 1,
+        urlVideo: it.tipo === "Video" ? it.video ?? null : null,
+        contenidoHtml: it.html ?? null,
+        datosJson: it.tipo === "ActividadHTML" ? (it.quiz ?? []) : undefined,
+      },
+    });
+  }
+  return leccion;
+}
+
+export async function cargarModulos(prisma: PrismaClient, opciones: OpcionesCarga = {}) {
+  const log = opciones.log ?? console.log;
+  const errores = validarModulos();
+  if (errores.length) throw new Error("Contenido inválido:\n  " + errores.join("\n  "));
+
+  const resumen: { codigo: string; accion: string }[] = [];
+  for (const def of MODULOS) {
+    const existente = await prisma.modulo.findUnique({ where: { codigo: def.codigo } });
+    if (opciones.excluir?.includes(def.codigo)) {
+      // Sólo se ajusta su posición en el curso, sin tocar contenido ni estado.
+      if (existente && existente.orden !== def.orden) await prisma.modulo.update({ where: { id: existente.id }, data: { orden: def.orden } });
+      resumen.push({ codigo: def.codigo, accion: "excluido (contenido sin cambios)" });
+      continue;
+    }
+    const datosBase = {
+      title: def.title,
+      descripcion: def.descripcion,
+      orden: def.orden,
+      leccionesReqDesafio: def.leccionesReqDesafio,
+      bloqueoSecuencial: true,
+    };
+
+    if (def.modo === "agregar" && existente) {
+      // Sólo suma lo nuevo: no se cambia título ni se borra nada.
+      await prisma.modulo.update({
+        where: { id: existente.id },
+        data: {
+          orden: def.orden,
+          leccionesReqDesafio: def.leccionesReqDesafio,
+          ...(opciones.publicar ? { estado: "Publicado" as const } : {}),
+        },
+      });
+      const lecciones = await prisma.leccion.findMany({ where: { moduloId: existente.id } });
+      let maxOrden = Math.max(0, ...lecciones.map((l) => l.orden));
+      let agregadas = 0;
+      for (const l of def.lecciones) {
+        if (lecciones.some((x) => x.title === l.title)) continue;
+        await crearLeccion(prisma, existente.id, l, ++maxOrden);
+        agregadas++;
+      }
+      let parches = 0;
+      for (const pa of def.parches ?? []) {
+        const items = await prisma.itemContenido.findMany({ where: { moduloId: existente.id, title: { startsWith: `${pa.prefijo} ` } } });
+        for (const it of items) {
+          await prisma.itemContenido.update({
+            where: { id: it.id },
+            data: { ...(pa.video ? { urlVideo: pa.video } : {}), ...(pa.title ? { title: pa.title } : {}) },
+          });
+          parches++;
+        }
+      }
+      resumen.push({ codigo: def.codigo, accion: `existente: +${agregadas} lección(es), ${parches} píldora(s) actualizada(s)` });
+      continue;
+    }
+
+    if (existente) {
+      const progresos = await prisma.progresoEstudiante.count({ where: { moduloId: existente.id } });
+      if (progresos > 0 && !opciones.forzar) {
+        resumen.push({ codigo: def.codigo, accion: `SIN CAMBIOS: tiene ${progresos} registro(s) de progreso (usa --forzar para reemplazar)` });
+        continue;
+      }
+      await prisma.leccion.deleteMany({ where: { moduloId: existente.id } }); // borra también sus píldoras (cascade)
+      await prisma.modulo.update({
+        where: { id: existente.id },
+        data: { ...datosBase, ...(opciones.publicar ? { estado: "Publicado" as const } : {}) },
+      });
+      for (const [i, l] of def.lecciones.entries()) await crearLeccion(prisma, existente.id, l, i + 1);
+      resumen.push({ codigo: def.codigo, accion: `reemplazado (${def.lecciones.length} lecciones, estado ${opciones.publicar ? "Publicado" : existente.estado})` });
+      continue;
+    }
+
+    const estado: EstadoModulo = opciones.publicar ? "Publicado" : opciones.estadoNuevo ?? "Borrador";
+    const creado = await prisma.modulo.create({ data: { codigo: def.codigo, ...datosBase, estado } });
+    for (const [i, l] of def.lecciones.entries()) await crearLeccion(prisma, creado.id, l, i + 1);
+    resumen.push({ codigo: def.codigo, accion: `creado (${def.lecciones.length} lecciones, estado ${estado})` });
+  }
+
+  for (const r of resumen) log(`  ${r.codigo}: ${r.accion}`);
+  return resumen;
+}

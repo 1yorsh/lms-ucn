@@ -16,11 +16,11 @@
     "db:reseed": "prisma db seed -- --reset",
     "db:reset": "prisma migrate reset --force",
     "usuario": "tsx scripts/usuario.ts",
-    "modulos": "tsx scripts/importar-modulos.ts",
+    "modulos": "tsx scripts/modulos.ts",
     "prod:migrate": "dotenv --no-expand -e .env.produccion -- prisma migrate deploy",
     "prod:seed": "dotenv --no-expand -e .env.produccion -- prisma db seed -- --produccion",
     "prod:usuario": "dotenv --no-expand -e .env.produccion -- tsx scripts/usuario.ts",
-    "prod:modulos": "dotenv --no-expand -e .env.produccion -- tsx scripts/importar-modulos.ts",
+    "prod:modulos": "dotenv --no-expand -e .env.produccion -- tsx scripts/modulos.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {
