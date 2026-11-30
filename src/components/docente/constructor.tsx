@@ -12,6 +12,7 @@ import { eliminar, guardarItem, guardarLeccion, guardarModulo, mover } from "@/s
 import type { ActionResult, ItemConstructor, LeccionConstructor, ModuloConstructor } from "@/server/types";
 import type { Pregunta } from "@/lib/quiz";
 import { resolverVideo } from "@/lib/video";
+import { resolverActividad } from "@/lib/actividad";
 import { cn, type Tipo } from "@/lib/utils";
 import { Field, Input, Select, Textarea, Toggle } from "./form-fields";
 import { HtmlEditor } from "./html-editor";
@@ -383,7 +384,7 @@ function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
           <Select value={tipo} onChange={(e) => setTipo(e.target.value as Tipo)}>
             <option value="Video">Video</option>
             <option value="Lectura">Lectura</option>
-            <option value="ActividadHTML">ActividadHTML (quiz)</option>
+            <option value="ActividadHTML">ActividadHTML (quiz o simulador)</option>
           </Select>
         </Field>
         <Field label="Duración (min)"><Input type="number" min={0} max={600} value={duracion} onChange={(e) => setDuracion(Number(e.target.value))} /></Field>
@@ -406,6 +407,9 @@ function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
       )}
       {tipo === "ActividadHTML" && (
         <>
+          <Field label="Actividad interactiva (opcional)" hint={url ? (resolverActividad(url) ? "Se mostrará el simulador dentro de la píldora" : "⚠ Usa /actividades/… o un enlace https://…") : "Ej.: /actividades/simulador-vester.html. Déjalo vacío si es solo quiz."}>
+            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="/actividades/simulador-vester.html" />
+          </Field>
           <Field label="Instrucciones de la actividad (opcional)">
             <HtmlEditor value={html} onChange={setHtml} rows={4} placeholder="Lee cada caso y elige la alternativa correcta…" />
           </Field>

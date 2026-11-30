@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador Matriz de Vester · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--n:#1f1f1f;--e:#0056d2;--cy:#0056d2;--am:#c76a00;--vi:#4f46e5;--ma:#b3261e;--ok:#1e7d32;--bad:#d32f2f;--bg:#f5f7f8;--ink:#1f1f1f;--ln:#e1e4e8;--mu:#5b6670;--bl:#0056d2;--bls:#e8f0fe}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;caret-color:transparent}body{cursor:default;margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+header{background:#fff;color:var(--ink);padding:10px 16px;position:sticky;top:0;z-index:9;border-bottom:1px solid var(--ln)}
+.hd{max-width:1000px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:1rem;margin:0;font-weight:600;color:var(--ink)}.er{background:var(--bls);color:var(--bl);border-radius:4px;padding:3px 10px;font-size:.82rem;font-weight:600}.er b{color:var(--bl)}
+.stp{display:flex;gap:4px;flex-wrap:wrap}.stp button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 12px;font-size:.82rem;font-weight:600;cursor:pointer;background:transparent;color:var(--mu);transition:.2s;font-family:inherit}
+.stp button:hover:not(:disabled){color:var(--bl)}.stp button.on{color:var(--bl);border-bottom-color:var(--bl)}.stp button:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:1000px;margin:24px auto;padding:0 12px}
+section{display:none}section.on{display:block;animation:up .35s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.card{background:#fff;border-radius:8px;padding:24px;border:1px solid var(--ln);margin-bottom:16px}
+.card h2{margin:4px 0 8px;color:var(--ink);font-weight:600;font-size:1.4rem}.tg{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pl span{background:var(--bls);color:var(--bl);padding:4px 10px;border-radius:4px;font-size:.8rem;font-weight:600}
+.btn{background:var(--bl);color:#fff;border:1px solid var(--bl);padding:10px 20px;border-radius:4px;font-weight:600;cursor:pointer;font-size:.92rem;transition:.15s;font-family:inherit}
+.btn:hover:not(:disabled){background:#00419e;border-color:#00419e}.btn:disabled{background:#e1e4e8;border-color:#e1e4e8;color:#8a939b;cursor:not-allowed}.btn.o{background:#fff;color:var(--bl)}.btn.o:hover:not(:disabled){background:var(--bls)}.btn.g{background:#fff;color:var(--bl)}.btn.g:hover:not(:disabled){background:var(--bls)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+svg.net{width:100%;max-width:440px;background:#fafbfc;border-radius:8px;border:1px solid var(--ln)}
+.fl{stroke-dasharray:7 6;animation:fw 1s linear infinite}@keyframes fw{to{stroke-dashoffset:-26}}
+.pu{animation:pu 1s infinite}@keyframes pu{50%{opacity:.45}}.fk{animation:fk 2.4s infinite;opacity:0}@keyframes fk{40%,70%{opacity:1}}
+#nt{align-self:start}.chip em{font-style:normal;color:#ffd166;font-weight:700;font-size:.74rem}.zP,.zI{padding-left:36px}.zC,.zA{text-align:right}.zl{position:relative;z-index:4;display:inline-block;pointer-events:none}.yt{left:0;top:145px;padding:7px 2px;writing-mode:vertical-rl;transform:rotate(180deg)}.bn{position:absolute;background:#ffffff47;z-index:1;pointer-events:none}.gl{position:absolute;background:#ffffff66;z-index:1;pointer-events:none}.gx{width:1px}.gy{height:1px}.tk{position:absolute;z-index:1;pointer-events:none;font-size:.62rem;font-weight:700;color:var(--ink);background:#ffffffd0;border-radius:3px;padding:0 3px}.at{position:absolute;z-index:1;pointer-events:none;font-size:.66rem;font-weight:700;color:var(--ink);background:#ffffffd0;padding:1px 7px;border-radius:3px}.chip.pl.wr{box-shadow:0 0 0 3px var(--bad)}.al{padding:12px 14px;border-radius:4px;margin-top:10px;animation:up .3s;font-size:.92rem;border:1px solid var(--ln)}.al.bad{background:#fdf2f2;border-left:4px solid var(--bad)}.al.good{background:#f1f8f2;border-left:4px solid var(--ok)}.al.inf{background:#f5f8fd;border-left:4px solid var(--bl)}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:4px;font-size:.8rem}th{color:var(--mu);font-weight:600}td.nm{font-weight:600;white-space:nowrap;padding-right:6px}
+.cell{width:38px;height:38px;border-radius:4px;border:2px solid transparent;font-weight:700;font-size:1rem;cursor:pointer;transition:.25s;font-family:inherit}.cell:disabled{cursor:default}
+.v0{background:#f0f2f4;color:#8a939b}.v1{background:#d6e4fb;color:#00419e}.v2{background:#5a8fe0;color:#fff}.v3{background:#00307a;color:#fff}
+.ev{border-color:var(--bl);box-shadow:0 0 0 3px #0056d233}.pop{transform:scale(1.25)}.flash{animation:fa .5s 3}@keyframes fa{50%{transform:scale(1.3);background:#ffd166}}
+td.dg{background:repeating-linear-gradient(45deg,#eceef1,#eceef1 4px,#f7f8f9 4px,#f7f8f9 8px);border-radius:4px}
+.tb{height:6px;background:#eceef1;border-radius:3px;overflow:hidden;width:70px}.tb i,.vb i{display:block;background:var(--bl);height:100%;transition:width .5s}
+.vb{height:46px;width:14px;background:#eceef1;border-radius:3px;margin:auto;display:flex;align-items:flex-end;overflow:hidden}.vb i{width:100%;height:0;transition:height .5s;background:var(--bl)}
+.evc{border:1px solid var(--ln);border-radius:6px;padding:9px 12px;margin-bottom:8px;cursor:pointer;transition:.15s}.evc:hover{border-color:var(--bl);background:#fafcff}.evc p{margin:3px 0 0;font-size:.84rem;color:var(--mu)}
+.bd{background:var(--bls);color:var(--bl);border-radius:3px;padding:1px 7px;font-size:.75rem;font-weight:700;margin-right:6px}
+#arena{position:relative;border-radius:8px;overflow:hidden;background:#fafbfc;border:2px solid var(--ln)}
+.zone{position:absolute;width:50%;height:190px;padding:8px 10px;font-size:.74rem;color:#fff;cursor:pointer;transition:filter .2s}.zone:hover{filter:brightness(1.06)}.zone b{display:block;font-size:.88rem;font-weight:600}
+.zP{left:0;top:0;background:#e08a2c}.zC{right:0;top:0;background:#6f63d9}.zI{left:0;top:190px;background:#8c99a6}.zA{right:0;top:190px;background:#2b8fb3}
+.axl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1f1f1fd0;color:#fff;font-size:.68rem;padding:2px 8px;border-radius:3px;z-index:2;pointer-events:none}
+.chip{position:absolute;z-index:3;min-height:38px;height:auto;width:max-content;max-width:220px;border-radius:19px;background:#1f1f1f;color:#fff;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;white-space:normal;line-height:1.2;cursor:grab;font-size:.76rem;box-shadow:0 2px 6px #0003;transition:left .9s cubic-bezier(.5,1.4,.5,1),top .9s cubic-bezier(.5,1.4,.5,1),width .6s}
+.chip b{min-width:24px;height:24px;border-radius:50%;background:#fff;color:#1f1f1f;display:grid;place-items:center}.chip.sel{outline:3px solid var(--bl);transform:scale(1.05)}
+.chip.pl{width:34px;height:34px;min-height:34px;padding:0;justify-content:center;border-radius:50%;cursor:default;box-shadow:0 0 0 3px #fff,0 2px 6px #0003}.chip.pl span{display:none}.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 14px;margin-top:10px;font-size:.84rem}.lg div{animation:up .4s}.dt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.qP{background:#e08a2c}.qC{background:#6f63d9}.qA{background:#2b8fb3}.qI{background:#8c99a6}
+.chip.sk{animation:sk .5s}@keyframes sk{20%,60%{transform:translateX(-9px);background:var(--bad)}40%,80%{transform:translateX(9px);background:var(--bad)}}
+.pr{display:flex;gap:8px;align-items:flex-end;height:190px;padding:8px;background:#fafbfc;border:1px solid var(--ln);border-radius:8px}.pc{flex:1;text-align:center;font-size:.68rem;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.pc i{display:block;border-radius:3px 3px 0 0;background:var(--bl);transition:height 1s;font-style:normal;color:#fff;font-weight:700;padding-top:3px;font-size:.78rem}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}.pk button{border:1px solid var(--ln);background:#fff;border-radius:6px;padding:11px;font-weight:600;cursor:pointer;color:var(--ink);transition:.15s;font-family:inherit}.pk button:hover:not(:disabled){border-color:var(--bl);color:var(--bl)}.pk button.x{border-color:var(--bad);background:#fdf2f2}.pk button.k{border-color:var(--ok);background:#f1f8f2}
+
+/* Más vida: acentos de color y estados azules */
+body{background:linear-gradient(180deg,#eaf2ff 0,#f5f7fb 320px)}
+header{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#0056d2,#00a3e0,#6f63d9) 1}
+.card{border-top:4px solid #0056d2;box-shadow:0 4px 14px #0056d214;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 8px 24px #0056d222}
+.tg{color:#0056d2}
+.pl span:nth-child(3n+1){background:#e3f0ff;color:#0056d2}.pl span:nth-child(3n+2){background:#e0f7fb;color:#007a99}.pl span:nth-child(3n){background:#efeafd;color:#5a4bd1}
+.btn{background:linear-gradient(135deg,#0056d2,#0a84ff);border-color:#0056d2;box-shadow:0 3px 10px #0056d233}
+.btn:hover:not(:disabled){background:linear-gradient(135deg,#00419e,#0070e0);transform:translateY(-1px)}
+.btn.o{background:#fff;color:#0056d2;border:1.5px solid #0056d2;box-shadow:none}.btn.o:hover:not(:disabled){background:#e3f0ff}
+.btn.g{background:#fff;color:#007a99;border:1.5px solid #00a3e0;box-shadow:none}.btn.g:hover:not(:disabled){background:#e0f7fb}
+.btn:disabled{background:#e1e4e8!important;color:#8a939b!important;box-shadow:none!important;border-color:#e1e4e8!important}
+.stp button.on{background:#e3f0ff;border-radius:4px 4px 0 0}
+.cell:not(:disabled):hover{background:#cfe6ff;color:#0056d2;border-color:#0a84ff;box-shadow:0 0 0 3px #0a84ff33}
+.cell:not(:disabled):active{background:#0a84ff;color:#fff}
+.v1{background:#cdeffd;color:#006a8a}.v2{background:#3d8bfd;color:#fff}.v3{background:#0040a8;color:#fff}
+.evc{border-left:4px solid #8cc4ff}
+.evc:hover{border-color:#0a84ff;background:#e8f3ff}
+.pk button:hover:not(:disabled){background:#e8f3ff;border-color:#0a84ff;color:#0056d2}
+.pk button:active:not(:disabled){background:#cfe6ff}
+.zone:hover{filter:brightness(1.1) saturate(1.1)}
+.chip:hover{background:#0056d2}.chip.sel{background:#0a84ff;outline-color:#8cc4ff}
+.al.inf{background:#e8f3ff}.al.good{background:#e6f7ec}.al.bad{background:#fdecec}
+.tb i,.vb i{background:linear-gradient(90deg,#00a3e0,#0056d2)}.vb i{background:linear-gradient(0deg,#00a3e0,#6f63d9)}
+.pc i{background:linear-gradient(0deg,#0056d2,#00a3e0)}
+</style></head><body>
+<header><div class="hd"><h1>🕸️ Simulador Vester · Capital Humano</h1><div class="stp" id="stp"></div><div class="er">Errores corregidos: <b id="er">0</b></div></div></header>
+<main>
+<section id="s0"><div class="card"><div class="tg">Caso real · Servicios Norte S.A.</div><h2>Alta rotación, equipos agotados y nadie se escucha</h2>
+<p>Una empresa de 420 trabajadores sufre <b>renuncias constantes</b>, turnos sobrecargados, desmotivación y capacitaciones aisladas. Gerencia pide "bajar la rotación ya". Recuerda: las personas no son recursos que se gastan, son <b>capital</b> que se valora, crece y se multiplica. Un buen diagnóstico exige:</p>
+<div class="pl"><span>🔒 Confidencialidad</span><span>🤝 Confianza</span><span>🎯 Objetividad</span><span>🧑‍💼 Profesionalismo</span></div>
+<p><b>Prueba los dos enfoques</b> y compara qué ocurre con el sistema:</p>
+<div class="row"><button class="btn o" onclick="nv('p')">🔥 Enfoque PARCHE</button><button class="btn g" onclick="nv('r')">🕸️ Enfoque RED (Vester)</button></div>
+<div class="two"><div id="nv"></div><div id="nt" class="al inf">Pulsa un enfoque para ver el sistema en acción.</div></div>
+<div class="row"><button id="go1" class="btn" disabled onclick="show(1)">Ir a Etapa 1: Laboratorio de Matriz →</button></div></div></section>
+
+<section id="s1"><div class="card"><div class="tg">Etapa 1 · Laboratorio de matriz e influencia</div><h2>Calibra las celdas con la evidencia del diagnóstico</h2>
+<p>Cada celda responde: <b>¿cuánto influye el problema de la FILA sobre el de la COLUMNA?</b> Toca <b>cualquier celda</b> para ciclar 0 (nula) → 1 (débil) → 2 (moderada/media) → 3 (fuerte); las <span style="color:var(--am);font-weight:800">naranjas</span> son las que el diagnóstico respalda con evidencia directa. Mira cómo se mueven las barras y los totales.</p>
+<div class="two"><div class="tw" id="mt"></div><div><div id="evl"></div></div></div>
+<div class="row"><button class="btn o" onclick="val1()">Validar calibración</button><button id="go2" class="btn" disabled onclick="show(2)">Ir a Etapa 2 →</button></div><div id="f1"></div></div></section>
+
+<section id="s2"><div class="card"><div class="tg">Etapa 2 · Plano cartesiano vivo</div><h2>Ubica cada problema en su cuadrante</h2>
+<p>Arrastra una ficha a un cuadrante (o toca la ficha y luego la zona). Eje X = Influencia, eje Y = Dependencia. Cada ficha muestra su punto <b>(Influye, Depende)</b>: son los totales de fila y columna de tu matriz de la Etapa 1, úsalos para leerlos en los ejes. La franja clara central marca la zona de eje (±0,5): si un punto cae ahí, se aceptan ambos cuadrantes vecinos, y los puntos centrales (como 6,6) se dibujan justo en la intersección de los 4 colores; líneas divisorias en <b>máximo ÷ 2</b>. Si aciertas o te equivocas, la ficha se desliza a su posición real y debajo verás la corrección.</p>
+<div style="position:relative;padding-left:28px"><div class="at yt">Depende (Y) →</div><div id="arena"></div></div><div id="lg" class="lg"></div><div id="f2"></div>
+<div class="row"><button id="go3" class="btn" disabled onclick="show(3)">Ir a Etapa 3 →</button></div></div></section>
+
+<section id="s3"><div class="card"><div class="tg">Etapa 3 · Prueba de intervención</div><h2>¿Dónde aplicas la palanca?</h2>
+<p>Las barras muestran la <b>presión</b> que soporta cada problema. Elige un problema donde intervenir primero y observa cómo reacciona el sistema; si fallas, verás por qué y podrás probar los demás escenarios.</p>
+<div class="pr" id="pr"></div><div class="pk" id="pk"></div><div id="f3"></div><div id="f3b"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=['Liderazgo directivo deficiente','Capacitación insuficiente','Comunicación interna débil','Sobrecarga de equipos','Desmotivación','Alta rotación','Eventos sociales escasos'];
+const SH=['Liderazgo','Capacitación','Comunicación','Sobrecarga','Desmotivación','Rotación','Eventos'];
+const G=[[0,3,2,3,2,3,0],[1,0,1,2,3,2,0],[1,2,0,2,2,1,0],[0,1,0,0,3,3,0],[0,0,1,1,0,3,0],[0,1,1,3,1,0,0],[0,0,1,0,1,0,0]];
+const EV=[[0,5,3,'En las entrevistas de salida, casi todos atribuyen su renuncia directamente a la jefatura.'],[5,0,0,'Que una persona renuncie no cambia el estilo de mando de la jefatura.'],[5,3,3,'Cada renuncia recarga de inmediato con turnos extra a quienes se quedan.'],[1,4,3,'Los equipos sin capacitación en su rol reportan la mayor desmotivación: casi la determina.'],[2,1,2,'La comunicación débil explica en parte que las necesidades de capacitación no lleguen a RR.HH.; pesan otros factores.'],[6,4,1,'Que haya pocos eventos sociales apenas toca la motivación del equipo.']];
+const W=['nula','débil','moderada/media','fuerte'];
+const QN={A:'Activo / Motriz',C:'Crítico',P:'Pasivo / Dependiente',I:'Indiferente'};
+const DEF={A:'alta influencia y baja dependencia',C:'alta influencia y alta dependencia',P:'baja influencia y alta dependencia',I:'baja influencia y baja dependencia'};
+const ROLE={A:'causa clave y palanca de intervención',C:'punto sensible y central del sistema',P:'síntoma o efecto: refleja el problema, no lo origina',I:'bajo impacto: poco vinculado al núcleo'};
+const M=G.map(r=>r.slice());EV.forEach(e=>M[e[0]][e[1]]=(e[2]+2)%4);
+const sm=(A=M)=>{const r=A.map(a=>a.reduce((x,y)=>x+y,0)),c=N.map((_,j)=>A.reduce((s,a)=>s+a[j],0)),mx=Math.max(1,...r,...c);return{r,c,mx,th:mx/2}};
+const qd=(r,c,t)=>r>=t?(c>=t?'C':'A'):(c>=t?'P':'I');
+const QC={A:'#00b4d8',C:'#7c3aed',P:'#ff9f1c',I:'#7d8fb0'};
+let tmr,cur=0,mxu=0,errs=0,d={},seen={},pl=[],order=[],sel=-1,inited={},base=[],done3=0;
+function say(id,t,h){$(id).innerHTML=`<div class="al ${t}">${h}</div>`}
+function err(){errs++;$('#er').textContent=errs}
+function stp(){$('#stp').innerHTML=['① Caso','② Matriz','③ Plano','④ Palanca'].map((t,i)=>`<button class="${i==cur?'on':''}" ${i>mxu?'disabled':''} onclick="show(${i})">${t}</button>`).join('')}
+function unlock(n){mxu=Math.max(mxu,n);const b=$('#go'+n);if(b)b.disabled=false;stp()}
+function show(n){cur=n;document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==n));if(n==1&&!inited[1]){inited[1]=1;b1()}if(n==2&&!inited[2]){inited[2]=1;i2()}if(n==3&&!inited[3]){inited[3]=1;i3()}stp();window.scrollTo({top:0,behavior:'smooth'});lay()}
+/* INTRO */
+function nv(m){seen[m]=1;const g=sm(G),P=N.map((_,i)=>{const a=(-90+i*360/7)*Math.PI/180;return[200+105*Math.cos(a),150+105*Math.sin(a)]});let s='<svg class="net" viewBox="0 0 400 300"><defs><marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6z" fill="#1e5bff"/></marker></defs>';
+if(m=='r')G.forEach((row,i)=>row.forEach((v,j)=>{if(v>=2){const dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],l=Math.hypot(dx,dy),rj=14+g.r[j]*.9+5;s+=`<line class="fl" x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]-dx/l*rj}" y2="${P[j][1]-dy/l*rj}" stroke="${QC[qd(g.r[i],g.c[i],g.th)]}" stroke-width="${v}" marker-end="url(#ar)" opacity=".75"/>`}}));
+N.forEach((n,i)=>{const q=qd(g.r[i],g.c[i],g.th),r=m=='r'?14+g.r[i]*.9:20,f=m=='r'?QC[q]:'#a9b4cb';s+=`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${r}" fill="${m=='p'&&i==5?'#ff4d5e':f}" class="${m=='p'&&i==5?'pu':''}"/><text x="${P[i][0]}" y="${P[i][1]+r+11}" font-size="9" text-anchor="middle" fill="#14213d" font-weight="700">${SH[i]}</text>`;
+if(m=='p'&&i==5)s+=`<text x="${P[i][0]}" y="${P[i][1]+6}" font-size="18" text-anchor="middle">🔥</text>`;if(m=='p'&&(i==3||i==4))s+=`<text class="fk" style="animation-delay:${i*.7}s" x="${P[i][0]}" y="${P[i][1]+6}" font-size="18" text-anchor="middle">🔥</text>`});
+$('#nv').innerHTML=s+'</svg>';
+$('#nt').innerHTML=m=='p'?'<b>Parche:</b> "contratemos más gente" apaga el síntoma (Rotación)… y el fuego reaparece en Sobrecarga y Desmotivación porque las causas siguen empujando. Además, acumular datos sin ver patrones solo abruma (<i>repair-service behavior</i>).':'<b>Pensamiento interconectado (Vester):</b> cada flecha es una influencia ≥ media. Las esferas grandes son las que más mueven al sistema. Ahora toca <b>medirlo</b> con la matriz.';
+if(seen.p&&seen.r)unlock(1)}
+/* ETAPA 1 */
+function b1(){let h='<table><tr><th></th>'+SH.map((n,j)=>`<th title="${N[j]}">${j+1}</th>`).join('')+'<th>Influye</th></tr>';
+N.forEach((_,i)=>{h+=`<tr><td class="nm">${i+1}. ${SH[i]}</td>`+N.map((_,j)=>{if(i==j)return'<td class="dg"></td>';const k=EV.findIndex(e=>e[0]==i&&e[1]==j);return`<td><button class="cell" id="c${i}_${j}" ${k>=0?`data-e="${k+1}" `:''}onclick="bump(${i},${j})"></button></td>`}).join('')+`<td><b id="rs${i}"></b><div class="tb"><i id="rb${i}"></i></div></td></tr>`});
+h+='<tr><td class="nm">Depende</td>'+N.map((_,j)=>`<td><div class="vb"><i id="cb${j}"></i></div><b id="cs${j}"></b></td>`).join('')+'<td id="ax" style="font-size:.72rem"></td></tr></table>';
+$('#mt').innerHTML=h;$('#evl').innerHTML='<b>Evidencias del diagnóstico</b> (toca una para ubicar su celda)'+EV.map((e,k)=>k).map(k=>`<div class="evc" onclick="hl(${k})"><span class="bd">E${k+1}</span><b>${SH[EV[k][0]]} → ${SH[EV[k][1]]}</b><p>${EV[k][3]}</p></div>`).join('');upd()}
+function upd(){const s=sm();N.forEach((_,i)=>{N.forEach((_,j)=>{const e=$(`#c${i}_${j}`);if(e){e.textContent=M[i][j];e.className='cell v'+M[i][j]+(e.dataset.e?' ev':'')}});$('#rs'+i).textContent=s.r[i];$('#rb'+i).style.width=s.r[i]/s.mx*100+'%';$('#cs'+i).textContent=s.c[i];$('#cb'+i).style.height=s.c[i]/s.mx*100+'%'});$('#ax').innerHTML='Máx = '+s.mx+'<br>Eje = '+s.th}
+function bump(i,j){M[i][j]=(M[i][j]+1)%4;upd();const e=$(`#c${i}_${j}`);e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),250)}
+function hl(k){const e=$(`#c${EV[k][0]}_${EV[k][1]}`);e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1600)}
+function val1(){const bad=[];N.forEach((_,i)=>N.forEach((_,j)=>{if(i!=j&&M[i][j]!=G[i][j])bad.push([i,j])}));
+const RS=['no existe un mecanismo directo entre ambos','el efecto es marginal','hay una relación clara, pero pesan otros factores','el de la fila casi determina al de la columna'];
+const li=([i,j])=>{const k=EV.findIndex(e=>e[0]==i&&e[1]==j),m=M[i][j],g=G[i][j];return`• <b>${SH[i]} → ${SH[j]}</b>${k>=0?' (E'+(k+1)+')':''}: marcaste ${m} (${W[m]}); lo correcto es ${g} (${W[g]}). ${k>=0?EV[k][3]:'Según el diagnóstico, '+RS[g]+'.'}${k==1?' Recuerda: la fila influye en la columna; Rotación→Liderazgo no es lo mismo que Liderazgo→Rotación.':''}`};
+inited[2]=0;inited[3]=0;done3=0;sel=-1;clearTimeout(tmr);$('#f2').innerHTML='';$('#f3').innerHTML='';$('#f3b').innerHTML='';$('#go3').disabled=true;
+if(bad.length){err();const ev=EV.filter(e=>M[e[0]][e[1]]!=e[2]).map(e=>[e[0],e[1]]),ot=bad.filter(([i,j])=>!EV.some(e=>e[0]==i&&e[1]==j));
+say('#f1','inf',`<b>Revisión de tu calibración:</b> ${bad.length} relación(es) difieren del diagnóstico (${ev.length} con evidencia directa y ${ot.length} del resto). Puedes continuar a la Etapa 2 con tu matriz, pero revisa:<div style="max-height:260px;overflow:auto;margin:6px 0">${ev.concat(ot).map(li).join('<br>')}</div>Escala: 0 nula · 1 débil · 2 moderada/media · 3 fuerte.`)}
+else{const s=sm();say('#f1','good',`<b>¡Felicitaciones, matriz calibrada sin errores!</b> Influencia = suma de cada fila; Dependencia = suma de cada columna. El máximo es ${s.mx}, por lo que los ejes dividen en ${s.th}. Liderazgo suma ${s.r[0]} influencia y solo ${s.c[0]} de dependencia: ¡empuja casi todo y casi nada lo mueve!`)}
+mxu=2;unlock(2)}
+/* ETAPA 2 */
+const ZT=[['P','Pasivos / Dependientes','Síntomas o efectos'],['C','Críticos','Puntos sensibles y centrales'],['I','Indiferentes','Bajo impacto'],['A','Activos / Motrices','Causas clave, palancas']];
+function i2(){const s=sm();$('#lg').innerHTML='';sel=-1;pl=N.map(()=>0);order=shuf(N.map((_,i)=>i));$('#arena').innerHTML=ZT.map(z=>`<div class="zone z${z[0]}" data-q="${z[0]}"><span class="zl"><b>${z[1]}</b>${z[2]}</span></div>`).join('')+`<div class="axl">Ejes = máx ÷ 2 = ${s.th}</div>`+tks(s)+`<div class="at" style="left:50%;top:388px;transform:translateX(-50%)">Influye (X) →</div>`+N.map((n,i)=>`<div class="chip" id="ch${i}" title="${n} (Influye ${s.r[i]}, Depende ${s.c[i]})" draggable="true" data-i="${i}"><b>${i+1}</b><span>${n}<br><em>(${s.r[i]}, ${s.c[i]})</em></span></div>`).join('');
+const a=$('#arena');a.onclick=e=>{const c=e.target.closest('.chip'),z=e.target.closest('.zone');if(c&&!pl[c.dataset.i]){sel=+c.dataset.i;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x==c))}else if(sel>=0){const q=zq(e);if(q)att(sel,q)}};
+a.ondragstart=e=>{const c=e.target.closest('.chip');if(c)e.dataTransfer.setData('t',c.dataset.i)};a.ondragover=e=>e.preventDefault();a.ondrop=e=>{e.preventDefault();const q=zq(e),i=e.dataTransfer.getData('t');if(q&&i!=='')att(+i,q)};lay()}
+const vq=(r,c,t)=>{const o=v=>Math.abs(v-t)<=.5?[1,0]:[v>=t?1:0],R=[];o(r).forEach(a=>o(c).forEach(b=>R.push(a?(b?'C':'A'):(b?'P':'I'))));return R};
+function zq(e){const r=$('#arena').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<0||y>380||x<0||x>r.width)return null;return y<190?(x<r.width/2?'P':'C'):(x<r.width/2?'I':'A')}
+function tks(s){const st=Math.ceil(s.mx/7),v=[];for(let x=0;x<=s.mx;x+=st)v.push(x);if(v[v.length-1]!=s.mx)v.push(s.mx);return '<div class="bn" data-t="bx"></div><div class="bn" data-t="by"></div>'+v.map(x=>`<div class="gl gx" data-t="gx" data-v="${x}"></div><div class="gl gy" data-t="gy" data-v="${x}"></div><div class="tk" data-t="tx" data-v="${x}">${x}</div>${x?`<div class="tk" data-t="ty" data-v="${x}">${x}</div>`:''}`).join('')}
+function lay(){const a=$('#arena');if(!a||!inited[2]||!a.clientWidth)return;const s=sm(),w=a.clientWidth,PH=380;let x=8,y=PH+38,rh=0;
+a.querySelectorAll('[data-t]').forEach(e=>{const t=e.dataset.t,f=.06+.88*(+e.dataset.v)/s.mx;if(t=='bx'){e.style.width=.88*w/s.mx+'px';e.style.left=w*.5-.44*w/s.mx+'px';e.style.top='0px';e.style.height=PH+'px'}else if(t=='by'){e.style.height=.88*PH/s.mx+'px';e.style.top=PH*.5-.44*PH/s.mx+'px';e.style.left='0px';e.style.width=w+'px'}else if(t=='gx'){e.style.left=w*f+'px';e.style.top='0px';e.style.height=PH+'px'}else if(t=='gy'){e.style.top=PH*(1-f)+'px';e.style.left='0px';e.style.width=w+'px'}else if(t=='tx'){e.style.left=w*f-6+'px';e.style.top=PH-34+'px'}else{e.style.left='17px';e.style.top=PH*(1-f)-8+'px'}});
+order.forEach(i=>{if(pl[i])return;const c=$('#ch'+i),cw=c.offsetWidth,chh=c.offsetHeight;if(x+cw>w-8&&x>8){x=8;y+=rh+10;rh=0}c.style.left=x+'px';c.style.top=y+'px';x+=cw+10;rh=Math.max(rh,chh)});
+const cen=N.map((_,i)=>i).filter(i=>pl[i]&&Math.abs(s.r[i]-s.th)<=.5&&Math.abs(s.c[i]-s.th)<=.5);
+N.forEach((_,i)=>{if(pl[i]){const c=$('#ch'+i);let X=w*(.06+.88*s.r[i]/s.mx),Y=PH*(1-(.06+.88*s.c[i]/s.mx)),k=cen.indexOf(i);if(k>=0){X=w*.5;Y=PH*.5;if(cen.length>1){const g=2*Math.PI*k/cen.length-Math.PI/2;X+=20*Math.cos(g);Y+=20*Math.sin(g)}}c.style.left=X-17+'px';c.style.top=Y-17+'px'}});
+a.style.height=(rh?y+rh+14:PH+32)+'px'}
+function att(i,q){if(pl[i])return;const s=sm(),k=qd(s.r[i],s.c[i],s.th),vl=vq(s.r[i],s.c[i],s.th),ok=vl.includes(q),kk=ok?q:k,c=$('#ch'+i),cm=v=>v>=s.th?'≥':'<',nm=vl.map(x=>QN[x]).join(' o ');sel=-1;c.classList.remove('sel');pl[i]=1;c.classList.add('pl','q'+kk);if(!ok){c.classList.add('wr');err()}
+const why=`Su influencia es ${s.r[i]} (${cm(s.r[i])} ${s.th}) y su dependencia ${s.c[i]} (${cm(s.c[i])} ${s.th}): ${DEF[kk]}.`+(vl.length>1?` Como está sobre el eje (±0,5), son válidos: ${nm}.`:'');
+$('#lg').insertAdjacentHTML('beforeend',`<div ${ok?'':'style="color:#b3263a"'}><span class="dt" style="background:${QC[kk]}"></span><b>${i+1}</b> ${N[i]} (${s.r[i]}, ${s.c[i]}) — ${QN[kk]}${ok?'':' <i>(corrección: lo ubicaste en '+QN[q]+'. '+why+')</i>'}</div>`);lay();
+say('#f2',ok?'good':'inf',ok?`<b>${N[i]}</b> → <b>${QN[kk]}</b>: ${ROLE[kk]}. ${why}`:`<b>Corrección:</b> ubicaste "${N[i]}" en <b>${QN[q]}</b> (${DEF[q]}), pero ${why} Es <b>${vl.length>1?nm:QN[k]}</b>: ${ROLE[k]}. Ya está en su posición real del plano.`);
+if(pl.every(x=>x))setTimeout(()=>{$('#f2').insertAdjacentHTML('beforeend','<div class="al good"><b>¡Plano completo!</b> Mira la red: pocas causas activas sostienen muchos efectos.</div>');unlock(3)},900)}
+/* ETAPA 3 */
+function i3(){const s=sm();base=s.c.map(v=>30+70*v/s.mx);$('#pr').innerHTML=N.map((n,i)=>`<div class="pc"><i id="pb${i}"></i>${SH[i]}</div>`).join('');bars(base);$('#pk').innerHTML=shuf(N.map((_,i)=>i)).map(i=>`<button id="pi${i}" onclick="act(${i})">${N[i]}</button>`).join('')}
+function bars(v){v.forEach((x,i)=>{const e=$('#pb'+i);e.style.height=x*1.6+'px';e.textContent=Math.round(x)})}
+function act(i){const s=sm(),hasAC=N.some((_,j)=>'AC'.includes(qd(s.r[j],s.c[j],s.th))),b=$('#pi'+i);let k=qd(s.r[i],s.c[i],s.th);if(!hasAC&&i==s.r.indexOf(Math.max(...s.r)))k='A';clearTimeout(tmr);const ex=done3?'Exploración · ':'';
+if(k=='P'||k=='I'){err();b.classList.add('x');
+if(k=='P'){const v=base.slice();v[i]=base[i]*.25;bars(v);tmr=setTimeout(()=>bars(base),1200);const t=N.map((_,j)=>j).filter(j=>j!=i).sort((a,b)=>M[b][i]-M[a][i]).slice(0,2).map(j=>`${N[j]} (${M[j][i]})`).join(' y ');say('#f3','bad',`<b>${ex}Jugada incorrecta: parche.</b> "${N[i]}" es un síntoma (influye ${s.r[i]}, depende ${s.c[i]}). Bajó un instante, pero vuelve a subir porque sigue recibiendo presión de ${t}; los demás factores no cambiaron. Prueba otra opción.`)}
+else{bars(base);say('#f3','bad',`<b>${ex}Jugada incorrecta:</b> "${N[i]}" es indiferente (influye ${s.r[i]}, depende ${s.c[i]}). Ningún factor se mueve: gastas esfuerzo en algo poco vinculado al núcleo. Prueba otra opción.`)}return}
+if(!done3)try{parent.postMessage({tipo:'lms-actividad-completada',puntaje:Math.max(0,100-10*errs)},'*')}catch(_){}done3=1;b.classList.remove('x');b.classList.add('k');const v=base.map((x,j)=>j==i?x*.8:x*(1-.2*M[i][j])),a0=base.reduce((x,y)=>x+y,0),a1=v.reduce((x,y)=>x+y,0);bars(v);
+const ch=N.map((_,j)=>[j,Math.round((1-v[j]/base[j])*100)]).filter(x=>x[1]>0).map(x=>`${SH[x[0]]} −${x[1]}%`).join(', ');
+say('#f3','good',`<b>${ex}¡Buena palanca!</b> ${N[i]} es <b>${QN[k]}</b>: ${ROLE[k]}. La presión total baja de ${Math.round(a0)} a ${Math.round(a1)} (−${Math.round((1-a1/a0)*100)}%). Efecto por factor: ${ch}.${k=='C'?' Ojo: al ser crítica también reacciona al sistema; acompáñala con la causa activa que la alimenta.':''}`);
+$('#f3b').innerHTML=`<div class="al inf"><b>Dominio completado</b> con ${errs} error(es) corregido(s). Claves: evita el parche, mide influencia/dependencia (fila→columna), usa ejes máx ÷ 2 e interviene causas motrices. Ahora puedes probar los demás escenarios para ver cuánto varía cada factor.<div class="row"><button class="btn" onclick="location.reload()">Reiniciar simulador</button></div></div>`}
+addEventListener('resize',lay);stp();show(0);
+</script></body></html>

@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sesionDocente } from "@/lib/auth-guards";
 import { sanitizarHtml } from "@/lib/sanitize";
+import { resolverActividad } from "@/lib/actividad";
 import { quizSchema } from "@/lib/quiz";
 import type { ActionResult } from "../types";
 
@@ -97,6 +98,9 @@ const itemSchema = z
       const ok = !!v.urlVideo && /^https?:\/\/\S+$/i.test(v.urlVideo);
       if (!ok) ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "Ingresa una URL de video válida (https://…)" });
     }
+    if (v.tipoContenido === "ActividadHTML" && v.urlVideo && !resolverActividad(v.urlVideo)) {
+      ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "La actividad interactiva debe ser /actividades/… o un enlace https://…" });
+    }
   });
 
 export async function guardarItem(input: z.input<typeof itemSchema>) {
@@ -110,7 +114,7 @@ export async function guardarItem(input: z.input<typeof itemSchema>) {
       title: v.title,
       tipoContenido: v.tipoContenido,
       duracionMin: v.duracionMin,
-      urlVideo: v.tipoContenido === "Video" ? v.urlVideo! : null,
+      urlVideo: v.tipoContenido === "Video" ? v.urlVideo! : v.tipoContenido === "ActividadHTML" ? resolverActividad(v.urlVideo) : null,
       contenidoHtml: sanitizarHtml(v.contenidoHtml) || null,
       datosJson: datos === null ? Prisma.DbNull : (datos as Prisma.InputJsonValue),
     };
