@@ -168,6 +168,11 @@ else{bars(base);say('#f3','bad',`<b>${ex}Jugada incorrecta:</b> "${N[i]}" es ind
 if(!done3)try{parent.postMessage({tipo:'lms-actividad-completada',puntaje:Math.max(0,100-10*errs)},'*')}catch(_){}done3=1;b.classList.remove('x');b.classList.add('k');const v=base.map((x,j)=>j==i?x*.8:x*(1-.2*M[i][j])),a0=base.reduce((x,y)=>x+y,0),a1=v.reduce((x,y)=>x+y,0);bars(v);
 const ch=N.map((_,j)=>[j,Math.round((1-v[j]/base[j])*100)]).filter(x=>x[1]>0).map(x=>`${SH[x[0]]} −${x[1]}%`).join(', ');
 say('#f3','good',`<b>${ex}¡Buena palanca!</b> ${N[i]} es <b>${QN[k]}</b>: ${ROLE[k]}. La presión total baja de ${Math.round(a0)} a ${Math.round(a1)} (−${Math.round((1-a1/a0)*100)}%). Efecto por factor: ${ch}.${k=='C'?' Ojo: al ser crítica también reacciona al sistema; acompáñala con la causa activa que la alimenta.':''}`);
-$('#f3b').innerHTML=`<div class="al inf"><b>Dominio completado</b> con ${errs} error(es) corregido(s). Claves: evita el parche, mide influencia/dependencia (fila→columna), usa ejes máx ÷ 2 e interviene causas motrices. Ahora puedes probar los demás escenarios para ver cuánto varía cada factor.<div class="row"><button class="btn" onclick="location.reload()">Reiniciar simulador</button></div></div>`}
+$('#f3b').innerHTML=`<div class="al inf"><b>Dominio completado</b> con ${errs} error(es) corregido(s). Claves: evita el parche, mide influencia/dependencia (fila→columna), usa ejes máx ÷ 2 e interviene causas motrices. Ahora puedes probar los demás escenarios para ver cuánto varía cada factor.<div class="row"><button class="btn" onclick="reiniciar()">Reiniciar simulador</button></div></div>`}
+/* Reinicio sin recargar la página (dentro del LMS el iframe no puede recargarse) */
+function reiniciar(){clearTimeout(tmr);G.forEach((r,i)=>r.forEach((v,j)=>M[i][j]=v));EV.forEach(e=>M[e[0]][e[1]]=(e[2]+2)%4);
+errs=0;$('#er').textContent=0;mxu=0;seen={};inited={};done3=0;sel=-1;pl=[];order=[];base=[];
+['#nv','#f1','#f2','#f3','#f3b','#lg','#mt','#evl','#arena','#pr','#pk'].forEach(id=>$(id).innerHTML='');$('#arena').style.height='';
+$('#nt').innerHTML='Pulsa un enfoque para ver el sistema en acción.';[1,2,3].forEach(n=>$('#go'+n).disabled=true);show(0)}
 addEventListener('resize',lay);stp();show(0);
 </script></body></html>
