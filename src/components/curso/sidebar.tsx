@@ -7,6 +7,7 @@ import type { EstadoModulo } from "@/lib/progress-engine";
 import { useHoy } from "@/lib/hooks";
 import { cn, esMismoDia, etiquetaModulo, TIPO_LABEL } from "@/lib/utils";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { OfrecidoPor } from "@/components/ui/marca-ucn";
 import type { ModuloCurso, ModuloResumen } from "@/server/types";
 
 const META_DIARIA = 3;
@@ -155,6 +156,8 @@ export function Sidebar({ modulo, modulos, estado, activoId, recientes, onSelect
           );
         })}
       </div>
+
+      <OfrecidoPor className="mt-auto" />
     </div>
   );
 }
