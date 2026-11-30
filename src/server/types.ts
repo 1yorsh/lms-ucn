@@ -1,0 +1,88 @@
+import type { ItemLite, LeccionLite, ProgresoLite } from "@/lib/progress-engine";
+import type { Pregunta, PreguntaPublica } from "@/lib/quiz";
+
+export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
+
+// ---------- Vista estudiante ----------
+export interface ItemCurso extends ItemLite {
+  urlVideo: string | null;
+  contenidoHtml: string;
+  preguntas: PreguntaPublica[];
+}
+export interface LeccionCurso extends Omit<LeccionLite, "items"> {
+  objetivo: string | null;
+  items: ItemCurso[];
+}
+export interface ModuloCurso {
+  id: number;
+  codigo: string;
+  title: string;
+  descripcion: string | null;
+  estado: "Borrador" | "Publicado";
+  bloqueoSecuencial: boolean;
+  leccionesReqDesafio: number;
+  lecciones: LeccionCurso[];
+}
+export interface ModuloResumen {
+  id: number;
+  codigo: string;
+  title: string;
+  orden: number;
+  estado: "Borrador" | "Publicado";
+}
+
+// ---------- Panel docente ----------
+export interface FilaItemAnalitica {
+  id: number;
+  title: string;
+  tipoContenido: ItemLite["tipoContenido"];
+  duracionMin: number;
+  clave: number; // leccion.orden * 100 + item.orden
+  leccionTitle: string;
+}
+export interface EstudianteAnalitica {
+  usuarioId: string;
+  nombre: string;
+  correo: string;
+  completados: number;
+  avance: number; // %
+  quizPromedio: number | null;
+  ultimaActividad: string | null;
+  progresos: (ProgresoLite & { intentos: number })[];
+}
+export interface AnaliticaModulo {
+  modulo: ModuloResumen;
+  items: FilaItemAnalitica[];
+  estudiantes: EstudianteAnalitica[];
+  kpis: { activos: number; avancePromedio: number; quizPromedio: number | null; rezagados: number };
+}
+
+export interface ItemConstructor {
+  id: number;
+  leccionId: number;
+  title: string;
+  tipoContenido: ItemLite["tipoContenido"];
+  duracionMin: number;
+  orden: number;
+  urlVideo: string | null;
+  contenidoHtml: string | null;
+  preguntas: Pregunta[];
+  progresos: number;
+}
+export interface LeccionConstructor {
+  id: number;
+  moduloId: number;
+  subgrupo: string;
+  title: string;
+  objetivo: string | null;
+  orden: number;
+  progresos: number;
+  items: ItemConstructor[];
+}
+export interface ModuloConstructor extends ModuloResumen {
+  descripcion: string | null;
+  bloqueoSecuencial: boolean;
+  leccionesReqDesafio: number;
+  progresos: number;
+  lecciones: LeccionConstructor[];
+}

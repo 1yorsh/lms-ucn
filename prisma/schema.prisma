@@ -1,0 +1,139 @@
+// =============================================================
+//  LMS Gestión de Capital Humano: esquema relacional (PostgreSQL)
+//  Migrado desde las listas SharePoint del prototipo Power Apps:
+//  LMS_Modulos, LMS_Lecciones, LMS_ItemsContenido, LMS_ProgresoEstudiante
+// =============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ESTUDIANTE
+  DOCENTE
+}
+
+enum EstadoModulo {
+  Borrador
+  Publicado
+}
+
+enum TipoContenido {
+  Video
+  Lectura
+  ActividadHTML
+}
+
+/// Usuarios de la plataforma (estudiantes y docentes).
+model Usuario {
+  id           String   @id @default(cuid())
+  nombre       String
+  correo       String   @unique
+  passwordHash String?  @map("password_hash") /// null si inicia sesión con Microsoft Entra ID
+  rol          Rol      @default(ESTUDIANTE)
+  avatarUrl    String?  @map("avatar_url")
+  ultimoAcceso DateTime? @map("ultimo_acceso")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  progresos ProgresoEstudiante[]
+
+  @@map("usuarios")
+}
+
+/// 1. Módulos del curso (ej. MOD-02 Análisis Organizacional y Situación Actual).
+model Modulo {
+  id                  Int          @id @default(autoincrement())
+  codigo              String       @unique /// "MOD-02": se muestra en el header y en las píldoras "MÓD 2"
+  title               String
+  descripcion         String?      @db.Text
+  orden               Int
+  estado              EstadoModulo @default(Borrador)
+  bloqueoSecuencial   Boolean      @default(true) @map("bloqueo_secuencial")
+  leccionesReqDesafio Int          @default(3) @map("lecciones_req_desafio")
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  lecciones Leccion[]
+  items     ItemContenido[]
+  progresos ProgresoEstudiante[]
+
+  @@index([estado, orden])
+  @@map("modulos")
+}
+
+/// 2. Lecciones agrupadas por subgrupo / unidad temática.
+model Leccion {
+  id        Int      @id @default(autoincrement())
+  moduloId  Int      @map("modulo_id")
+  subgrupo  String   /// "Parte A: Fundamentos del Diagnóstico"
+  title     String
+  objetivo  String?  @db.Text
+  orden     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  modulo    Modulo               @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  items     ItemContenido[]
+  progresos ProgresoEstudiante[]
+
+  @@index([moduloId, orden])
+  @@map("lecciones")
+}
+
+/// 3. Ítems de contenido ("píldoras"): Video, Lectura o ActividadHTML (quiz).
+model ItemContenido {
+  id            Int           @id @default(autoincrement())
+  moduloId      Int           @map("modulo_id")
+  leccionId     Int           @map("leccion_id")
+  title         String
+  tipoContenido TipoContenido @map("tipo_contenido")
+  duracionMin   Int           @default(0) @map("duracion_min")
+  orden         Int           /// correlativo dentro de la lección: 1, 2, 3...
+  urlVideo      String?       @map("url_video") /// .mp4 directo o enlace de YouTube / Vimeo
+  contenidoHtml String?       @map("contenido_html") @db.Text
+  /// ActividadHTML: [{ num, preg, opA, opB, opC, ok: "A"|"B"|"C", fb }]
+  datosJson     Json?         @map("datos_json") @db.JsonB
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  modulo    Modulo               @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  leccion   Leccion              @relation(fields: [leccionId], references: [id], onDelete: Cascade)
+  progresos ProgresoEstudiante[]
+
+  @@index([leccionId, orden])
+  @@index([moduloId])
+  @@map("items_contenido")
+}
+
+/// 4. Progreso del estudiante por píldora. Un único registro por (estudiante, ítem).
+model ProgresoEstudiante {
+  id               Int       @id @default(autoincrement())
+  usuarioId        String    @map("usuario_id")
+  correoEstudiante String    @map("correo_estudiante") /// copia del correo para auditoría y exportaciones
+  moduloId         Int       @map("modulo_id")
+  leccionId        Int       @map("leccion_id")
+  itemId           Int       @map("item_id")
+  completado       Boolean   @default(false)
+  puntajeActividad Float?    @map("puntaje_actividad") /// 0 a 100, sólo para ActividadHTML (mejor intento)
+  intentos         Int       @default(0)
+  fechaCompletado  DateTime? @map("fecha_completado")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  usuario Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  modulo  Modulo        @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  leccion Leccion       @relation(fields: [leccionId], references: [id], onDelete: Cascade)
+  item    ItemContenido @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([correoEstudiante, itemId], map: "progreso_correo_item_unique")
+  @@unique([usuarioId, itemId], map: "progreso_usuario_item_unique")
+  @@index([moduloId])
+  @@index([usuarioId, fechaCompletado])
+  @@map("progreso_estudiante")
+}

@@ -1,0 +1,43 @@
+"use server";
+
+import { AuthError } from "next-auth";
+import { signIn, signOut } from "@/auth";
+
+export type LoginState = { error?: string; email?: string } | undefined;
+
+/** Sólo redirige dentro de la app (evita open redirects): conserva ruta y query. */
+const destinoSeguro = (v: FormDataEntryValue | null) => {
+  const s = typeof v === "string" ? v : "";
+  try {
+    const u = new URL(s, "http://local");
+    return u.pathname.startsWith("/") && !u.pathname.startsWith("//") && u.pathname !== "/login" ? u.pathname + u.search : "/curso";
+  } catch {
+    return "/curso";
+  }
+};
+
+export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  try {
+    await signIn("credentials", {
+      email: formData.get("email"),
+      password: formData.get("password"),
+      redirectTo: destinoSeguro(formData.get("callbackUrl")),
+    });
+  } catch (e) {
+    if (e instanceof AuthError) {
+      return {
+        error: e.type === "CredentialsSignin" ? "Correo o contraseña incorrectos." : "No se pudo iniciar sesión. Inténtalo de nuevo.",
+        email: String(formData.get("email") ?? ""), // React 19 reinicia el formulario: conservamos el correo
+      };
+    }
+    throw e; // NEXT_REDIRECT
+  }
+}
+
+export async function loginMicrosoft(formData: FormData) {
+  await signIn("microsoft-entra-id", { redirectTo: destinoSeguro(formData.get("callbackUrl")) });
+}
+
+export async function logoutAction() {
+  await signOut({ redirectTo: "/login" });
+}

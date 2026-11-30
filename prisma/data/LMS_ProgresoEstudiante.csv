@@ -1,0 +1,2 @@
+﻿Title,CorreoEstudiante,ModuloID,LeccionID,ItemID,Completado,PuntajeActividad,FechaCompletado
+[CORREO_ESTUDIANTE]_[ITEM_ID],ejemplo.estudiante@alumnos.ucn.cl,1,1,1,TRUE,100,2026-11-25 22:50:00

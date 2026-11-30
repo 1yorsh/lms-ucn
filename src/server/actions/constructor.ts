@@ -1,0 +1,174 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { sesionDocente } from "@/lib/auth-guards";
+import { sanitizarHtml } from "@/lib/sanitize";
+import { quizSchema } from "@/lib/quiz";
+import type { ActionResult } from "../types";
+
+type Entidad = "modulo" | "leccion" | "item";
+
+function revalidar() {
+  revalidatePath("/docente");
+  revalidatePath("/curso");
+}
+
+async function ejecutar<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
+  try {
+    await sesionDocente();
+    return { ok: true, data: await fn() };
+  } catch (e) {
+    if (e instanceof z.ZodError) return { ok: false, error: e.issues[0]?.message ?? "Datos inválidos." };
+    console.error("[constructor]", e);
+    return { ok: false, error: e instanceof Error ? e.message : "No se pudo guardar." };
+  }
+}
+
+// ======================= MÓDULOS =======================
+const moduloSchema = z.object({
+  id: z.number().int().positive().optional(),
+  title: z.string().trim().min(3, "El título del módulo debe tener al menos 3 caracteres").max(200),
+  descripcion: z.string().trim().max(2000).optional().nullable(),
+  estado: z.enum(["Borrador", "Publicado"]),
+  bloqueoSecuencial: z.boolean(),
+  leccionesReqDesafio: z.coerce.number().int().min(0, "Mínimo 0").max(50),
+});
+
+export async function guardarModulo(input: z.input<typeof moduloSchema>) {
+  return ejecutar(async () => {
+    const { id, ...data } = moduloSchema.parse(input);
+    let res;
+    if (id) {
+      res = await prisma.modulo.update({ where: { id }, data });
+    } else {
+      const todos = await prisma.modulo.findMany({ select: { codigo: true, orden: true } });
+      const maxCodigo = Math.max(1, ...todos.map((m) => Number(m.codigo.match(/(\d+)/)?.[1] ?? 0)));
+      const maxOrden = Math.max(0, ...todos.map((m) => m.orden));
+      res = await prisma.modulo.create({
+        data: { ...data, codigo: `MOD-${String(maxCodigo + 1).padStart(2, "0")}`, orden: maxOrden + 1 },
+      });
+    }
+    revalidar();
+    return { id: res.id };
+  });
+}
+
+// ======================= LECCIONES =======================
+const leccionSchema = z.object({
+  id: z.number().int().positive().optional(),
+  moduloId: z.number().int().positive(),
+  subgrupo: z.string().trim().min(1, "La unidad / subgrupo es obligatoria").max(200),
+  title: z.string().trim().min(3, "El título de la lección es obligatorio").max(200),
+  objetivo: z.string().trim().max(2000).optional().nullable(),
+});
+
+export async function guardarLeccion(input: z.input<typeof leccionSchema>) {
+  return ejecutar(async () => {
+    const { id, moduloId, ...data } = leccionSchema.parse(input);
+    let res;
+    if (id) {
+      res = await prisma.leccion.update({ where: { id }, data });
+    } else {
+      const max = await prisma.leccion.aggregate({ where: { moduloId }, _max: { orden: true } });
+      res = await prisma.leccion.create({ data: { ...data, moduloId, orden: (max._max.orden ?? 0) + 1 } });
+    }
+    revalidar();
+    return { id: res.id };
+  });
+}
+
+// ======================= PÍLDORAS =======================
+const itemSchema = z
+  .object({
+    id: z.number().int().positive().optional(),
+    leccionId: z.number().int().positive(),
+    title: z.string().trim().min(3, "El título de la píldora es obligatorio").max(250),
+    tipoContenido: z.enum(["Video", "Lectura", "ActividadHTML"]),
+    duracionMin: z.coerce.number().int().min(0).max(600),
+    urlVideo: z.string().trim().max(1000).optional().nullable(),
+    contenidoHtml: z.string().max(200_000).optional().nullable(),
+    preguntas: quizSchema.optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.tipoContenido === "Video") {
+      const ok = !!v.urlVideo && /^https?:\/\/\S+$/i.test(v.urlVideo);
+      if (!ok) ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "Ingresa una URL de video válida (https://…)" });
+    }
+  });
+
+export async function guardarItem(input: z.input<typeof itemSchema>) {
+  return ejecutar(async () => {
+    const { id, leccionId, preguntas, ...v } = itemSchema.parse(input);
+    const leccion = await prisma.leccion.findUniqueOrThrow({ where: { id: leccionId }, select: { moduloId: true } });
+
+    // Renumerar preguntas P1..Pn al serializar a datos_json
+    const datos = v.tipoContenido === "ActividadHTML" ? (preguntas ?? []).map((p, i) => ({ ...p, num: i + 1 })) : null;
+    const data = {
+      title: v.title,
+      tipoContenido: v.tipoContenido,
+      duracionMin: v.duracionMin,
+      urlVideo: v.tipoContenido === "Video" ? v.urlVideo! : null,
+      contenidoHtml: sanitizarHtml(v.contenidoHtml) || null,
+      datosJson: datos === null ? Prisma.DbNull : (datos as Prisma.InputJsonValue),
+    };
+
+    let res;
+    if (id) {
+      res = await prisma.itemContenido.update({ where: { id }, data });
+    } else {
+      const max = await prisma.itemContenido.aggregate({ where: { leccionId }, _max: { orden: true } });
+      res = await prisma.itemContenido.create({
+        data: { ...data, leccionId, moduloId: leccion.moduloId, orden: (max._max.orden ?? 0) + 1 },
+      });
+    }
+    revalidar();
+    return { id: res.id };
+  });
+}
+
+// ======================= ELIMINAR (cascada en BD) =======================
+export async function eliminar(entidad: Entidad, idRaw: number) {
+  return ejecutar(async () => {
+    const id = z.number().int().positive().parse(idRaw);
+    // ON DELETE CASCADE en PostgreSQL elimina lecciones, píldoras y progreso asociados.
+    if (entidad === "modulo") await prisma.modulo.delete({ where: { id } });
+    else if (entidad === "leccion") await prisma.leccion.delete({ where: { id } });
+    else await prisma.itemContenido.delete({ where: { id } });
+    revalidar();
+    return { id };
+  });
+}
+
+// ======================= REORDENAR ▲▼ =======================
+export async function mover(entidad: Entidad, idRaw: number, direccion: -1 | 1) {
+  return ejecutar(async () => {
+    const id = z.number().int().positive().parse(idRaw);
+    await prisma.$transaction(async (tx) => {
+      let hermanos: { id: number; orden: number }[];
+      if (entidad === "modulo") {
+        hermanos = await tx.modulo.findMany({ select: { id: true, orden: true }, orderBy: [{ orden: "asc" }, { id: "asc" }] });
+      } else if (entidad === "leccion") {
+        const l = await tx.leccion.findUniqueOrThrow({ where: { id } });
+        hermanos = await tx.leccion.findMany({ where: { moduloId: l.moduloId }, select: { id: true, orden: true }, orderBy: [{ orden: "asc" }, { id: "asc" }] });
+      } else {
+        const i = await tx.itemContenido.findUniqueOrThrow({ where: { id } });
+        hermanos = await tx.itemContenido.findMany({ where: { leccionId: i.leccionId }, select: { id: true, orden: true }, orderBy: [{ orden: "asc" }, { id: "asc" }] });
+      }
+      const idx = hermanos.findIndex((h) => h.id === id);
+      const destino = idx + direccion;
+      if (idx < 0 || destino < 0 || destino >= hermanos.length) return;
+      [hermanos[idx], hermanos[destino]] = [hermanos[destino], hermanos[idx]];
+      // Renumera 1..n para mantener el correlativo limpio
+      for (const [n, h] of hermanos.entries()) {
+        if (entidad === "modulo") await tx.modulo.update({ where: { id: h.id }, data: { orden: n + 1 } });
+        else if (entidad === "leccion") await tx.leccion.update({ where: { id: h.id }, data: { orden: n + 1 } });
+        else await tx.itemContenido.update({ where: { id: h.id }, data: { orden: n + 1 } });
+      }
+    });
+    revalidar();
+    return { id };
+  });
+}
