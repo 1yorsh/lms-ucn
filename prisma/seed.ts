@@ -13,6 +13,7 @@ import bcrypt from "bcryptjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTENIDO, MODULO_SIGUIENTE, VIDEO_DEMO } from "./seed-data";
+import { importarModulos } from "./modulos/importar";
 
 const prisma = new PrismaClient();
 export const PASSWORD_DEMO = "Lms2026!";
@@ -228,6 +229,9 @@ async function main() {
     }
 
   }
+
+  // ---------- Módulos 1, 3 y 4 + desafío en cascada del Módulo 2 (prisma/modulos/) ----------
+  await importarModulos(prisma, { log: (m) => console.log("  " + m) });
 
   const resumen = {
     modulos: await prisma.modulo.count(),

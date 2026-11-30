@@ -225,7 +225,20 @@ Vercel detecta el push a `main` y despliega en 1 a 3 minutos. Si abres un Pull R
 3. Haz commit de la carpeta `prisma/migrations/` nueva y luego `git push`.
 4. El build de Vercel ejecuta `prisma migrate deploy` y la aplica en Neon automáticamente.
 
-### 6.6 Respaldos
+### 6.6 Cargar o actualizar los módulos del curso
+
+El contenido de los módulos 1, 3 y 4 (y el desafío en cascada que se agrega al módulo 2) está en `prisma/modulos/`. Para cargarlo en producción, desde la carpeta del proyecto en tu PC:
+
+```powershell
+npm.cmd run prod:modulos
+```
+
+- Crea los módulos que no existen y reemplaza los que todavía no tienen avance de estudiantes.
+- Si un módulo ya tiene avance, no lo toca. Para reemplazarlo igual (se pierde ese avance): `npm.cmd run prod:modulos -- --forzar`.
+- Para cargarlos sin publicar: `npm.cmd run prod:modulos -- --borrador`.
+- Es seguro ejecutarlo varias veces: no duplica ítems. Ojo: si editaste un módulo en el Constructor y vuelves a ejecutarlo antes de que tenga avance, se reemplaza por la versión de `prisma/modulos/`.
+
+### 6.7 Respaldos
 
 Neon guarda historial para restaurar a un momento anterior (*Restore*, 6 horas en el plan gratuito y más en los
 pagos). Antes de cambios grandes crea una rama: **Branches → Create branch**. Es una copia instantánea a la que
