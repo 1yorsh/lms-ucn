@@ -3,7 +3,10 @@
  * completa los marcadores con contenido de ejemplo (seed-data.ts) y crea
  * usuarios de prueba con progreso parcial.
  *
- *   npx prisma db seed      (idempotente: borra y vuelve a crear todo)
+ *   npm run db:seed        local: crea contenido + usuarios demo (sólo si la BD está vacía)
+ *   npm run db:reseed      local: BORRA todo y vuelve a crear
+ *   npm run prod:seed      producción: contenido + 1 docente real (DOCENTE_* en .env.produccion),
+ *                          sin estudiantes demo. Se niega a correr si la BD ya tiene datos.
  */
 import { PrismaClient, type TipoContenido, type EstadoModulo } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -52,7 +55,22 @@ const haceDias = (dias: number, hora = 10, min = 0) => {
   return d;
 };
 
+const RESET = process.argv.includes("--reset");
+const PRODUCCION = process.argv.includes("--produccion");
+
 async function main() {
+  const destino = new URL(process.env.DATABASE_URL ?? "postgresql://?");
+  console.log(`→ Base de datos: ${destino.hostname}${destino.pathname}${PRODUCCION ? "  (modo producción)" : ""}`);
+  const existentes = (await prisma.usuario.count()) + (await prisma.modulo.count());
+  if (existentes > 0 && !(RESET && !PRODUCCION)) {
+    console.error(
+      "✗ La base de datos ya tiene datos; el seed no se ejecutó para no borrarlos.\n" +
+        (PRODUCCION
+          ? "  En producción usa `npm run prod:usuario` para gestionar usuarios."
+          : "  Para borrar todo y recrear los datos demo usa: npm run db:reseed"),
+    );
+    process.exit(1);
+  }
   console.log("→ Limpiando datos…");
   await prisma.progresoEstudiante.deleteMany();
   await prisma.itemContenido.deleteMany();
@@ -61,12 +79,24 @@ async function main() {
   await prisma.usuario.deleteMany();
 
   // ---------- Usuarios ----------
-  const passwordHash = await bcrypt.hash(PASSWORD_DEMO, 10);
-  const [docente, valentina, ejemplo] = await Promise.all([
-    prisma.usuario.create({ data: { nombre: "Docente Demo GCH", correo: "docente@ucn.cl", rol: "DOCENTE", passwordHash } }),
-    prisma.usuario.create({ data: { nombre: "Valentina Rojas Fuentes", correo: "valentina.rojas@alumnos.ucn.cl", passwordHash } }),
-    prisma.usuario.create({ data: { nombre: "Estudiante Ejemplo", correo: "ejemplo.estudiante@alumnos.ucn.cl", passwordHash } }),
-  ]);
+  if (PRODUCCION) {
+    const correo = process.env.DOCENTE_CORREO?.trim().toLowerCase();
+    const nombre = process.env.DOCENTE_NOMBRE?.trim();
+    const password = process.env.DOCENTE_PASSWORD ?? "";
+    if (!correo || !nombre || password.length < 10) {
+      console.error("✗ Define DOCENTE_CORREO, DOCENTE_NOMBRE y DOCENTE_PASSWORD (mínimo 10 caracteres) en .env.produccion");
+      process.exit(1);
+    }
+    await prisma.usuario.create({ data: { nombre, correo, rol: "DOCENTE", passwordHash: await bcrypt.hash(password, 12) } });
+  }
+  const passwordHash = PRODUCCION ? "" : await bcrypt.hash(PASSWORD_DEMO, 10);
+  const demo = PRODUCCION
+    ? []
+    : await Promise.all([
+        prisma.usuario.create({ data: { nombre: "Docente Demo GCH", correo: "docente@ucn.cl", rol: "DOCENTE", passwordHash } }),
+        prisma.usuario.create({ data: { nombre: "Valentina Rojas Fuentes", correo: "valentina.rojas@alumnos.ucn.cl", passwordHash } }),
+        prisma.usuario.create({ data: { nombre: "Estudiante Ejemplo", correo: "ejemplo.estudiante@alumnos.ucn.cl", passwordHash } }),
+      ]);
 
   // ---------- Módulos (LMS_Modulos.csv; el ID de SharePoint = posición de la fila) ----------
   const modulosCsv = leerCsv("LMS_Modulos.csv");
@@ -147,52 +177,56 @@ async function main() {
     }
   }
 
-  // ---------- Progreso ----------
-  // a) Registros reales exportados (LMS_ProgresoEstudiante.csv)
-  const usuarios = new Map([valentina, ejemplo, docente].map((u) => [u.correo, u]));
-  for (const p of leerCsv("LMS_ProgresoEstudiante.csv")) {
-    const usuario = usuarios.get(p.CorreoEstudiante.toLowerCase());
-    const item = itemPorSpId.get(Number(p.ItemID));
-    if (!usuario || !item) continue;
-    await prisma.progresoEstudiante.create({
-      data: {
-        usuarioId: usuario.id,
-        correoEstudiante: usuario.correo,
-        moduloId: item.moduloId,
-        leccionId: item.leccionId,
-        itemId: item.id,
-        completado: p.Completado.toUpperCase() === "TRUE",
-        puntajeActividad: valor(p.PuntajeActividad) ? Number(p.PuntajeActividad) : null,
-        intentos: 1,
-        fechaCompletado: new Date(p.FechaCompletado.replace(" ", "T")),
-      },
-    });
-  }
+  // ---------- Progreso de prueba (sólo local) ----------
+  if (!PRODUCCION) {
+    // a) Registros reales exportados (LMS_ProgresoEstudiante.csv)
+    const [, valentina] = demo;
+    const usuarios = new Map(demo.map((u) => [u.correo, u]));
+    for (const p of leerCsv("LMS_ProgresoEstudiante.csv")) {
+      const usuario = usuarios.get(p.CorreoEstudiante.toLowerCase());
+      const item = itemPorSpId.get(Number(p.ItemID));
+      if (!usuario || !item) continue;
+      await prisma.progresoEstudiante.create({
+        data: {
+          usuarioId: usuario.id,
+          correoEstudiante: usuario.correo,
+          moduloId: item.moduloId,
+          leccionId: item.leccionId,
+          itemId: item.id,
+          completado: p.Completado.toUpperCase() === "TRUE",
+          puntajeActividad: valor(p.PuntajeActividad) ? Number(p.PuntajeActividad) : null,
+          intentos: 1,
+          fechaCompletado: new Date(p.FechaCompletado.replace(" ", "T")),
+        },
+      });
+    }
 
-  // b) Segunda estudiante: Lección 1 completa (quiz 2/3 = 67%) y 1 píldora hoy
-  const plan: [string, Date, number | null][] = [
-    ["1.1", haceDias(2, 18, 5), null],
-    ["1.2", haceDias(2, 18, 20), null],
-    ["1.3", haceDias(2, 18, 40), null],
-    ["1.4", haceDias(1, 21, 15), 67],
-    ["2.1", haceDias(0, 9, 30), null],
-  ];
-  for (const [pref, fecha, nota] of plan) {
-    const itemId = itemPorPrefijo.get(pref)!;
-    const item = [...itemPorSpId.values()].find((i) => i.id === itemId)!;
-    await prisma.progresoEstudiante.create({
-      data: {
-        usuarioId: valentina.id,
-        correoEstudiante: valentina.correo,
-        moduloId: item.moduloId,
-        leccionId: item.leccionId,
-        itemId,
-        completado: true,
-        puntajeActividad: nota,
-        intentos: nota === null ? 0 : 1,
-        fechaCompletado: fecha,
-      },
-    });
+    // b) Segunda estudiante: Lección 1 completa (quiz 2/3 = 67%) y 1 píldora hoy
+    const plan: [string, Date, number | null][] = [
+      ["1.1", haceDias(2, 18, 5), null],
+      ["1.2", haceDias(2, 18, 20), null],
+      ["1.3", haceDias(2, 18, 40), null],
+      ["1.4", haceDias(1, 21, 15), 67],
+      ["2.1", haceDias(0, 9, 30), null],
+    ];
+    for (const [pref, fecha, nota] of plan) {
+      const itemId = itemPorPrefijo.get(pref)!;
+      const item = [...itemPorSpId.values()].find((i) => i.id === itemId)!;
+      await prisma.progresoEstudiante.create({
+        data: {
+          usuarioId: valentina.id,
+          correoEstudiante: valentina.correo,
+          moduloId: item.moduloId,
+          leccionId: item.leccionId,
+          itemId,
+          completado: true,
+          puntajeActividad: nota,
+          intentos: nota === null ? 0 : 1,
+          fechaCompletado: fecha,
+        },
+      });
+    }
+
   }
 
   const resumen = {
@@ -203,8 +237,12 @@ async function main() {
     usuarios: await prisma.usuario.count(),
   };
   console.log("✓ Seed completado", resumen);
-  console.log(`  Contraseña de todos los usuarios demo: ${PASSWORD_DEMO}`);
-  console.log("  docente@ucn.cl (DOCENTE) · valentina.rojas@alumnos.ucn.cl · ejemplo.estudiante@alumnos.ucn.cl");
+  if (PRODUCCION) {
+    console.log(`  Docente creado: ${process.env.DOCENTE_CORREO}. Estudiantes: crea cuentas con npm run prod:usuario o usa Microsoft 365.`);
+  } else {
+    console.log(`  Contraseña de todos los usuarios demo: ${PASSWORD_DEMO}`);
+    console.log("  docente@ucn.cl (DOCENTE) · valentina.rojas@alumnos.ucn.cl · ejemplo.estudiante@alumnos.ucn.cl");
+  }
 }
 
 main()

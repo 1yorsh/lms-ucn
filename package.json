@@ -6,13 +6,19 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:reseed": "prisma db seed -- --reset",
     "db:reset": "prisma migrate reset --force",
+    "usuario": "tsx scripts/usuario.ts",
+    "prod:migrate": "dotenv -e .env.produccion -- prisma migrate deploy",
+    "prod:seed": "dotenv -e .env.produccion -- prisma db seed -- --produccion",
+    "prod:usuario": "dotenv -e .env.produccion -- tsx scripts/usuario.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {
@@ -39,11 +45,15 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
