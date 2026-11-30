@@ -10,6 +10,8 @@ import { formatFechaHora, TIPO_LABEL_LARGO } from "@/lib/utils";
 import type { ItemCurso } from "@/server/types";
 import { VideoPlayer } from "./video-player";
 import { QuizEngine } from "./quiz-engine";
+import { ActividadInteractiva } from "./actividad-interactiva";
+import { resolverActividad } from "@/lib/actividad";
 
 const ICONO = { Video: PlayCircle, Lectura: BookOpen, ActividadHTML: PenLine };
 
@@ -27,6 +29,7 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
   const completado = !!progreso?.completado;
   const Icono = ICONO[item.tipoContenido];
   const esQuiz = item.tipoContenido === "ActividadHTML" && item.preguntas.length > 0;
+  const simulador = item.tipoContenido === "ActividadHTML" ? resolverActividad(item.urlVideo) : null;
 
   const completar = () =>
     start(async () => {
@@ -69,6 +72,7 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
         {item.tipoContenido === "ActividadHTML" && (
           <div className="space-y-6">
             {item.contenidoHtml && <div className="prose-lms" dangerouslySetInnerHTML={{ __html: item.contenidoHtml }} />}
+            {simulador && <ActividadInteractiva src={simulador} title={item.title} onCompletada={!completado && !esQuiz ? completar : undefined} />}
             {esQuiz && <QuizEngine item={item} progreso={progreso} onProgreso={onProgreso} />}
           </div>
         )}
