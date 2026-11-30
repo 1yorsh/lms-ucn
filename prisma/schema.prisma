@@ -9,8 +9,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // app: conexión pooled (Neon "-pooler")
+  directUrl = env("DIRECT_URL")   // migraciones: conexión directa
 }
 
 enum Rol {

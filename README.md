@@ -37,7 +37,18 @@ Cuentas demo (contraseña `Lms2026!`):
 | `valentina.rojas@alumnos.ucn.cl` | ESTUDIANTE | Lección 1 completa (quiz 67 %) + 1 píldora hoy, 5/18 |
 | `ejemplo.estudiante@alumnos.ucn.cl` | ESTUDIANTE | 1/18 (registro real del CSV exportado) |
 
-`npm run db:seed` es idempotente: borra y recrea todo. Producción: `npm run build && npm run db:deploy && npm start`.
+`npm run db:seed` sólo corre sobre una base vacía. Para borrar todo y recrear los datos demo usa `npm run db:reseed`.
+
+**Producción:** sigue la guía paso a paso en [DEPLOY.md](DEPLOY.md) (Neon + Vercel + dominio UCN + Microsoft 365).
+
+### Usuarios desde la terminal
+
+```bash
+npm run usuario -- listar
+npm run usuario -- crear --correo ana@alumnos.ucn.cl --nombre "Ana Pérez" --rol ESTUDIANTE
+npm run usuario -- password --correo ana@alumnos.ucn.cl
+```
+En producción los mismos comandos se ejecutan con `prod:usuario` (leen `.env.produccion`).
 
 ## Estructura
 
@@ -48,6 +59,7 @@ prisma/
   data/LMS_*.csv         export original de SharePoint
   seed.ts                importador CSV → BD + usuarios/progreso de prueba
   seed-data.ts           contenido que reemplaza los marcadores [PEGAR_…] del export
+scripts/usuario.ts       crear usuarios, cambiar contraseñas y roles desde la terminal
 src/
   auth.ts / auth.config.ts / middleware.ts   Auth.js + protección por rol
   lib/
@@ -102,15 +114,14 @@ Las escrituras usan Server Actions tipadas (`src/server/actions`), con validaci�
 
 ## Inicio de sesión con Microsoft 365 (opcional)
 
-Registra una app en Entra ID con redirect `https://<tu-dominio>/api/auth/callback/microsoft-entra-id` y define
-`AUTH_MICROSOFT_ENTRA_ID_ID`, `AUTH_MICROSOFT_ENTRA_ID_SECRET` y `AUTH_MICROSOFT_ENTRA_ID_ISSUER`. Los usuarios se crean
-como ESTUDIANTE la primera vez; los correos listados en `DOCENTES_EMAILS` entran como DOCENTE.
+Paso a paso en [DEPLOY.md §8](DEPLOY.md#8-ingreso-con-cuentas-microsoft-365-entra-id). Redirect URI:
+`https://<tu-dominio>/api/auth/callback/microsoft-entra-id`.
 
-## Despliegue sugerido
+## Despliegue
 
-Vercel (o cualquier host de Node) + PostgreSQL gestionado (Neon, Supabase, Railway). Configura `DATABASE_URL`,
-`AUTH_SECRET` y ejecuta `npm run db:deploy` en cada release. Para cargar alumnos reales puedes extender
-`prisma/seed.ts` o crear usuarios con Entra ID.
+Ver [DEPLOY.md](DEPLOY.md). Resumen: PostgreSQL en Neon (São Paulo) con `DATABASE_URL` pooled y `DIRECT_URL` directa,
+`npm run prod:migrate && npm run prod:seed` desde tu PC, y en Vercel el Build Command `npm run vercel-build` con
+`DATABASE_URL`, `DIRECT_URL` y `AUTH_SECRET`.
 
 ## Contenido de ejemplo
 
