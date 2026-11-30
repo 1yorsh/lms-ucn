@@ -3,7 +3,7 @@
  * Fuente: Clase 9 (Subsistemas de administración) y Clase 11 (Descriptor de cargo y diccionario de competencias).
  * Resultados de aprendizaje 2, 3 y 4 del programa.
  */
-import { p, type ModuloDef } from "./tipos";
+import { p, VIDEOS, type ModuloDef } from "./tipos";
 
 export const MOD04: ModuloDef = {
   codigo: "MOD-04",
@@ -20,8 +20,9 @@ export const MOD04: ModuloDef = {
       title: "Lección 1: Funciones y estilos de la Gestión de Capital Humano",
       objetivo: "Reconocer las funciones de la Gestión de Capital Humano y los estilos de administración de personas.",
       items: [
+        { title: "1.1 Cápsula: ¿Qué hace el área de Capital Humano?", tipo: "Video", duracion: 3, video: VIDEOS.m4funciones },
         {
-          title: "1.1 Lectura: Funciones y estilos de la GCH",
+          title: "1.2 Lectura: Funciones y estilos de la GCH",
           tipo: "Lectura",
           duracion: 5,
           html: `<h2>Administrar personas</h2>
@@ -51,7 +52,7 @@ export const MOD04: ModuloDef = {
 </ul>`,
         },
         {
-          title: "1.2 Actividad: Funciones y estilos",
+          title: "1.3 Actividad: Funciones y estilos",
           tipo: "ActividadHTML",
           duracion: 5,
           html: `<p>Identifica la función o el estilo de administración en cada caso.</p>`,
@@ -72,8 +73,10 @@ export const MOD04: ModuloDef = {
       title: "Lección 2: Los 5 subsistemas de la Gestión de Capital Humano",
       objetivo: "Reconocer los subsistemas de integración, organización, retención, desarrollo y auditoría, y sus procesos.",
       items: [
+        { title: "2.1 Cápsula: Integración y organización: ¿quién trabajará aquí y qué hará?", tipo: "Video", duracion: 3, video: VIDEOS.m4integracion },
+        { title: "2.2 Cápsula: Retención, desarrollo y auditoría", tipo: "Video", duracion: 3, video: VIDEOS.m4retencion },
         {
-          title: "2.1 Lectura: Los 5 subsistemas",
+          title: "2.3 Lectura: Los 5 subsistemas",
           tipo: "Lectura",
           duracion: 7,
           html: `<h2>Los subsistemas de la Gestión de Capital Humano</h2>
@@ -105,7 +108,7 @@ export const MOD04: ModuloDef = {
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, caps. 4 al 17.</p>`,
         },
         {
-          title: "2.2 Actividad: ¿Qué subsistema es?",
+          title: "2.4 Actividad: ¿Qué subsistema es?",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Identifica el subsistema o el concepto correspondiente.</p>`,
@@ -185,8 +188,9 @@ export const MOD04: ModuloDef = {
       title: "Lección 4: Descriptor de cargo y diccionario de competencias",
       objetivo: "Construir un descriptor y análisis de cargo, y reconocer la metodología para elaborar un diccionario de competencias.",
       items: [
+        { title: "4.1 Cápsula: Cómo se construye un descriptor de cargo", tipo: "Video", duracion: 4, video: VIDEOS.m4descriptor },
         {
-          title: "4.1 Lectura: El cargo y su descriptor",
+          title: "4.2 Lectura: El cargo y su descriptor",
           tipo: "Lectura",
           duracion: 6,
           html: `<h2>¿Qué es un cargo?</h2>
@@ -227,7 +231,7 @@ export const MOD04: ModuloDef = {
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, caps. 4 y 5.</p>`,
         },
         {
-          title: "4.2 Actividad: Arma el descriptor",
+          title: "4.3 Actividad: Arma el descriptor",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Ubica cada elemento en el descriptor o en el diccionario de competencias.</p>`,

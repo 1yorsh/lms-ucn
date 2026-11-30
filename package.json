@@ -21,6 +21,8 @@
     "prod:seed": "dotenv --no-expand -e .env.produccion -- prisma db seed -- --produccion",
     "prod:usuario": "dotenv --no-expand -e .env.produccion -- tsx scripts/usuario.ts",
     "prod:modulos": "dotenv --no-expand -e .env.produccion -- tsx scripts/modulos.ts",
+    "videos": "tsx scripts/videos.ts",
+    "prod:videos": "dotenv --no-expand -e .env.produccion -- tsx scripts/videos.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {
