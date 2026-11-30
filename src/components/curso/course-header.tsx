@@ -34,7 +34,10 @@ export function CourseHeader({
       <button onClick={onToggleSidebar} className="rounded-lg p-2 text-ink hover:bg-slate-100" aria-label="Mostrar u ocultar el temario">
         <Menu className="size-5" />
       </button>
-      <Logo className="hidden sm:inline-flex" />
+      <Link href="/curso" className="hidden shrink-0 items-center gap-3 sm:flex" title="Universidad Católica del Norte">
+        <Logo />
+        <span className="h-7 w-px bg-line" aria-hidden />
+      </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="shrink-0 rounded-md bg-ink px-2 py-0.5 text-xs font-bold tracking-wide text-white">{modulo.codigo}</span>
         <h1 className="truncate text-sm font-bold sm:text-lg">{modulo.title}</h1>

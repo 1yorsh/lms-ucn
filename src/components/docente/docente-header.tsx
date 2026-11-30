@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BarChart3, Blocks } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/ui/logo";
 
 export function DocenteHeader({ tab }: { tab: "seguimiento" | "constructor" }) {
   const tabs = [
@@ -10,6 +11,10 @@ export function DocenteHeader({ tab }: { tab: "seguimiento" | "constructor" }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <span className="flex items-center gap-3" title="Universidad Católica del Norte">
+          <Logo />
+          <span className="h-7 w-px bg-line" aria-hidden />
+        </span>
         <Link href="/curso" className="inline-flex h-10 items-center gap-2 rounded-lg border border-line px-3.5 text-sm font-semibold hover:bg-slate-50">
           <ArrowLeft className="size-4" /> Vista Alumno
         </Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { BookOpenCheck, BarChart3, Layers } from "lucide-react";
+import { BookOpenCheck, BarChart3, Layers, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
+import { LogoIngenieria, SelloUCN, UCN } from "@/components/ui/marca-ucn";
 import { entraIdHabilitado } from "@/auth";
 import { LoginForm } from "./login-form";
 import { loginMicrosoft } from "./actions";
@@ -19,12 +20,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-gradient-to-br from-brand to-[#002f75] p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <Logo className="bg-white/15 text-white ring-white/20" />
-          <span className="font-semibold">LMS · Gestión de Capital Humano</span>
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand to-[#002f75] p-12 text-white lg:flex">
+        {/* Sello como marca de agua, muy tenue */}
+        <SelloUCN className="pointer-events-none absolute -right-40 -bottom-40 size-[560px] opacity-[0.07] grayscale" />
+
+        <div className="relative flex items-center gap-4">
+          <Logo className="size-16 shadow-lg shadow-black/20 ring-4 ring-white/15" priority />
+          <div className="leading-tight">
+            <p className="text-lg font-semibold">{UCN.nombre}</p>
+            <p className="mt-0.5 text-sm text-blue-100">LMS · Gestión de Capital Humano</p>
+          </div>
         </div>
-        <div className="max-w-md space-y-6">
+
+        <div className="relative max-w-md space-y-6">
           <h1 className="text-4xl font-bold leading-tight">Aprende en píldoras, avanza a tu ritmo.</h1>
           <ul className="space-y-4 text-blue-100">
             <li className="flex gap-3"><BookOpenCheck className="size-5 shrink-0" /> Cápsulas de vídeo, lecturas y tareas de práctica con retroalimentación inmediata.</li>
@@ -32,12 +40,25 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <li className="flex gap-3"><BarChart3 className="size-5 shrink-0" /> Seguimiento docente del avance y rendimiento.</li>
           </ul>
         </div>
-        <p className="text-xs text-blue-200">Universidad Católica del Norte</p>
+
+        <div className="relative flex items-end justify-between gap-6 border-t border-white/15 pt-6">
+          <LogoIngenieria variante="blanco" className="h-14 opacity-90" />
+          <p className="text-right text-xs text-blue-200">© {new Date().getFullYear()} {UCN.nombre}</p>
+        </div>
       </section>
 
-      <section className="flex items-center justify-center p-6">
+      <section className="flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-sm">
-          <div className="mb-8 lg:hidden"><Logo /></div>
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <Logo className="size-12" priority />
+            <div className="leading-tight">
+              <p className="font-semibold">{UCN.nombre}</p>
+              <p className="text-xs text-muted">LMS · Gestión de Capital Humano</p>
+            </div>
+          </div>
+          <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+            <ShieldCheck className="size-3.5" aria-hidden /> Plataforma oficial UCN
+          </p>
           <h2 className="text-2xl font-bold">Iniciar sesión</h2>
           <p className="mt-1 mb-6 text-sm text-muted">Ingresa con tu correo institucional para continuar.</p>
 
@@ -63,6 +84,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </ul>
             </div>
           )}
+
+          <div className="mt-10 flex flex-col items-center gap-2 border-t border-line pt-6 lg:hidden">
+            <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">Una iniciativa de</p>
+            <LogoIngenieria className="h-10" />
+          </div>
         </div>
       </section>
     </main>
