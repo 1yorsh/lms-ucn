@@ -6,6 +6,8 @@
  *   npm run usuario -- password --correo ana@ucn.cl
  *   npm run usuario -- rol --correo ana@ucn.cl --rol ESTUDIANTE
  *   npm run usuario -- eliminar --correo ana@ucn.cl
+ *   npm run usuario -- reiniciar --correo ana@ucn.cl               (borra todo su progreso)
+ *   npm run usuario -- reiniciar --correo ana@ucn.cl --modulo MOD-03 (sólo ese módulo)
  *
  * Para producción usa `npm run prod:usuario -- ...` (lee .env.produccion).
  * Si no pasas --password, se pide por teclado (no queda en el historial).
@@ -25,6 +27,8 @@ const { positionals, values } = parseArgs({
     nombre: { type: "string" },
     rol: { type: "string" },
     password: { type: "string" },
+    modulo: { type: "string" },
+    si: { type: "boolean" },
   },
 });
 const comando = positionals[0] ?? "ayuda";
@@ -124,8 +128,41 @@ async function main() {
       console.log(`✓ Eliminado ${correo} (y su progreso)`);
       break;
     }
+    case "reiniciar": {
+      const correo = exigirCorreo();
+      const usuario = await prisma.usuario.findUnique({ where: { correo } });
+      if (!usuario) salir(`No existe el usuario ${correo}`);
+      const where: { usuarioId: string; moduloId?: number } = { usuarioId: usuario!.id };
+      let alcance = "todos los módulos";
+      if (values.modulo) {
+        const codigo = values.modulo.trim().toUpperCase();
+        const modulo = await prisma.modulo.findUnique({ where: { codigo } });
+        if (!modulo) {
+          const codigos = (await prisma.modulo.findMany({ orderBy: { orden: "asc" } })).map((m) => m.codigo);
+          salir(`No existe el módulo ${codigo}. Módulos: ${codigos.join(", ")}`);
+        }
+        where.moduloId = modulo!.id;
+        alcance = `${modulo!.codigo} ${modulo!.title}`;
+      }
+      const total = await prisma.progresoEstudiante.count({ where });
+      if (total === 0) {
+        console.log(`✓ ${correo} no tiene progreso en ${alcance}. No hay nada que borrar.`);
+        break;
+      }
+      if (!values.si) {
+        const rl = createInterface({ input: stdin, output: stdout });
+        const r = await rl.question(
+          `Se borrarán ${total} registros de progreso de ${correo} en ${alcance}. No se puede deshacer. Escribe SI para confirmar: `,
+        );
+        rl.close();
+        if (r.trim().toUpperCase() !== "SI") salir("Cancelado, no se borró nada");
+      }
+      const { count } = await prisma.progresoEstudiante.deleteMany({ where });
+      console.log(`✓ Progreso reiniciado: ${count} registros borrados de ${correo} (${alcance})`);
+      break;
+    }
     default:
-      console.log("Comandos: listar | crear | password | rol | eliminar  (ver encabezado de scripts/usuario.ts)");
+      console.log("Comandos: listar | crear | password | rol | eliminar | reiniciar  (ver encabezado de scripts/usuario.ts)");
   }
 }
 
