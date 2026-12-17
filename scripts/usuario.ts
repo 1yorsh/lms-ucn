@@ -5,6 +5,8 @@
  *   npm run usuario -- crear --correo ana@ucn.cl --nombre "Ana Pérez" --rol DOCENTE
  *   npm run usuario -- password --correo ana@ucn.cl
  *   npm run usuario -- rol --correo ana@ucn.cl --rol ESTUDIANTE
+ *   npm run usuario -- nombre --correo ana@ucn.cl --nombre "ANA PÉREZ"
+ *   npm run usuario -- nombre --correo ana@ucn.cl --mayusculas      (pasa el nombre actual a MAYÚSCULAS)
  *   npm run usuario -- eliminar --correo ana@ucn.cl
  *   npm run usuario -- reiniciar --correo ana@ucn.cl               (borra todo su progreso)
  *   npm run usuario -- reiniciar --correo ana@ucn.cl --modulo MOD-03 (sólo ese módulo)
@@ -29,6 +31,7 @@ const { positionals, values } = parseArgs({
     password: { type: "string" },
     modulo: { type: "string" },
     si: { type: "boolean" },
+    mayusculas: { type: "boolean" },
   },
 });
 const comando = positionals[0] ?? "ayuda";
@@ -122,6 +125,17 @@ async function main() {
       console.log(`✓ ${correo} ahora es ${rol} (vuelve a iniciar sesión para que aplique)`);
       break;
     }
+    case "nombre": {
+      const correo = exigirCorreo();
+      const usuario = await prisma.usuario.findUnique({ where: { correo } });
+      if (!usuario) salir(`No existe el usuario ${correo}`);
+      const base = values.nombre?.trim() || (values.mayusculas ? usuario!.nombre : "");
+      if (!base) salir('Indica --nombre "Nombre Apellido" o --mayusculas');
+      const nombre = values.mayusculas ? base.toLocaleUpperCase("es-CL") : base;
+      await prisma.usuario.update({ where: { correo }, data: { nombre } });
+      console.log(`✓ ${correo}: "${usuario!.nombre}" → "${nombre}" (cierra sesión y vuelve a entrar para verlo)`);
+      break;
+    }
     case "eliminar": {
       const correo = exigirCorreo();
       await prisma.usuario.delete({ where: { correo } }).catch(noExiste(correo));
@@ -162,7 +176,7 @@ async function main() {
       break;
     }
     default:
-      console.log("Comandos: listar | crear | password | rol | eliminar | reiniciar  (ver encabezado de scripts/usuario.ts)");
+      console.log("Comandos: listar | crear | password | rol | nombre | eliminar | reiniciar  (ver encabezado de scripts/usuario.ts)");
   }
 }
 
