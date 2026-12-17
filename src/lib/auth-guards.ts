@@ -17,7 +17,7 @@ export async function requireUser() {
 
 export async function requireDocentePage() {
   const user = await requireUser();
-  if (user.rol !== "DOCENTE") redirect("/curso");
+  if (user.rol !== "DOCENTE") redirect("/cursos");
   return user;
 }
 

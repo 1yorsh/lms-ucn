@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpenCheck, BarChart3, Layers, ShieldCheck } from "lucide-react";
+import { BookOpenCheck, LibraryBig, BarChart3, Layers, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { LogoIngenieria, SelloUCN, UCN } from "@/components/ui/marca-ucn";
 import { entraIdHabilitado } from "@/auth";
@@ -28,13 +28,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Logo className="size-16 shadow-lg shadow-black/20 ring-4 ring-white/15" priority />
           <div className="leading-tight">
             <p className="text-lg font-semibold">{UCN.nombre}</p>
-            <p className="mt-0.5 text-sm text-blue-100">LMS · Gestión de Capital Humano</p>
+            <p className="mt-0.5 text-sm text-blue-100">LMS · Ingeniería Civil Industrial</p>
           </div>
         </div>
 
         <div className="relative max-w-md space-y-6">
           <h1 className="text-4xl font-bold leading-tight">Aprende en píldoras, avanza a tu ritmo.</h1>
           <ul className="space-y-4 text-blue-100">
+            <li className="flex gap-3"><LibraryBig className="size-5 shrink-0" /> Portafolio de cursos según tu nivel en la malla.</li>
             <li className="flex gap-3"><BookOpenCheck className="size-5 shrink-0" /> Cápsulas de vídeo, lecturas y tareas de práctica con retroalimentación inmediata.</li>
             <li className="flex gap-3"><Layers className="size-5 shrink-0" /> Rutas secuenciales con desafío final por módulo.</li>
             <li className="flex gap-3"><BarChart3 className="size-5 shrink-0" /> Seguimiento docente del avance y rendimiento.</li>
@@ -53,7 +54,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Logo className="size-12" priority />
             <div className="leading-tight">
               <p className="font-semibold">{UCN.nombre}</p>
-              <p className="text-xs text-muted">LMS · Gestión de Capital Humano</p>
+              <p className="text-xs text-muted">LMS · Ingeniería Civil Industrial</p>
             </div>
           </div>
           <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
@@ -66,7 +67,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
           {entraIdHabilitado && (
             <form action={loginMicrosoft} className="mt-3">
-              <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/curso"} />
+              <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/cursos"} />
               <button className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-white text-sm font-semibold hover:bg-slate-50">
                 <svg viewBox="0 0 23 23" className="size-4" aria-hidden><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>
                 Ingresar con Microsoft

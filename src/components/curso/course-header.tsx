@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LayoutDashboard, LogOut, Menu } from "lucide-react";
+import { LayoutDashboard, LibraryBig, LogOut, Menu } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/ui/logo";
@@ -34,7 +34,7 @@ export function CourseHeader({
       <button onClick={onToggleSidebar} className="rounded-lg p-2 text-ink hover:bg-slate-100" aria-label="Mostrar u ocultar el temario">
         <Menu className="size-5" />
       </button>
-      <Link href="/curso" className="hidden shrink-0 items-center gap-3 sm:flex" title="Universidad Católica del Norte">
+      <Link href="/cursos" className="hidden shrink-0 items-center gap-3 sm:flex" title="Volver a mis cursos">
         <Logo />
         <span className="h-7 w-px bg-line" aria-hidden />
       </Link>
@@ -59,7 +59,7 @@ export function CourseHeader({
   );
 }
 
-function MenuUsuario({ usuario }: { usuario: UsuarioHeader }) {
+export function MenuUsuario({ usuario }: { usuario: UsuarioHeader }) {
   const [abierto, setAbierto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -88,6 +88,9 @@ function MenuUsuario({ usuario }: { usuario: UsuarioHeader }) {
             <p className="text-sm font-semibold">{usuario.nombre}</p>
             <p className="truncate text-xs text-muted">{usuario.correo}</p>
           </div>
+          <Link href="/cursos" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100">
+            <LibraryBig className="size-4" /> Mis cursos
+          </Link>
           {usuario.esDocente && (
             <Link href="/docente" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 sm:hidden">
               <LayoutDashboard className="size-4" /> Panel Docente

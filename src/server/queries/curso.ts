@@ -70,3 +70,14 @@ export async function getCompletadosRecientes(usuarioId: string): Promise<string
   });
   return rows.map((r) => r.fechaCompletado!.toISOString());
 }
+
+/** Resumen del curso GCH para la ficha del portafolio: módulos publicados y avance del usuario. */
+export async function getResumenCursoGCH(usuarioId: string) {
+  const publicados = { modulo: { estado: "Publicado" as const } };
+  const [modulos, totalItems, completados] = await Promise.all([
+    prisma.modulo.count({ where: { estado: "Publicado" } }),
+    prisma.itemContenido.count({ where: publicados }),
+    prisma.progresoEstudiante.count({ where: { usuarioId, completado: true, ...publicados } }),
+  ]);
+  return { modulos, totalItems, completados };
+}
