@@ -4,5 +4,5 @@ import { authConfig } from "./auth.config";
 export default NextAuth(authConfig).auth;
 
 export const config = {
-  matcher: ["/curso/:path*", "/cursos/:path*", "/docente/:path*", "/login"],
+  matcher: ["/curso/:path*", "/cursos/:path*", "/docente/:path*", "/admin/:path*", "/login"],
 };

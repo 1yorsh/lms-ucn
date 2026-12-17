@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { calcularEstado, mensajeBloqueo } from "@/lib/progress-engine";
+import { accesoCurso, gestiona, puedeVer } from "./permisos";
 
 /**
  * Carga una píldora con su módulo y el progreso del estudiante, y aplica el
@@ -11,12 +12,15 @@ export async function verificarAcceso(usuario: { id: string; rol: string }, item
     where: { id: itemId },
     include: {
       modulo: {
-        include: { lecciones: { include: { items: { select: { id: true, leccionId: true, title: true, tipoContenido: true, duracionMin: true, orden: true } } } } },
+        include: {
+          curso: { select: { id: true, estado: true } }, lecciones: { include: { items: { select: { id: true, leccionId: true, title: true, tipoContenido: true, duracionMin: true, orden: true } } } } },
       },
     },
   });
   if (!item) throw new Error("La píldora no existe o fue eliminada.");
-  if (item.modulo.estado !== "Publicado" && usuario.rol !== "DOCENTE") {
+  const acceso = await accesoCurso(usuario, item.modulo.curso.id);
+  if (!puedeVer(acceso, item.modulo.curso.estado)) throw new Error("No estás inscrito en este curso o aún no está abierto.");
+  if (item.modulo.estado !== "Publicado" && !gestiona(acceso)) {
     throw new Error("Este módulo aún no está publicado.");
   }
 

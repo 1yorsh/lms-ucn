@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LayoutDashboard, LibraryBig, LogOut, Menu } from "lucide-react";
+import { LayoutDashboard, LibraryBig, LogOut, Menu, ShieldCheck } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/ui/logo";
@@ -13,7 +13,9 @@ export interface UsuarioHeader {
   nombre: string;
   correo: string;
   imagen: string | null;
-  esDocente: boolean;
+  /** Enlace al panel docente del curso actual (null si el usuario no lo gestiona). */
+  panelDocente: string | null;
+  esAdmin: boolean;
 }
 
 export function CourseHeader({
@@ -49,8 +51,8 @@ export function CourseHeader({
       </div>
       <div className="rounded-lg bg-brand-soft px-2 py-1 text-xs font-bold text-brand md:hidden">{completados}/{total}</div>
 
-      {usuario.esDocente && (
-        <Link href="/docente" className="hidden h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-800 sm:inline-flex">
+      {usuario.panelDocente && (
+        <Link href={usuario.panelDocente} className="hidden h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-800 sm:inline-flex">
           <LayoutDashboard className="size-4" /> Panel Docente
         </Link>
       )}
@@ -91,9 +93,14 @@ export function MenuUsuario({ usuario }: { usuario: UsuarioHeader }) {
           <Link href="/cursos" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100">
             <LibraryBig className="size-4" /> Mis cursos
           </Link>
-          {usuario.esDocente && (
-            <Link href="/docente" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 sm:hidden">
+          {usuario.panelDocente && (
+            <Link href={usuario.panelDocente} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 sm:hidden">
               <LayoutDashboard className="size-4" /> Panel Docente
+            </Link>
+          )}
+          {usuario.esAdmin && (
+            <Link href="/admin" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100">
+              <ShieldCheck className="size-4" /> Administración
             </Link>
           )}
           <form action={logoutAction}>

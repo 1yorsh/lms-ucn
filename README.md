@@ -2,14 +2,28 @@
 
 Plataforma de aprendizaje estilo Coursera que reemplaza el prototipo **Power Apps + SharePoint**.
 Mantiene las 4 listas del prototipo (Módulos, Lecciones, ItemsContenido, ProgresoEstudiante) como tablas
-relacionales en PostgreSQL y agrega autenticación por roles (`ESTUDIANTE` / `DOCENTE`).
+relacionales en PostgreSQL y agrega varios cursos con roles jerárquicos.
+
+## Roles
+
+| Rol | Qué puede hacer |
+|---|---|
+| `ADMIN` | Crea cursos del portafolio, asigna docentes, inscribe estudiantes, gestiona usuarios y roles. Entra a todos los cursos. |
+| `DOCENTE` | Entra sólo a los cursos donde está asignado: constructor de módulos, seguimiento e inscripción de estudiantes. |
+| `ESTUDIANTE` | Ve los cursos en que está inscrito (si están Abiertos). El resto de la malla aparece bloqueado. |
+
+La asignación docente/estudiante por curso vive en la tabla `inscripciones`. Estados de un curso:
+`Borrador` (sólo admin y docentes), `Proximamente` (visible, sin acceso) y `Abierto`.
 
 | Ruta | Quién | Qué hace |
 |---|---|---|
 | `/login` | todos | Acceso con correo y contraseña (y Microsoft 365 opcional) |
-| `/curso` | estudiantes y docentes | Temario en acordeón, bloqueos, meta diaria, visor de video/lectura/quiz |
-| `/docente?tab=seguimiento` | sólo DOCENTE | KPIs, buscador de estudiantes y desglose por píldora |
-| `/docente?tab=constructor` | sólo DOCENTE | Autoría no-code en 3 columnas + constructor visual de quizzes |
+| `/cursos` | todos | Portafolio: cursos propios y resto de la malla |
+| `/curso?c=<slug>` | inscritos, docentes del curso, admin | Temario en acordeón, bloqueos, meta diaria, visor de video/lectura/quiz |
+| `/docente?curso=<slug>&tab=seguimiento` | docente del curso, admin | KPIs, buscador de estudiantes y desglose por píldora |
+| `/docente?curso=<slug>&tab=constructor` | docente del curso, admin | Autoría no-code en 3 columnas + constructor visual de quizzes |
+| `/docente?curso=<slug>&tab=estudiantes` | docente del curso, admin | Inscribir o quitar estudiantes (pegando correos) |
+| `/admin` | sólo ADMIN | Cursos (crear, editar, asignar docentes) y Usuarios y roles |
 
 ## Stack
 

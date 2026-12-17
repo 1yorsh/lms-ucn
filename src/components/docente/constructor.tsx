@@ -23,7 +23,7 @@ type Borrado = { entidad: Entidad; id: number; titulo: string; detalle: string[]
 
 const NUEVO = -1;
 
-export function Constructor({ arbol, moduloInicial }: { arbol: ModuloConstructor[]; moduloInicial: number | null }) {
+export function Constructor({ cursoId, arbol, moduloInicial }: { cursoId: number; arbol: ModuloConstructor[]; moduloInicial: number | null }) {
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -116,7 +116,7 @@ export function Constructor({ arbol, moduloInicial }: { arbol: ModuloConstructor
         </ul>
         {modId !== null && (
           <FormModulo key={modId} modulo={modId === NUEVO ? null : modulo} pending={pending}
-            onGuardar={(v) => correr(() => guardarModulo(v), modId === NUEVO ? "Módulo creado." : "Módulo actualizado.", (d) => { esperando.current.modulo = d.id; setModId(d.id); })}
+            onGuardar={(v) => correr(() => guardarModulo({ ...v, cursoId }), modId === NUEVO ? "Módulo creado." : "Módulo actualizado.", (d) => { esperando.current.modulo = d.id; setModId(d.id); })}
             onEliminar={() => pedirBorrado("modulo")}
             onCancelar={() => setModId(arbol[0]?.id ?? null)}
           />
@@ -279,7 +279,7 @@ function Acciones({ nuevo, entidad, pending, onEliminar, extra }: { nuevo: boole
 function FormModulo({ modulo, pending, onGuardar, onEliminar, onCancelar }: {
   modulo: ModuloConstructor | null;
   pending: boolean;
-  onGuardar: (v: Parameters<typeof guardarModulo>[0]) => void;
+  onGuardar: (v: Omit<Parameters<typeof guardarModulo>[0], "cursoId">) => void;
   onEliminar: () => void;
   onCancelar: () => void;
 }) {

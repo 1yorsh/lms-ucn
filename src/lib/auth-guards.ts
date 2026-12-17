@@ -8,6 +8,10 @@ export class NoAutorizado extends Error {
   }
 }
 
+/** Jerarquía global: ADMIN > DOCENTE > ESTUDIANTE. */
+export const esAdmin = (rol?: string) => rol === "ADMIN";
+export const esDocenteOAdmin = (rol?: string) => rol === "DOCENTE" || rol === "ADMIN";
+
 /** Para páginas: redirige a /login si no hay sesión. */
 export async function requireUser() {
   const session = await auth();
@@ -15,9 +19,16 @@ export async function requireUser() {
   return session.user;
 }
 
+/** Panel docente: DOCENTE o ADMIN (el permiso por curso se revisa en la página). */
 export async function requireDocentePage() {
   const user = await requireUser();
-  if (user.rol !== "DOCENTE") redirect("/cursos");
+  if (!esDocenteOAdmin(user.rol)) redirect("/cursos");
+  return user;
+}
+
+export async function requireAdminPage() {
+  const user = await requireUser();
+  if (!esAdmin(user.rol)) redirect("/cursos");
   return user;
 }
 
@@ -30,6 +41,12 @@ export async function sesionActual() {
 
 export async function sesionDocente() {
   const user = await sesionActual();
-  if (user.rol !== "DOCENTE") throw new NoAutorizado("Acción reservada para docentes");
+  if (!esDocenteOAdmin(user.rol)) throw new NoAutorizado("Acción reservada para docentes");
+  return user;
+}
+
+export async function sesionAdmin() {
+  const user = await sesionActual();
+  if (!esAdmin(user.rol)) throw new NoAutorizado("Acción reservada para administradores");
   return user;
 }

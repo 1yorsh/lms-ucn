@@ -16,6 +16,7 @@ import { MOD01 } from "./mod01";
 import { MOD02 } from "./mod02-desafio";
 import { MOD03 } from "./mod03";
 import { MOD04 } from "./mod04";
+import { cursoGCH } from "./cursos";
 
 export const MODULOS: ModuloDef[] = [MOD01, MOD02, MOD03, MOD04];
 
@@ -74,9 +75,10 @@ export async function cargarModulos(prisma: PrismaClient, opciones: OpcionesCarg
   const errores = validarModulos();
   if (errores.length) throw new Error("Contenido inválido:\n  " + errores.join("\n  "));
 
+  const cursoId = await cursoGCH(prisma);
   const resumen: { codigo: string; accion: string }[] = [];
   for (const def of MODULOS) {
-    const existente = await prisma.modulo.findUnique({ where: { codigo: def.codigo } });
+    const existente = await prisma.modulo.findUnique({ where: { cursoId_codigo: { cursoId, codigo: def.codigo } } });
     if (opciones.excluir?.includes(def.codigo)) {
       // Sólo se ajusta su posición en el curso, sin tocar contenido ni estado.
       if (existente && existente.orden !== def.orden) await prisma.modulo.update({ where: { id: existente.id }, data: { orden: def.orden } });
@@ -141,7 +143,7 @@ export async function cargarModulos(prisma: PrismaClient, opciones: OpcionesCarg
     }
 
     const estado: EstadoModulo = opciones.publicar ? "Publicado" : opciones.estadoNuevo ?? "Borrador";
-    const creado = await prisma.modulo.create({ data: { codigo: def.codigo, ...datosBase, estado } });
+    const creado = await prisma.modulo.create({ data: { cursoId, codigo: def.codigo, ...datosBase, estado } });
     for (const [i, l] of def.lecciones.entries()) await crearLeccion(prisma, creado.id, l, i + 1);
     resumen.push({ codigo: def.codigo, accion: `creado (${def.lecciones.length} lecciones, estado ${estado})` });
   }

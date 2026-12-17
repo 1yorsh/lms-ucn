@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sesionDocente } from "@/lib/auth-guards";
+import { cursoDeItem, cursoDeLeccion, cursoDeModulo, exigirGestion } from "../services/permisos";
 import { sanitizarHtml } from "@/lib/sanitize";
 import { resolverActividad } from "@/lib/actividad";
 import { quizSchema } from "@/lib/quiz";
@@ -18,10 +19,12 @@ function revalidar() {
   revalidatePath("/curso");
 }
 
-async function ejecutar<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
+type UsuarioSesion = Awaited<ReturnType<typeof sesionDocente>>;
+
+async function ejecutar<T>(fn: (usuario: UsuarioSesion) => Promise<T>): Promise<ActionResult<T>> {
   try {
-    await sesionDocente();
-    return { ok: true, data: await fn() };
+    const usuario = await sesionDocente();
+    return { ok: true, data: await fn(usuario) };
   } catch (e) {
     if (e instanceof z.ZodError) return { ok: false, error: e.issues[0]?.message ?? "Datos inválidos." };
     console.error("[constructor]", e);
@@ -29,9 +32,13 @@ async function ejecutar<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   }
 }
 
+const cursoDeEntidad = (entidad: Entidad, id: number) =>
+  entidad === "modulo" ? cursoDeModulo(id) : entidad === "leccion" ? cursoDeLeccion(id) : cursoDeItem(id);
+
 // ======================= MÓDULOS =======================
 const moduloSchema = z.object({
   id: z.number().int().positive().optional(),
+  cursoId: z.number().int().positive(),
   title: z.string().trim().min(3, "El título del módulo debe tener al menos 3 caracteres").max(200),
   descripcion: z.string().trim().max(2000).optional().nullable(),
   estado: z.enum(["Borrador", "Publicado"]),
@@ -40,17 +47,18 @@ const moduloSchema = z.object({
 });
 
 export async function guardarModulo(input: z.input<typeof moduloSchema>) {
-  return ejecutar(async () => {
-    const { id, ...data } = moduloSchema.parse(input);
+  return ejecutar(async (usuario) => {
+    const { id, cursoId, ...data } = moduloSchema.parse(input);
+    await exigirGestion(usuario, id ? await cursoDeModulo(id) : cursoId);
     let res;
     if (id) {
       res = await prisma.modulo.update({ where: { id }, data });
     } else {
-      const todos = await prisma.modulo.findMany({ select: { codigo: true, orden: true } });
-      const maxCodigo = Math.max(1, ...todos.map((m) => Number(m.codigo.match(/(\d+)/)?.[1] ?? 0)));
+      const todos = await prisma.modulo.findMany({ where: { cursoId }, select: { codigo: true, orden: true } });
+      const maxCodigo = Math.max(0, ...todos.map((m) => Number(m.codigo.match(/(\d+)/)?.[1] ?? 0)));
       const maxOrden = Math.max(0, ...todos.map((m) => m.orden));
       res = await prisma.modulo.create({
-        data: { ...data, codigo: `MOD-${String(maxCodigo + 1).padStart(2, "0")}`, orden: maxOrden + 1 },
+        data: { ...data, cursoId, codigo: `MOD-${String(maxCodigo + 1).padStart(2, "0")}`, orden: maxOrden + 1 },
       });
     }
     revalidar();
@@ -68,8 +76,9 @@ const leccionSchema = z.object({
 });
 
 export async function guardarLeccion(input: z.input<typeof leccionSchema>) {
-  return ejecutar(async () => {
+  return ejecutar(async (usuario) => {
     const { id, moduloId, ...data } = leccionSchema.parse(input);
+    await exigirGestion(usuario, id ? await cursoDeLeccion(id) : await cursoDeModulo(moduloId));
     let res;
     if (id) {
       res = await prisma.leccion.update({ where: { id }, data });
@@ -105,8 +114,9 @@ const itemSchema = z
   });
 
 export async function guardarItem(input: z.input<typeof itemSchema>) {
-  return ejecutar(async () => {
+  return ejecutar(async (usuario) => {
     const { id, leccionId, preguntas, ...v } = itemSchema.parse(input);
+    await exigirGestion(usuario, id ? await cursoDeItem(id) : await cursoDeLeccion(leccionId));
     const leccion = await prisma.leccion.findUniqueOrThrow({ where: { id: leccionId }, select: { moduloId: true } });
 
     // Renumerar preguntas P1..Pn al serializar a datos_json
@@ -136,8 +146,9 @@ export async function guardarItem(input: z.input<typeof itemSchema>) {
 
 // ======================= ELIMINAR (cascada en BD) =======================
 export async function eliminar(entidad: Entidad, idRaw: number) {
-  return ejecutar(async () => {
+  return ejecutar(async (usuario) => {
     const id = z.number().int().positive().parse(idRaw);
+    await exigirGestion(usuario, await cursoDeEntidad(entidad, id));
     // ON DELETE CASCADE en PostgreSQL elimina lecciones, píldoras y progreso asociados.
     if (entidad === "modulo") await prisma.modulo.delete({ where: { id } });
     else if (entidad === "leccion") await prisma.leccion.delete({ where: { id } });
@@ -149,12 +160,14 @@ export async function eliminar(entidad: Entidad, idRaw: number) {
 
 // ======================= REORDENAR ▲▼ =======================
 export async function mover(entidad: Entidad, idRaw: number, direccion: -1 | 1) {
-  return ejecutar(async () => {
+  return ejecutar(async (usuario) => {
     const id = z.number().int().positive().parse(idRaw);
+    await exigirGestion(usuario, await cursoDeEntidad(entidad, id));
     await prisma.$transaction(async (tx) => {
       let hermanos: { id: number; orden: number }[];
       if (entidad === "modulo") {
-        hermanos = await tx.modulo.findMany({ select: { id: true, orden: true }, orderBy: [{ orden: "asc" }, { id: "asc" }] });
+        const m = await tx.modulo.findUniqueOrThrow({ where: { id } });
+        hermanos = await tx.modulo.findMany({ where: { cursoId: m.cursoId }, select: { id: true, orden: true }, orderBy: [{ orden: "asc" }, { id: "asc" }] });
       } else if (entidad === "leccion") {
         const l = await tx.leccion.findUniqueOrThrow({ where: { id } });
         hermanos = await tx.leccion.findMany({ where: { moduloId: l.moduloId }, select: { id: true, orden: true }, orderBy: [{ orden: "asc" }, { id: "asc" }] });

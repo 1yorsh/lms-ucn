@@ -16,10 +16,9 @@ export const authConfig = {
       if (path.startsWith("/login")) {
         return user ? Response.redirect(new URL("/cursos", nextUrl)) : true;
       }
-      if (path.startsWith("/docente")) {
-        if (!user) return false; // → /login?callbackUrl=...
-        return user.rol === "DOCENTE" ? true : Response.redirect(new URL("/cursos", nextUrl));
-      }
+      // /docente y /admin: aquí sólo se exige sesión. El rol se valida en cada página contra la
+      // base de datos (el token del middleware puede tener un rol antiguo tras un cambio).
+      if (path.startsWith("/docente") || path.startsWith("/admin")) return !!user; // → /login?callbackUrl=...
       if (path.startsWith("/curso")) return !!user; // incluye /cursos (portafolio)
       return true;
     },

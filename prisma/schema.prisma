@@ -11,12 +11,30 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL") // app: conexión pooled (Neon "-pooler")
-  directUrl = env("DIRECT_URL")   // migraciones: conexión directa
+  directUrl = env("DIRECT_URL") // migraciones: conexión directa
 }
 
+/// Jerarquía global: ADMIN > DOCENTE > ESTUDIANTE.
+/// ADMIN crea cursos y asigna personas; DOCENTE gestiona los cursos donde está asignado;
+/// ESTUDIANTE ve los cursos en los que está inscrito.
 enum Rol {
   ESTUDIANTE
   DOCENTE
+  ADMIN
+}
+
+/// Rol de una persona dentro de un curso (tabla inscripciones).
+enum RolCurso {
+  DOCENTE
+  ESTUDIANTE
+}
+
+/// Borrador: sólo admin y docentes del curso. Proximamente: visible en el portafolio, sin acceso.
+/// Abierto: los estudiantes inscritos pueden entrar.
+enum EstadoCurso {
+  Borrador
+  Proximamente
+  Abierto
 }
 
 enum EstadoModulo {
@@ -32,25 +50,64 @@ enum TipoContenido {
 
 /// Usuarios de la plataforma (estudiantes y docentes).
 model Usuario {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   nombre       String
-  correo       String   @unique
-  passwordHash String?  @map("password_hash") /// null si inicia sesión con Microsoft Entra ID
-  rol          Rol      @default(ESTUDIANTE)
-  avatarUrl    String?  @map("avatar_url")
+  correo       String    @unique
+  passwordHash String?   @map("password_hash") /// null si inicia sesión con Microsoft Entra ID
+  rol          Rol       @default(ESTUDIANTE)
+  avatarUrl    String?   @map("avatar_url")
   ultimoAcceso DateTime? @map("ultimo_acceso")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
-  progresos ProgresoEstudiante[]
+  progresos     ProgresoEstudiante[]
+  inscripciones Inscripcion[]
 
   @@map("usuarios")
+}
+
+/// 0. Cursos del portafolio (los crea el administrador).
+model Curso {
+  id          Int         @id @default(autoincrement())
+  slug        String      @unique /// "gestion-capital-humano": se usa en la URL
+  titulo      String
+  descripcion String?     @db.Text
+  semestre    Int         @default(1) /// semestre de la malla (1 a 10)
+  tipo        String      @default("Obligatorio") /// "Obligatorio" | "Electivo profesional"
+  tema        String      @default("gch") /// color e ícono de la ficha: gch | digital | coaching | sap | general
+  habilidades String[]    @default([])
+  estado      EstadoCurso @default(Borrador)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  modulos       Modulo[]
+  inscripciones Inscripcion[]
+
+  @@index([estado, semestre])
+  @@map("cursos")
+}
+
+/// Asignación de docentes e inscripción de estudiantes: una fila por (usuario, curso).
+model Inscripcion {
+  id        Int      @id @default(autoincrement())
+  usuarioId String   @map("usuario_id")
+  cursoId   Int      @map("curso_id")
+  rol       RolCurso @default(ESTUDIANTE)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  curso   Curso   @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, cursoId])
+  @@index([cursoId, rol])
+  @@map("inscripciones")
 }
 
 /// 1. Módulos del curso (ej. MOD-02 Análisis Organizacional y Situación Actual).
 model Modulo {
   id                  Int          @id @default(autoincrement())
-  codigo              String       @unique /// "MOD-02": se muestra en el header y en las píldoras "MÓD 2"
+  cursoId             Int          @map("curso_id")
+  codigo              String /// "MOD-02": único dentro del curso; se muestra en el header y en las píldoras "MÓD 2"
   title               String
   descripcion         String?      @db.Text
   orden               Int
@@ -60,11 +117,13 @@ model Modulo {
   createdAt           DateTime     @default(now()) @map("created_at")
   updatedAt           DateTime     @updatedAt @map("updated_at")
 
+  curso     Curso                @relation(fields: [cursoId], references: [id], onDelete: Restrict)
   lecciones Leccion[]
   items     ItemContenido[]
   progresos ProgresoEstudiante[]
 
-  @@index([estado, orden])
+  @@unique([cursoId, codigo])
+  @@index([cursoId, estado, orden])
   @@map("modulos")
 }
 
@@ -72,7 +131,7 @@ model Modulo {
 model Leccion {
   id        Int      @id @default(autoincrement())
   moduloId  Int      @map("modulo_id")
-  subgrupo  String   /// "Parte A: Fundamentos del Diagnóstico"
+  subgrupo  String /// "Parte A: Fundamentos del Diagnóstico"
   title     String
   objetivo  String?  @db.Text
   orden     Int
@@ -95,7 +154,7 @@ model ItemContenido {
   title         String
   tipoContenido TipoContenido @map("tipo_contenido")
   duracionMin   Int           @default(0) @map("duracion_min")
-  orden         Int           /// correlativo dentro de la lección: 1, 2, 3...
+  orden         Int /// correlativo dentro de la lección: 1, 2, 3...
   urlVideo      String?       @map("url_video") /// .mp4 directo o enlace de YouTube / Vimeo
   contenidoHtml String?       @map("contenido_html") @db.Text
   /// ActividadHTML: [{ num, preg, opA, opB, opC, ok: "A"|"B"|"C", fb }]
