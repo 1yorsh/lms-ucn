@@ -79,6 +79,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.name = db.nombre;
           }
         }
+      } else if (token.id) {
+        // Sesión ya iniciada: el rol se relee de la base para que un cambio hecho por el
+        // administrador aplique de inmediato (y una cuenta eliminada pierda el acceso).
+        const db = await prisma.usuario.findUnique({ where: { id: token.id }, select: { rol: true, nombre: true } });
+        if (!db) return null;
+        token.rol = db.rol;
+        token.name = db.nombre;
       }
       return token;
     },

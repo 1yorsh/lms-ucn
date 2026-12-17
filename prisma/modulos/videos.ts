@@ -11,16 +11,18 @@
  */
 import type { PrismaClient } from "@prisma/client";
 import { MODULOS } from "./cargar";
+import { cursoGCH } from "./cursos";
 
 const sinPrefijo = (t: string) => t.replace(/^\d+\.\d+\s+/, "").trim();
 
 export async function sincronizarVideos(prisma: PrismaClient, opciones: { codigos?: string[]; log?: (m: string) => void } = {}) {
   const log = opciones.log ?? console.log;
   let creadas = 0, renombradas = 0;
+  const cursoId = await cursoGCH(prisma);
   for (const def of MODULOS) {
     if (opciones.codigos?.length && !opciones.codigos.includes(def.codigo)) continue;
     if (!def.lecciones.some((l) => l.items.some((i) => i.tipo === "Video"))) continue;
-    const modulo = await prisma.modulo.findUnique({ where: { codigo: def.codigo } });
+    const modulo = await prisma.modulo.findUnique({ where: { cursoId_codigo: { cursoId, codigo: def.codigo } } });
     if (!modulo) { log(`  ${def.codigo}: no existe en la base (cárgalo primero con prod:modulos)`); continue; }
 
     for (const ldef of def.lecciones) {

@@ -1,30 +1,62 @@
 import type { Metadata } from "next";
-import { BookX } from "lucide-react";
+import { BookX, Lock } from "lucide-react";
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth-guards";
+import { prisma } from "@/lib/prisma";
+import { hrefPanelDocente } from "@/lib/catalogo";
 import { getCompletadosRecientes, getModuloCurso, getModulos, getProgresoModulo } from "@/server/queries/curso";
+import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
 import { CourseShell } from "@/components/curso/course-shell";
 
 export const metadata: Metadata = { title: "Mi curso" };
 
-export default async function CursoPage({ searchParams }: { searchParams: Promise<{ modulo?: string; item?: string }> }) {
+/**
+ * /curso?c=<slug>            → primer módulo publicado del curso
+ * /curso?modulo=<id>         → el curso se deduce del módulo (enlaces del temario y del constructor)
+ */
+export default async function CursoPage({ searchParams }: { searchParams: Promise<{ c?: string; modulo?: string; item?: string }> }) {
   const user = await requireUser();
-  const esDocente = user.rol === "DOCENTE";
   const params = await searchParams;
-
-  const modulos = await getModulos(); // sólo publicados en el selector
   const solicitado = Number(params.modulo) || undefined;
-  let modulo = solicitado ? await getModuloCurso(solicitado, { incluirBorradores: esDocente }) : null;
+
+  const curso = params.c
+    ? await prisma.curso.findUnique({ where: { slug: params.c } })
+    : solicitado
+      ? (await prisma.modulo.findUnique({ where: { id: solicitado }, select: { curso: true } }))?.curso ?? null
+      : null;
+  if (!curso) {
+    if (!params.c && !solicitado) redirect("/cursos");
+    notFound();
+  }
+
+  const acceso = await accesoCurso(user, curso.id);
+  if (!puedeVer(acceso, curso.estado)) {
+    return (
+      <Aviso icono={<Lock className="size-10 text-muted" />} titulo={`No tienes acceso a ${curso.titulo}`}>
+        {acceso === "ESTUDIANTE"
+          ? "Estás inscrito, pero el curso aún no está abierto."
+          : "Para entrar, tu docente o la administración debe inscribirte en este curso."}
+      </Aviso>
+    );
+  }
+  const esGestor = gestiona(acceso);
+  const panel = esGestor ? hrefPanelDocente(curso.slug) : null;
+
+  const modulos = await getModulos(curso.id); // sólo publicados en el selector
+  let modulo = solicitado ? await getModuloCurso(solicitado, { incluirBorradores: esGestor, cursoId: curso.id }) : null;
   if (!modulo && modulos[0]) modulo = await getModuloCurso(modulos[0].id);
 
   if (!modulo) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
-        <BookX className="size-10 text-muted" />
-        <h1 className="text-xl font-bold">Aún no hay módulos publicados</h1>
-        <p className="max-w-sm text-sm text-muted">Cuando el equipo docente publique un módulo, aparecerá aquí.</p>
-        {esDocente && <Link href="/docente?tab=constructor" className="text-sm font-semibold text-brand hover:underline">Ir al Constructor de Módulos</Link>}
-      </main>
+      <Aviso icono={<BookX className="size-10 text-muted" />} titulo="Aún no hay módulos publicados">
+        Cuando el equipo docente publique un módulo de {curso.titulo}, aparecerá aquí.
+        {panel && (
+          <Link href={`${panel}&tab=constructor`} className="mt-3 block text-sm font-semibold text-brand hover:underline">
+            Ir al Constructor de Módulos
+          </Link>
+        )}
+      </Aviso>
     );
   }
 
@@ -38,7 +70,24 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
       progresosIniciales={progresos}
       recientesIniciales={recientes}
       itemSolicitado={Number(params.item) || null}
-      usuario={{ nombre: user.name ?? user.email ?? "Usuario", correo: user.email ?? "", imagen: user.image ?? null, esDocente }}
+      usuario={{
+        nombre: user.name ?? user.email ?? "Usuario",
+        correo: user.email ?? "",
+        imagen: user.image ?? null,
+        panelDocente: panel,
+        esAdmin: user.rol === "ADMIN",
+      }}
     />
+  );
+}
+
+function Aviso({ icono, titulo, children }: { icono: React.ReactNode; titulo: string; children: React.ReactNode }) {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+      {icono}
+      <h1 className="text-xl font-bold">{titulo}</h1>
+      <div className="max-w-sm text-sm text-muted">{children}</div>
+      <Link href="/cursos" className="text-sm font-semibold text-brand hover:underline">Volver a mis cursos</Link>
+    </main>
   );
 }

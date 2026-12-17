@@ -1,40 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { requireDocentePage } from "@/lib/auth-guards";
+import { prisma } from "@/lib/prisma";
+import { ESTADO_CURSO_LABEL, hrefPanelDocente } from "@/lib/catalogo";
 import { getAnaliticaModulo, getArbolConstructor } from "@/server/queries/docente";
 import { getModulos } from "@/server/queries/curso";
-import { DocenteHeader } from "@/components/docente/docente-header";
+import { getInscritos } from "@/server/queries/admin";
+import { accesoCurso, cursosGestionados, gestiona } from "@/server/services/permisos";
+import { DocenteHeader, type TabDocente } from "@/components/docente/docente-header";
 import { Seguimiento } from "@/components/docente/seguimiento";
 import { Constructor } from "@/components/docente/constructor";
+import { GestionInscritos } from "@/components/admin/gestion-inscritos";
 import { EstadoBadge } from "@/components/ui/badge";
+import { Logo } from "@/components/ui/logo";
 import { cn, etiquetaModulo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Panel Docente" };
 
-type Tab = "seguimiento" | "constructor";
-
-export default async function DocentePage({ searchParams }: { searchParams: Promise<{ tab?: string; modulo?: string }> }) {
-  await requireDocentePage();
+export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string }> }) {
+  const user = await requireDocentePage();
   const params = await searchParams;
-  const tab: Tab = params.tab === "constructor" ? "constructor" : "seguimiento";
+  const tab: TabDocente = params.tab === "constructor" ? "constructor" : params.tab === "estudiantes" ? "estudiantes" : "seguimiento";
+
+  const mios = await cursosGestionados(user);
+  if (!params.curso) {
+    if (mios.length === 1) redirect(hrefPanelDocente(mios[0].slug));
+    return <ElegirCurso cursos={mios} />;
+  }
+
+  const curso = await prisma.curso.findUnique({ where: { slug: params.curso } });
+  if (!curso || !gestiona(await accesoCurso(user, curso.id))) redirect("/docente");
+  const header = <DocenteHeader tab={tab} curso={curso} variosCursos={mios.length > 1} />;
 
   if (tab === "constructor") {
-    const arbol = await getArbolConstructor();
+    const arbol = await getArbolConstructor(curso.id);
     return (
       <div className="flex min-h-dvh flex-col">
-        <DocenteHeader tab={tab} />
-        <Constructor arbol={arbol} moduloInicial={Number(params.modulo) || null} />
+        {header}
+        <Constructor cursoId={curso.id} arbol={arbol} moduloInicial={Number(params.modulo) || null} />
       </div>
     );
   }
 
-  const modulos = await getModulos({ incluirBorradores: true });
+  if (tab === "estudiantes") {
+    const { docentes, estudiantes } = await getInscritos(curso.id);
+    return (
+      <div className="flex min-h-dvh flex-col">
+        {header}
+        <main className="mx-auto grid w-full max-w-[1400px] flex-1 gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <GestionInscritos cursoId={curso.id} rol="ESTUDIANTE" personas={estudiantes} />
+          <GestionInscritos cursoId={curso.id} rol="DOCENTE" personas={docentes} editable={user.rol === "ADMIN"} />
+        </main>
+      </div>
+    );
+  }
+
+  const modulos = await getModulos(curso.id, { incluirBorradores: true });
   const moduloId = modulos.find((m) => m.id === Number(params.modulo))?.id ?? modulos[0]?.id;
   const analitica = moduloId ? await getAnaliticaModulo(moduloId) : null;
+  const base = hrefPanelDocente(curso.slug);
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <DocenteHeader tab={tab} />
+      {header}
       <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 p-4 sm:p-6">
         <nav className="scrollbar-thin flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar por módulo">
           {modulos.map((m) => {
@@ -42,7 +72,7 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
             return (
               <Link
                 key={m.id}
-                href={`/docente?tab=seguimiento&modulo=${m.id}`}
+                href={`${base}&tab=seguimiento&modulo=${m.id}`}
                 className={cn(
                   "flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors",
                   activo ? "border-brand bg-brand text-white shadow-sm" : "border-line bg-white text-ink hover:border-brand/40",
@@ -57,8 +87,42 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
         {analitica ? (
           <Seguimiento key={analitica.modulo.id} data={analitica} />
         ) : (
-          <p className="rounded-xl border border-line bg-white p-10 text-center text-muted">No hay módulos creados. Comienza en el Constructor de Módulos.</p>
+          <p className="rounded-xl border border-line bg-white p-10 text-center text-muted">
+            No hay módulos creados.{" "}
+            <Link href={`${base}&tab=constructor`} className="font-semibold text-brand hover:underline">Comienza en el Constructor de Módulos.</Link>
+          </p>
         )}
+      </main>
+    </div>
+  );
+}
+
+function ElegirCurso({ cursos }: { cursos: { id: number; slug: string; titulo: string; estado: keyof typeof ESTADO_CURSO_LABEL; semestre: number }[] }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 sm:px-6">
+          <Link href="/cursos"><Logo /></Link>
+          <h1 className="text-lg font-bold">Panel Docente</h1>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-3xl flex-1 p-4 sm:p-6">
+        <h2 className="text-xl font-bold">Elige un curso</h2>
+        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
+          {cursos.map((c) => (
+            <li key={c.id}>
+              <Link href={hrefPanelDocente(c.slug)} className="flex items-center gap-3 px-5 py-4 hover:bg-slate-50">
+                <span className="flex-1">
+                  <span className="block font-semibold">{c.titulo}</span>
+                  <span className="text-xs text-muted">{c.semestre}.º semestre · {ESTADO_CURSO_LABEL[c.estado]}</span>
+                </span>
+                <ChevronRight className="size-5 text-muted" />
+              </Link>
+            </li>
+          ))}
+          {cursos.length === 0 && <li className="p-10 text-center text-muted">Aún no tienes cursos asignados. Pide al administrador que te asigne uno.</li>}
+        </ul>
+        <Link href="/cursos" className="mt-4 inline-block text-sm font-semibold text-brand hover:underline">Volver a mis cursos</Link>
       </main>
     </div>
   );

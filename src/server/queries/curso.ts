@@ -5,18 +5,21 @@ import { parseQuiz, toPublic } from "@/lib/quiz";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import type { ModuloCurso, ModuloResumen } from "../types";
 
-export async function getModulos({ incluirBorradores = false } = {}): Promise<ModuloResumen[]> {
+export async function getModulos(cursoId: number, { incluirBorradores = false } = {}): Promise<ModuloResumen[]> {
   return prisma.modulo.findMany({
-    where: incluirBorradores ? undefined : { estado: "Publicado" },
+    where: { cursoId, ...(incluirBorradores ? {} : { estado: "Publicado" as const }) },
     orderBy: [{ orden: "asc" }, { id: "asc" }],
     select: { id: true, codigo: true, title: true, orden: true, estado: true },
   });
 }
 
 /** Módulo completo para el visor del estudiante. Los quizzes viajan SIN respuestas correctas. */
-export async function getModuloCurso(moduloId: number, { incluirBorradores = false } = {}): Promise<ModuloCurso | null> {
+export async function getModuloCurso(
+  moduloId: number,
+  { incluirBorradores = false, cursoId }: { incluirBorradores?: boolean; cursoId?: number } = {},
+): Promise<ModuloCurso | null> {
   const m = await prisma.modulo.findFirst({
-    where: { id: moduloId, ...(incluirBorradores ? {} : { estado: "Publicado" }) },
+    where: { id: moduloId, ...(cursoId ? { cursoId } : {}), ...(incluirBorradores ? {} : { estado: "Publicado" as const }) },
     include: {
       lecciones: {
         orderBy: [{ orden: "asc" }, { id: "asc" }],
@@ -71,13 +74,19 @@ export async function getCompletadosRecientes(usuarioId: string): Promise<string
   return rows.map((r) => r.fechaCompletado!.toISOString());
 }
 
-/** Resumen del curso GCH para la ficha del portafolio: módulos publicados y avance del usuario. */
-export async function getResumenCursoGCH(usuarioId: string) {
-  const publicados = { modulo: { estado: "Publicado" as const } };
-  const [modulos, totalItems, completados] = await Promise.all([
-    prisma.modulo.count({ where: { estado: "Publicado" } }),
-    prisma.itemContenido.count({ where: publicados }),
-    prisma.progresoEstudiante.count({ where: { usuarioId, completado: true, ...publicados } }),
-  ]);
-  return { modulos, totalItems, completados };
+/** Avance del usuario por curso (módulos publicados) para las fichas del portafolio. */
+export async function getAvanceCursos(usuarioId: string, cursoIds: number[]) {
+  const avance: Record<number, { modulos: number; totalItems: number; completados: number }> = {};
+  await Promise.all(
+    cursoIds.map(async (cursoId) => {
+      const publicados = { modulo: { cursoId, estado: "Publicado" as const } };
+      const [modulos, totalItems, completados] = await Promise.all([
+        prisma.modulo.count({ where: { cursoId, estado: "Publicado" } }),
+        prisma.itemContenido.count({ where: publicados }),
+        prisma.progresoEstudiante.count({ where: { usuarioId, completado: true, ...publicados } }),
+      ]);
+      avance[cursoId] = { modulos, totalItems, completados };
+    }),
+  );
+  return avance;
 }

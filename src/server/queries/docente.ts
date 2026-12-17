@@ -20,6 +20,13 @@ export async function getAnaliticaModulo(moduloId: number): Promise<AnaliticaMod
   });
   if (!modulo) return null;
 
+  // Sólo cuentan los estudiantes inscritos en el curso: las pruebas de docentes y admin no ensucian métricas.
+  const inscritos = new Set(
+    (await prisma.inscripcion.findMany({ where: { cursoId: modulo.cursoId, rol: "ESTUDIANTE", usuario: { rol: "ESTUDIANTE" } }, select: { usuarioId: true } })).map(
+      (i) => i.usuarioId,
+    ),
+  );
+
   const items = modulo.lecciones
     .flatMap((l) =>
       l.items.map((i) => ({
@@ -37,10 +44,10 @@ export async function getAnaliticaModulo(moduloId: number): Promise<AnaliticaMod
     modulo.lecciones.flatMap((l) => l.items).filter((i) => i.tipoContenido === "ActividadHTML").map((i) => i.id),
   );
 
-  // Agrupar progreso por estudiante (sólo rol ESTUDIANTE: las pruebas del docente no ensucian métricas)
+  // Agrupar progreso por estudiante inscrito
   const porUsuario = new Map<string, EstudianteAnalitica>();
   for (const p of modulo.progresos) {
-    if (p.usuario.rol !== "ESTUDIANTE") continue;
+    if (!inscritos.has(p.usuarioId)) continue;
     let e = porUsuario.get(p.usuarioId);
     if (!e) {
       e = { usuarioId: p.usuarioId, nombre: p.usuario.nombre, correo: p.usuario.correo, completados: 0, avance: 0, quizPromedio: null, ultimaActividad: null, progresos: [] };
@@ -85,8 +92,9 @@ export async function getAnaliticaModulo(moduloId: number): Promise<AnaliticaMod
 }
 
 /** Árbol completo para el Constructor de Módulos, con conteos de progreso para el modal de borrado. */
-export async function getArbolConstructor(): Promise<ModuloConstructor[]> {
+export async function getArbolConstructor(cursoId: number): Promise<ModuloConstructor[]> {
   const modulos = await prisma.modulo.findMany({
+    where: { cursoId },
     orderBy: [{ orden: "asc" }, { id: "asc" }],
     include: {
       _count: { select: { progresos: true } },

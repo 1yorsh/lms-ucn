@@ -4,7 +4,8 @@
  *   npm run usuario -- listar
  *   npm run usuario -- crear --correo ana@ucn.cl --nombre "Ana Pérez" --rol DOCENTE
  *   npm run usuario -- password --correo ana@ucn.cl
- *   npm run usuario -- rol --correo ana@ucn.cl --rol ESTUDIANTE
+ *   npm run usuario -- rol --correo ana@ucn.cl --rol ADMIN          (ADMIN | DOCENTE | ESTUDIANTE)
+ *   npm run usuario -- inscribir --correo ana@ucn.cl --curso gestion-capital-humano [--rol DOCENTE]
  *   npm run usuario -- nombre --correo ana@ucn.cl --nombre "ANA PÉREZ"
  *   npm run usuario -- nombre --correo ana@ucn.cl --mayusculas      (pasa el nombre actual a MAYÚSCULAS)
  *   npm run usuario -- eliminar --correo ana@ucn.cl
@@ -30,6 +31,7 @@ const { positionals, values } = parseArgs({
     rol: { type: "string" },
     password: { type: "string" },
     modulo: { type: "string" },
+    curso: { type: "string" },
     si: { type: "boolean" },
     mayusculas: { type: "boolean" },
   },
@@ -44,7 +46,7 @@ function exigirCorreo() {
 
 function exigirRol(): Rol {
   const rol = (values.rol ?? "ESTUDIANTE").toUpperCase();
-  if (rol !== "ESTUDIANTE" && rol !== "DOCENTE") salir("--rol debe ser ESTUDIANTE o DOCENTE");
+  if (rol !== "ESTUDIANTE" && rol !== "DOCENTE" && rol !== "ADMIN") salir("--rol debe ser ADMIN, DOCENTE o ESTUDIANTE");
   return rol as Rol;
 }
 
@@ -125,6 +127,26 @@ async function main() {
       console.log(`✓ ${correo} ahora es ${rol} (vuelve a iniciar sesión para que aplique)`);
       break;
     }
+    case "inscribir": {
+      const correo = exigirCorreo();
+      const slug = values.curso?.trim();
+      if (!slug) salir("Falta --curso (ej. gestion-capital-humano)");
+      const rolCurso = (values.rol ?? "ESTUDIANTE").toUpperCase();
+      if (rolCurso !== "ESTUDIANTE" && rolCurso !== "DOCENTE") salir("--rol debe ser DOCENTE o ESTUDIANTE");
+      const [usuario, curso] = await Promise.all([
+        prisma.usuario.findUnique({ where: { correo } }),
+        prisma.curso.findUnique({ where: { slug: slug! } }),
+      ]);
+      if (!usuario) salir(`No existe el usuario ${correo}`);
+      if (!curso) salir(`No existe el curso ${slug}. Cursos: ${(await prisma.curso.findMany()).map((c) => c.slug).join(", ")}`);
+      await prisma.inscripcion.upsert({
+        where: { usuarioId_cursoId: { usuarioId: usuario!.id, cursoId: curso!.id } },
+        create: { usuarioId: usuario!.id, cursoId: curso!.id, rol: rolCurso as "DOCENTE" | "ESTUDIANTE" },
+        update: { rol: rolCurso as "DOCENTE" | "ESTUDIANTE" },
+      });
+      console.log(`✓ ${correo} inscrito en ${curso!.titulo} como ${rolCurso}`);
+      break;
+    }
     case "nombre": {
       const correo = exigirCorreo();
       const usuario = await prisma.usuario.findUnique({ where: { correo } });
@@ -150,7 +172,7 @@ async function main() {
       let alcance = "todos los módulos";
       if (values.modulo) {
         const codigo = values.modulo.trim().toUpperCase();
-        const modulo = await prisma.modulo.findUnique({ where: { codigo } });
+        const modulo = await prisma.modulo.findFirst({ where: { codigo, curso: { slug: values.curso ?? "gestion-capital-humano" } } });
         if (!modulo) {
           const codigos = (await prisma.modulo.findMany({ orderBy: { orden: "asc" } })).map((m) => m.codigo);
           salir(`No existe el módulo ${codigo}. Módulos: ${codigos.join(", ")}`);
@@ -176,7 +198,7 @@ async function main() {
       break;
     }
     default:
-      console.log("Comandos: listar | crear | password | rol | nombre | eliminar | reiniciar  (ver encabezado de scripts/usuario.ts)");
+      console.log("Comandos: listar | crear | password | rol | inscribir | nombre | eliminar | reiniciar  (ver encabezado de scripts/usuario.ts)");
   }
 }
 

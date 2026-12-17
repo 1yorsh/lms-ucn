@@ -1,6 +1,6 @@
 import type { DefaultSession } from "next-auth";
 
-type Rol = "ESTUDIANTE" | "DOCENTE";
+type Rol = "ESTUDIANTE" | "DOCENTE" | "ADMIN";
 
 declare module "next-auth" {
   interface Session {

@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTENIDO, VIDEO_DEMO } from "./seed-data";
 import { cargarModulos } from "./modulos/cargar";
+import { asegurarCursos, cursoGCH } from "./modulos/cursos";
 
 const prisma = new PrismaClient();
 export const PASSWORD_DEMO = "Lms2026!";
@@ -88,7 +89,8 @@ async function main() {
       console.error("✗ Define DOCENTE_CORREO, DOCENTE_NOMBRE y DOCENTE_PASSWORD (mínimo 10 caracteres) en .env.produccion");
       process.exit(1);
     }
-    await prisma.usuario.create({ data: { nombre, correo, rol: "DOCENTE", passwordHash: await bcrypt.hash(password, 12) } });
+    // El docente responsable es además administrador (crea cursos y asigna personas).
+    await prisma.usuario.create({ data: { nombre, correo, rol: "ADMIN", passwordHash: await bcrypt.hash(password, 12) } });
   }
   const passwordHash = PRODUCCION ? "" : await bcrypt.hash(PASSWORD_DEMO, 10);
   const demo = PRODUCCION
@@ -97,7 +99,15 @@ async function main() {
         prisma.usuario.create({ data: { nombre: "Docente Demo GCH", correo: "docente@ucn.cl", rol: "DOCENTE", passwordHash } }),
         prisma.usuario.create({ data: { nombre: "Valentina Rojas Fuentes", correo: "valentina.rojas@alumnos.ucn.cl", passwordHash } }),
         prisma.usuario.create({ data: { nombre: "Estudiante Ejemplo", correo: "ejemplo.estudiante@alumnos.ucn.cl", passwordHash } }),
+        prisma.usuario.create({ data: { nombre: "Administración LMS", correo: "admin@ucn.cl", rol: "ADMIN", passwordHash } }),
       ]);
+
+  // ---------- Cursos e inscripciones (todos los usuarios iniciales quedan en GCH) ----------
+  await asegurarCursos(prisma);
+  const gchId = await cursoGCH(prisma);
+  for (const u of await prisma.usuario.findMany()) {
+    await prisma.inscripcion.create({ data: { usuarioId: u.id, cursoId: gchId, rol: u.rol === "ESTUDIANTE" ? "ESTUDIANTE" : "DOCENTE" } });
+  }
 
   // ---------- Módulos (LMS_Modulos.csv; el ID de SharePoint = posición de la fila) ----------
   const modulosCsv = leerCsv("LMS_Modulos.csv");
@@ -107,6 +117,7 @@ async function main() {
     if (!valor(m.Title)) continue;
     const creado = await prisma.modulo.create({
       data: {
+        cursoId: gchId,
         codigo: m.CodigoModulo,
         title: m.Title,
         descripcion: valor(m.Descripcion),
@@ -223,7 +234,7 @@ async function main() {
     console.log(`  Docente creado: ${process.env.DOCENTE_CORREO}. Estudiantes: crea cuentas con npm run prod:usuario o usa Microsoft 365.`);
   } else {
     console.log(`  Contraseña de todos los usuarios demo: ${PASSWORD_DEMO}`);
-    console.log("  docente@ucn.cl (DOCENTE) · valentina.rojas@alumnos.ucn.cl · ejemplo.estudiante@alumnos.ucn.cl");
+    console.log("  admin@ucn.cl (ADMIN) · docente@ucn.cl (DOCENTE) · valentina.rojas@alumnos.ucn.cl · ejemplo.estudiante@alumnos.ucn.cl");
   }
 }
 

@@ -195,7 +195,18 @@ npm run prod:usuario -- crear --correo otro.docente@ucn.cl --nombre "Otro Docent
 ```
 Si el correo ya existe, actualiza su nombre, rol y contraseña.
 
+Lo más simple es hacerlo desde la web: **Administración → Cursos → (curso)** para asignar docentes
+e inscribir estudiantes pegando sus correos, y **Administración → Usuarios y roles** para crear cuentas.
+Desde la terminal, una cuenta nueva no queda en ningún curso hasta inscribirla:
+
+```bash
+npm run prod:usuario -- inscribir --correo ana.perez@alumnos.ucn.cl --curso gestion-capital-humano
+npm run prod:usuario -- inscribir --correo otro.docente@ucn.cl --curso organizacion-digital --rol DOCENTE
+```
+
 ### 6.3 Ver, cambiar de rol o eliminar usuarios
+
+Roles: `ADMIN` (crea cursos y asigna personas) > `DOCENTE` (sus cursos) > `ESTUDIANTE` (cursos inscritos).
 
 ```bash
 npm run prod:usuario -- listar
