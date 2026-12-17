@@ -4,7 +4,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
-  title: { default: "LMS Gestión de Capital Humano · UCN", template: "%s · LMS GCH · UCN" },
+  title: { default: "LMS UCN · Ingeniería Civil Industrial", template: "%s · LMS UCN" },
   description: "Plataforma de aprendizaje de los módulos de Gestión de Capital Humano de la Universidad Católica del Norte.",
   applicationName: "LMS GCH · Universidad Católica del Norte",
 };

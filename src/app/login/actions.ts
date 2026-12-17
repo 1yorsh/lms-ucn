@@ -10,9 +10,9 @@ const destinoSeguro = (v: FormDataEntryValue | null) => {
   const s = typeof v === "string" ? v : "";
   try {
     const u = new URL(s, "http://local");
-    return u.pathname.startsWith("/") && !u.pathname.startsWith("//") && u.pathname !== "/login" ? u.pathname + u.search : "/curso";
+    return u.pathname.startsWith("/") && !u.pathname.startsWith("//") && u.pathname !== "/login" ? u.pathname + u.search : "/cursos";
   } catch {
-    return "/curso";
+    return "/cursos";
   }
 };
 

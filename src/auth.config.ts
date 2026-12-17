@@ -14,13 +14,13 @@ export const authConfig = {
       const path = nextUrl.pathname;
 
       if (path.startsWith("/login")) {
-        return user ? Response.redirect(new URL("/curso", nextUrl)) : true;
+        return user ? Response.redirect(new URL("/cursos", nextUrl)) : true;
       }
       if (path.startsWith("/docente")) {
         if (!user) return false; // → /login?callbackUrl=...
-        return user.rol === "DOCENTE" ? true : Response.redirect(new URL("/curso", nextUrl));
+        return user.rol === "DOCENTE" ? true : Response.redirect(new URL("/cursos", nextUrl));
       }
-      if (path.startsWith("/curso")) return !!user;
+      if (path.startsWith("/curso")) return !!user; // incluye /cursos (portafolio)
       return true;
     },
     session({ session, token }) {

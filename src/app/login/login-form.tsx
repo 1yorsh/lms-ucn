@@ -11,7 +11,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
 
   return (
     <form action={action} className="space-y-4">
-      <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/curso"} />
+      <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/cursos"} />
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-ink">Correo institucional</span>
         <div className="relative">

@@ -5,7 +5,7 @@ export default function NotFound() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-sm font-semibold text-brand">404</p>
       <h1 className="text-2xl font-bold">No encontramos esta página</h1>
-      <Link href="/curso" className="text-sm font-semibold text-brand hover:underline">Volver al curso</Link>
+      <Link href="/cursos" className="text-sm font-semibold text-brand hover:underline">Volver a mis cursos</Link>
     </main>
   );
 }
