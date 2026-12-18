@@ -12,12 +12,12 @@ LMS.iniciar({
   {
    "id": 0,
    "nombre": "Factor higiénico",
-   "desc": "Si falta, genera insatisfacción"
+   "desc": "Si falta, genera insatisfacción; si está, sólo la evita"
   },
   {
    "id": 1,
    "nombre": "Factor motivador",
-   "desc": "Si está presente, genera motivación"
+   "desc": "Si está presente, genera motivación y compromiso"
   }
  ],
  "tarjetas": [
@@ -27,56 +27,108 @@ LMS.iniciar({
    "fb": "El salario evita la insatisfacción, pero por sí solo no motiva a largo plazo."
   },
   {
-   "texto": "Condiciones de seguridad en la planta",
+   "texto": "Un bono de fin de año igual para todos, sin relación con lo logrado",
    "cat": 0,
-   "fb": "Las condiciones de trabajo son higiénicas."
+   "fb": "Un pago que no reconoce logros funciona como higiénico: si falta molesta, si está no motiva.",
+   "pista": "¿reconoce un logro personal o es un pago parejo?"
   },
   {
    "texto": "Relación cordial con la jefatura directa",
    "cat": 0,
-   "fb": "Las relaciones con la supervisión son factores higiénicos."
+   "fb": "Las relaciones con la supervisión son factores higiénicos según Herzberg.",
+   "pista": "Herzberg clasificó la relación con el supervisor como factor de contexto"
   },
   {
-   "texto": "Políticas claras de la empresa",
+   "texto": "Políticas claras de la empresa sobre permisos",
    "cat": 0,
    "fb": "Las políticas y la administración son factores higiénicos."
   },
   {
-   "texto": "Estabilidad del contrato",
+   "texto": "Contrato indefinido y estabilidad laboral",
    "cat": 0,
    "fb": "La seguridad laboral es un factor higiénico."
   },
   {
-   "texto": "Reconocimiento público por un buen resultado",
-   "cat": 1,
-   "fb": "El reconocimiento es un factor motivador."
+   "texto": "Oficinas nuevas con buena luz y aire acondicionado",
+   "cat": 0,
+   "fb": "Las condiciones físicas son higiénicas."
   },
   {
-   "texto": "Liderar un proyecto desafiante",
+   "texto": "Que la gerenta felicite públicamente a la analista por el proyecto que lideró",
    "cat": 1,
-   "fb": "La responsabilidad y el logro motivan."
+   "fb": "El reconocimiento por un logro es un factor motivador."
   },
   {
-   "texto": "Posibilidad de ascender y crecer profesionalmente",
+   "texto": "Que a un técnico le encarguen resolver solo una falla que nadie había podido arreglar",
    "cat": 1,
-   "fb": "El desarrollo profesional es motivador."
+   "fb": "El desafío y la responsabilidad sobre un logro motivan.",
+   "pista": "¿es parte del contexto del trabajo o del trabajo mismo?"
   },
   {
-   "texto": "Trabajo interesante y con sentido",
+   "texto": "Un plan de carrera que muestra cómo llegar a jefe de área en 3 años",
    "cat": 1,
-   "fb": "El trabajo en sí mismo es un factor motivador."
+   "fb": "El crecimiento y el ascenso son factores motivadores."
   },
   {
-   "texto": "Autonomía para decidir cómo hacer su trabajo",
+   "texto": "Ver el efecto directo de su trabajo en la recuperación de los pacientes",
+   "cat": 1,
+   "fb": "El trabajo en sí mismo, con sentido, es un factor motivador."
+  },
+  {
+   "texto": "Autonomía para decidir el orden y el método de sus tareas",
    "cat": 1,
    "fb": "La responsabilidad sobre el propio trabajo es motivadora."
+  },
+  {
+   "texto": "Un bono por cumplir una meta desafiante que el propio equipo propuso",
+   "cat": 1,
+   "fb": "Aquí el bono reconoce un logro que el equipo eligió: actúa sobre logro y reconocimiento.",
+   "pista": "fíjate en qué reconoce el bono"
   }
  ],
  "titulo": "Higiénicos o motivadores (Herzberg)",
  "modulo": "MOD-03 · Semana 1",
- "intro": "<p>Herzberg distingue dos tipos de factores. Los <strong>higiénicos<\/strong> evitan la insatisfacción y los <strong>motivadores<\/strong> generan motivación. Clasifica cada factor.<\/p>",
- "tip": "<b>Ucenin pregunta:<\/b> si mañana te suben el sueldo, ¿trabajarías con más ganas durante todo el año? Herzberg diría que probablemente no.",
- "cierre": "<b>Idea clave:<\/b> arreglar los factores higiénicos quita la insatisfacción, pero no basta para motivar. Para eso hay que diseñar trabajos con logro, reconocimiento y desarrollo."
+ "intro": "<p>Herzberg distingue dos tipos de factores. Los <strong>higiénicos<\/strong> evitan la insatisfacción y los <strong>motivadores<\/strong> generan motivación. Clasifica cada factor. <strong>Cuidado:<\/strong> un mismo tipo de beneficio (por ejemplo, un bono) puede ser higiénico o motivador según lo que reconozca.<\/p><p class='mu'>Parte 1: clasifica (tu nota es la del primer intento). Parte 2: desafío de aplicación con casos.<\/p>",
+ "tip": "<b>Ucenin pregunta:<\/b> ¿el factor está en el <em>contexto<\/em> del trabajo (sueldo, jefe, oficina, normas) o en el <em>trabajo mismo<\/em> (logro, reconocimiento, responsabilidad, crecimiento)?",
+ "cierre": "<b>Idea clave:<\/b> arreglar los factores higiénicos quita la insatisfacción, pero no basta para motivar. Para eso hay que diseñar trabajos con logro, reconocimiento y desarrollo.",
+ "desafio": [
+  {
+   "caso": "Una empresa subió los sueldos 15% para frenar la desmotivación. Seis meses después la encuesta muestra que la insatisfacción bajó, pero la motivación sigue igual de baja.",
+   "pregunta": "Según Herzberg, ¿cómo se explica?",
+   "opciones": [
+    "El sueldo es higiénico: eliminó parte de la insatisfacción, pero no actúa sobre lo que motiva (logro, reconocimiento, responsabilidad).",
+    "El aumento fue muy bajo; con 30% sí habría motivado.",
+    "Los trabajadores son poco agradecidos.",
+    "La encuesta está mal hecha, porque más sueldo siempre motiva."
+   ],
+   "correcta": 0,
+   "explicacion": "Herzberg plantea dos escalas distintas: «no insatisfecho» no es lo mismo que «motivado»."
+  },
+  {
+   "caso": "En un call center los sueldos son de mercado, la oficina es buena y la jefatura es amable. Aun así, los ejecutivos dicen que su trabajo es «repetitivo y sin sentido» y la rotación es alta.",
+   "pregunta": "¿Qué intervención es más coherente con Herzberg?",
+   "opciones": [
+    "Enriquecer el cargo: darles autonomía para resolver casos completos, metas propias y reconocimiento por los resultados.",
+    "Subir nuevamente los sueldos.",
+    "Remodelar la oficina con zonas de descanso.",
+    "Cambiar a la jefatura por una más estricta."
+   ],
+   "correcta": 0,
+   "explicacion": "Los higiénicos ya están cubiertos. Lo que falta está en el trabajo mismo: el enriquecimiento del cargo actúa sobre los motivadores."
+  },
+  {
+   "caso": "Un hospital propone reconocer a «la enfermera del mes» elegida por la jefatura, pero los turnos se publican tarde y faltan insumos básicos.",
+   "pregunta": "¿Cuál es el riesgo principal?",
+   "opciones": [
+    "Sin resolver los higiénicos (turnos e insumos), la insatisfacción seguirá alta y el reconocimiento puede percibirse como poco sincero.",
+    "Ninguno: el reconocimiento siempre motiva.",
+    "Que haya demasiadas enfermeras motivadas.",
+    "Que el reconocimiento sea un factor higiénico."
+   ],
+   "correcta": 0,
+   "explicacion": "Ambos tipos de factores importan: los motivadores funcionan mal sobre una base de insatisfacción no resuelta."
+  }
+ ]
 });
 </script>
 </body></html>

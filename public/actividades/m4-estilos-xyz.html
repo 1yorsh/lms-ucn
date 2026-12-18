@@ -12,7 +12,7 @@ LMS.iniciar({
   {
    "id": 0,
    "nombre": "Teoría X (McGregor)",
-   "desc": "Las personas evitan el trabajo y hay que controlarlas"
+   "desc": "Las personas evitan el trabajo: hay que controlarlas y dirigirlas"
   },
   {
    "id": 1,
@@ -22,19 +22,20 @@ LMS.iniciar({
   {
    "id": 2,
    "nombre": "Teoría Z (Ouchi)",
-   "desc": "Empleo estable, decisiones en consenso y confianza"
+   "desc": "Empleo estable, decisiones en consenso, relación integral y de confianza"
   }
  ],
  "tarjetas": [
   {
-   "texto": "Cada operario marca entrada y salida, y el supervisor revisa su trabajo cada hora.",
+   "texto": "El supervisor revisa el trabajo de cada operario cada hora y anota quién se atrasa.",
    "cat": 0,
    "fb": "El control estricto supone que las personas evitan el trabajo."
   },
   {
-   "texto": "Las sanciones son la principal forma de asegurar el cumplimiento.",
+   "texto": "Se instalan cámaras en las oficinas «para que la gente no pierda el tiempo».",
    "cat": 0,
-   "fb": "Dirigir con castigos es propio de la teoría X."
+   "fb": "La vigilancia supone desconfianza: teoría X.",
+   "pista": "¿qué cree la empresa sobre sus trabajadores?"
   },
   {
    "texto": "Sólo la jefatura decide; el equipo ejecuta sin opinar.",
@@ -42,41 +43,98 @@ LMS.iniciar({
    "fb": "La teoría X centraliza las decisiones."
   },
   {
-   "texto": "El equipo define sus propias metas trimestrales y cómo alcanzarlas.",
+   "texto": "El equipo define sus metas trimestrales y cómo alcanzarlas; la jefa sólo revisa resultados.",
    "cat": 1,
-   "fb": "La autodirección es propia de la teoría Y."
+   "fb": "La autodirección y el control por resultados son propios de la teoría Y."
   },
   {
-   "texto": "Se da flexibilidad horaria a cambio de cumplir resultados.",
+   "texto": "Se da flexibilidad horaria a cambio de cumplir los objetivos acordados.",
    "cat": 1,
-   "fb": "Confía en que las personas se comprometen con los objetivos."
+   "fb": "Confía en que las personas se comprometen con los objetivos.",
+   "pista": "el foco está en el resultado individual, no en el grupo ni en la estabilidad"
   },
   {
-   "texto": "Se invita a todos a proponer soluciones creativas a los problemas.",
+   "texto": "Se invita a cualquier persona a proponer y liderar proyectos de mejora.",
    "cat": 1,
    "fb": "La teoría Y supone que la creatividad está repartida entre todos."
   },
   {
-   "texto": "La empresa ofrece empleo de largo plazo y rota a las personas por distintas áreas.",
+   "texto": "La empresa ofrece empleo de largo plazo y rota a las personas por distintas áreas durante años.",
    "cat": 2,
    "fb": "La estabilidad y la carrera no especializada son rasgos de la teoría Z."
   },
   {
-   "texto": "Las decisiones importantes se toman por consenso del grupo.",
+   "texto": "Las decisiones importantes se toman por consenso, aunque eso demore más.",
    "cat": 2,
-   "fb": "La toma de decisiones colectiva es propia de la teoría Z."
+   "fb": "La toma de decisiones colectiva es propia de la teoría Z.",
+   "pista": "¿quién decide: la persona, la jefatura o el grupo?"
   },
   {
-   "texto": "La empresa se preocupa por el bienestar del trabajador y de su familia.",
+   "texto": "La empresa apoya al trabajador y su familia en momentos difíciles, como parte de una relación de largo plazo.",
    "cat": 2,
-   "fb": "La teoría Z promueve una relación integral y de confianza."
+   "fb": "La teoría Z promueve una relación integral y de confianza.",
+   "pista": "es una relación integral y de largo plazo, no sólo un beneficio"
+  },
+  {
+   "texto": "Se paga un bono sólo si nadie del turno llega tarde en el mes; si uno falla, pierden todos.",
+   "cat": 0,
+   "fb": "Usa la presión y el castigo colectivo para asegurar el cumplimiento: teoría X.",
+   "pista": "¿confía o controla?"
+  },
+  {
+   "texto": "Los ascensos son lentos y se basan en una evaluación colectiva de muchos años.",
+   "cat": 2,
+   "fb": "La evaluación y promoción lentas son rasgos de la teoría Z."
+  },
+  {
+   "texto": "A los técnicos se les da un presupuesto propio para resolver fallas sin pedir autorización.",
+   "cat": 1,
+   "fb": "Delegar autoridad confía en la autodirección: teoría Y."
   }
  ],
  "titulo": "Estilos de administración: X, Y o Z",
  "modulo": "MOD-04 · Semana 1",
- "intro": "<p>El estilo con que se administra a las personas depende de lo que la jefatura cree sobre ellas. Clasifica cada práctica según la teoría que la inspira.<\/p>",
- "tip": "<b>Ucenin te sugiere:<\/b> piensa qué estilo predomina en la organización de tu trabajo aplicado. ¿Es coherente con lo que quiere lograr?",
- "cierre": "<b>Idea clave:<\/b> el estilo de administración moldea el clima y la motivación. Un estilo X en un equipo de profesionales suele generar resistencia y rotación."
+ "intro": "<p>El estilo con que se administra a las personas depende de lo que la jefatura cree sobre ellas. Clasifica cada práctica según la teoría que la inspira. <strong>Pista:<\/strong> Y y Z confían en las personas; la diferencia es si el foco está en la persona que se autodirige (Y) o en el grupo y la relación de largo plazo (Z).<\/p><p class='mu'>Parte 1: clasifica (tu nota es la del primer intento). Parte 2: desafío de aplicación con casos.<\/p>",
+ "tip": "<b>Ucenin te sugiere:<\/b> pregúntate «¿qué cree la jefatura sobre las personas?» y luego «¿quién decide: la jefatura, la persona o el grupo?».",
+ "cierre": "<b>Idea clave:<\/b> el estilo de administración moldea el clima y la motivación. Un estilo X en un equipo de profesionales suele generar resistencia y rotación.",
+ "desafio": [
+  {
+   "caso": "Una consultora contrata ingenieros jóvenes muy calificados. El gerente exige marcar entrada y salida, aprueba cada correo a clientes y prohíbe el teletrabajo. La rotación es de 45% anual.",
+   "pregunta": "¿Qué explica mejor la rotación según McGregor?",
+   "opciones": [
+    "Un estilo X aplicado a profesionales que buscan autonomía genera frustración: el control contradice sus expectativas.",
+    "Los ingenieros jóvenes son poco comprometidos por naturaleza.",
+    "El problema es sólo de sueldos.",
+    "El estilo X es el adecuado y la rotación es normal en consultoras."
+   ],
+   "correcta": 0,
+   "explicacion": "Las creencias de la jefatura se vuelven profecía autocumplida: si se trata a las personas como si evitaran el trabajo, terminan desmotivándose o yéndose."
+  },
+  {
+   "caso": "Una cooperativa agrícola quiere un estilo que favorezca la permanencia de sus socios trabajadores, las decisiones compartidas y el cuidado de las familias.",
+   "pregunta": "¿Qué estilo calza mejor y cuál es su principal riesgo?",
+   "opciones": [
+    "Teoría Z; su riesgo es la lentitud en las decisiones y en los ascensos.",
+    "Teoría X; su riesgo es que los socios se sientan controlados.",
+    "Teoría Y; su riesgo es que no haya metas.",
+    "Teoría Z; su riesgo es que fomenta la rotación."
+   ],
+   "correcta": 0,
+   "explicacion": "La teoría Z busca estabilidad, consenso y relación integral, pero el consenso y la carrera lenta pueden hacer que la organización reaccione lento."
+  },
+  {
+   "caso": "En una planta con muchos accidentes, la gerencia propone pasar de inmediato a un estilo Y: «que cada operario decida cómo trabajar».",
+   "pregunta": "¿Qué advertencia es más pertinente?",
+   "opciones": [
+    "La autodirección requiere competencias y normas claras de seguridad; conviene avanzar gradualmente, delegando a medida que el equipo demuestra dominio.",
+    "Ninguna: el estilo Y siempre es mejor que el X.",
+    "Hay que mantener el estilo X para siempre.",
+    "El estilo Y sólo sirve en oficinas."
+   ],
+   "correcta": 0,
+   "explicacion": "Ningún estilo es bueno en abstracto: la delegación debe acompañar la madurez del equipo y el riesgo de la tarea."
+  }
+ ]
 });
 </script>
 </body></html>

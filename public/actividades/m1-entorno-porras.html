@@ -12,81 +12,135 @@ LMS.iniciar({
   {
    "id": 0,
    "nombre": "Funcionamiento organizacional",
-   "desc": "Estructura, metas, políticas, recompensas"
+   "desc": "Metas, estructura, políticas, sistemas de recompensa"
   },
   {
    "id": 1,
    "nombre": "Factores sociales",
-   "desc": "Liderazgo, cultura, comunicación, confianza"
+   "desc": "Liderazgo, cultura, comunicación, confianza, conflictos"
   },
   {
    "id": 2,
    "nombre": "Tecnología del trabajo",
-   "desc": "Tareas, métodos, herramientas, sistemas TI"
+   "desc": "Diseño de tareas, métodos, herramientas, sistemas TI"
   },
   {
    "id": 3,
    "nombre": "Entorno físico",
-   "desc": "Espacio, ergonomía, luz, ruido, seguridad"
+   "desc": "Espacio, ergonomía, temperatura, ruido, seguridad"
   }
  ],
  "tarjetas": [
   {
-   "texto": "Nadie sabe bien quién aprueba las compras: dos jefaturas se contradicen.",
+   "texto": "Dos gerentes dan órdenes contradictorias a la misma bodega y nadie sabe a quién obedecer.",
    "cat": 0,
-   "fb": "Roles y autoridad poco claros son parte del funcionamiento organizacional (estructura)."
+   "fb": "Líneas de autoridad poco claras son un problema de estructura: funcionamiento organizacional.",
+   "pista": "¿el problema está en las personas o en cómo está diseñada la autoridad?"
   },
   {
-   "texto": "El bono premia sólo la cantidad, no la calidad.",
+   "texto": "El bono premia la cantidad de cajas despachadas; los errores de despacho aumentaron 40%.",
    "cat": 0,
-   "fb": "El sistema de recompensas es un arreglo organizacional."
+   "fb": "El sistema de recompensas induce la conducta: funcionamiento organizacional.",
+   "pista": "¿qué está premiando el sistema?"
   },
   {
-   "texto": "Los equipos no confían en su jefatura y evitan dar malas noticias.",
+   "texto": "Los operarios no reportan errores porque la última vez la jefa humilló públicamente a quien lo hizo.",
    "cat": 1,
-   "fb": "La confianza y la comunicación son factores sociales."
+   "fb": "El miedo y la falta de confianza son factores sociales.",
+   "pista": "el problema no es el sistema de reporte, sino lo que pasa cuando alguien lo usa"
   },
   {
-   "texto": "Hay conflictos que nadie aborda entre los turnos de día y de noche.",
+   "texto": "Los turnos de día y de noche se culpan mutuamente y no se traspasan la información.",
    "cat": 1,
-   "fb": "El manejo de conflictos es un factor social."
+   "fb": "El conflicto entre grupos y la mala comunicación son factores sociales."
   },
   {
-   "texto": "La planilla de inventario se llena a mano y se pierde información.",
+   "texto": "El inventario se lleva en una planilla que tres personas editan a la vez y se pierden datos.",
    "cat": 2,
-   "fb": "Herramientas y sistemas de información son tecnología del trabajo."
+   "fb": "Las herramientas y sistemas de información son tecnología del trabajo."
   },
   {
-   "texto": "Cada operario hace la tarea a su manera porque no hay un procedimiento estándar.",
+   "texto": "Cada operario arma los pedidos a su manera porque no existe un método estándar.",
    "cat": 2,
-   "fb": "Los métodos y estándares de trabajo son tecnología del trabajo."
+   "fb": "Los métodos de trabajo son tecnología del trabajo.",
+   "pista": "¿falta una regla de la empresa o un método para hacer la tarea?"
   },
   {
-   "texto": "La bodega es muy calurosa en verano y no hay ventilación.",
+   "texto": "En verano la bodega supera los 32 °C y el rendimiento baja en la tarde.",
    "cat": 3,
    "fb": "La temperatura es parte del entorno físico."
   },
   {
-   "texto": "Las sillas de los digitadores provocan dolores de espalda.",
+   "texto": "Las digitadoras tienen dolores de muñeca por la altura de los escritorios.",
    "cat": 3,
    "fb": "La ergonomía es parte del entorno físico."
   },
   {
-   "texto": "La política de teletrabajo cambia cada mes sin aviso.",
+   "texto": "La política de teletrabajo cambia cada mes y cada jefatura la interpreta distinto.",
    "cat": 0,
-   "fb": "Las políticas formales son parte del funcionamiento organizacional."
+   "fb": "Las políticas formales y su aplicación son funcionamiento organizacional.",
+   "pista": "es una regla formal de la empresa"
   },
   {
-   "texto": "Falta señalética en las zonas de carga y hubo accidentes.",
+   "texto": "El sistema de turnos no avisa los cambios y los trabajadores se enteran al llegar.",
+   "cat": 2,
+   "fb": "Es una falla del sistema y del método de programación: tecnología del trabajo.",
+   "pista": "¿es un problema de la herramienta y el método, o de la relación con la jefatura?"
+  },
+  {
+   "texto": "La jefatura nueva toma todas las decisiones sola y el equipo dejó de proponer mejoras.",
+   "cat": 1,
+   "fb": "El estilo de liderazgo es un factor social."
+  },
+  {
+   "texto": "Los pasillos de carga están mal señalizados y hubo dos accidentes con grúas horquilla.",
    "cat": 3,
-   "fb": "La señalética y la seguridad son parte del entorno físico."
+   "fb": "La señalética y la seguridad del espacio son parte del entorno físico."
   }
  ],
  "titulo": "El entorno de trabajo según Porras",
  "modulo": "MOD-01 · Semana 4",
- "intro": "<p>Según Jerry Porras, el <strong>entorno de trabajo<\/strong> influye en el comportamiento de las personas, y éste en los resultados. Clasifica cada síntoma detectado en una empresa en el componente del entorno que lo origina.<\/p>",
- "tip": "<b>Ucenin te sugiere:<\/b> usa esta misma clasificación para ordenar los síntomas que encuentres en la organización de tu trabajo aplicado.",
- "cierre": "<b>Idea clave:<\/b> si el problema está en el entorno, cambiar a las personas no basta. Hay que intervenir el componente que genera la conducta."
+ "intro": "<p>Según Jerry Porras, el <strong>entorno de trabajo<\/strong> influye en el comportamiento de las personas, y éste en los resultados. Clasifica cada síntoma de la empresa en el componente del entorno que lo <strong>origina<\/strong> (no en el que lo sufre).<\/p><p class='mu'>Parte 1: clasifica (tu nota es la del primer intento). Parte 2: desafío de aplicación con casos.<\/p>",
+ "tip": "<b>Ucenin te sugiere:<\/b> busca la <em>causa<\/em> de la conducta. «Los errores aumentaron» puede venir de un bono mal diseñado, de una jefatura que castiga o de un método inexistente.",
+ "cierre": "<b>Idea clave:<\/b> si el problema está en el entorno, cambiar a las personas no basta. Hay que intervenir el componente que genera la conducta.",
+ "desafio": [
+  {
+   "caso": "En un supermercado, los reponedores dejan productos vencidos en góndola. La gerencia propone despedir a los «descuidados». Al investigar, descubres que el bono de los reponedores se calcula sólo por la cantidad de cajas repuestas por hora.",
+   "pregunta": "Según Porras, ¿dónde conviene intervenir primero?",
+   "opciones": [
+    "En el funcionamiento organizacional: rediseñar el bono para que también premie la rotación correcta del producto.",
+    "En los factores sociales: hacer una jornada de integración del equipo.",
+    "En el entorno físico: mejorar la iluminación de las góndolas.",
+    "En las personas: reemplazar a los reponedores por otros más responsables."
+   ],
+   "correcta": 0,
+   "explicacion": "La conducta (no revisar vencimientos) es una respuesta lógica a lo que premia el sistema de recompensas. Si cambias a las personas sin cambiar el bono, el problema vuelve."
+  },
+  {
+   "caso": "En una clínica, las enfermeras del turno de noche no usan el nuevo sistema de registro electrónico. Dicen que «se cae a cada rato y nadie nos enseñó a usarlo». Además, la jefatura las reta delante de los pacientes cuando se atrasan.",
+   "pregunta": "¿Qué combinación de componentes del entorno está en juego?",
+   "opciones": [
+    "Tecnología del trabajo (sistema inestable y sin capacitación) y factores sociales (estilo de la jefatura).",
+    "Sólo entorno físico, porque el turno de noche es más cansador.",
+    "Sólo funcionamiento organizacional, porque falta una política de registro.",
+    "Sólo factores sociales, porque las enfermeras se resisten al cambio."
+   ],
+   "correcta": 0,
+   "explicacion": "Un mismo síntoma puede tener varias causas. Diagnosticar sólo «resistencia al cambio» ocultaría la falla técnica y el problema de liderazgo."
+  },
+  {
+   "caso": "Tu equipo del trabajo aplicado detectó en una ferretería: rotación alta, peleas entre vendedores por clientes y un sistema de comisiones individuales sin metas de equipo.",
+   "pregunta": "¿Cuál es la hipótesis más coherente con el modelo de Porras?",
+   "opciones": [
+    "Las comisiones individuales (funcionamiento organizacional) generan competencia y conflictos (factores sociales) que empujan la rotación (resultado).",
+    "Los vendedores tienen mala personalidad y por eso pelean.",
+    "La rotación causa las comisiones individuales.",
+    "El problema es del entorno físico porque la tienda es pequeña."
+   ],
+   "correcta": 0,
+   "explicacion": "Porras propone una cadena: el entorno (aquí, el sistema de recompensas) moldea conductas (competencia y conflicto) que producen resultados (rotación)."
+  }
+ ]
 });
 </script>
 </body></html>

@@ -12,7 +12,7 @@ LMS.iniciar({
   {
    "id": 0,
    "nombre": "Causas (raíces)",
-   "desc": "Explican por qué ocurre el problema"
+   "desc": "Explican por qué ocurre el problema central"
   },
   {
    "id": 1,
@@ -22,12 +22,12 @@ LMS.iniciar({
   {
    "id": 2,
    "nombre": "Efectos (ramas)",
-   "desc": "Consecuencias del problema"
+   "desc": "Consecuencias del problema central"
   },
   {
    "id": 3,
    "nombre": "Mal formulado",
-   "desc": "Esconde una solución o no es una situación negativa"
+   "desc": "Esconde una solución, es vago o no es una situación negativa"
   }
  ],
  "tarjetas": [
@@ -37,7 +37,7 @@ LMS.iniciar({
    "fb": "Es la situación negativa principal que articula causas y efectos."
   },
   {
-   "texto": "Remuneraciones bajo el promedio del mercado",
+   "texto": "Remuneraciones 20% bajo el promedio del mercado",
    "cat": 0,
    "fb": "Explica por qué las personas se van: es una causa."
   },
@@ -47,24 +47,32 @@ LMS.iniciar({
    "fb": "Es una causa del problema central."
   },
   {
-   "texto": "Inducción inexistente para el personal nuevo",
+   "texto": "Personal nuevo sin inducción al cargo",
    "cat": 0,
-   "fb": "Es una causa: la gente nueva se frustra y se va."
+   "fb": "Es una causa: la gente nueva se frustra y se va.",
+   "pista": "¿ocurre antes o después de que la gente se vaya?"
   },
   {
-   "texto": "Aumento de los costos de reclutamiento",
+   "texto": "Turnos que se informan con menos de 24 horas de aviso",
+   "cat": 0,
+   "fb": "Es una causa de desgaste que empuja la renuncia."
+  },
+  {
+   "texto": "Aumento de los costos de reclutamiento y selección",
    "cat": 2,
    "fb": "Es una consecuencia de la rotación."
   },
   {
-   "texto": "Clientes insatisfechos por la atención",
+   "texto": "Clientes insatisfechos por atención de personal inexperto",
    "cat": 2,
-   "fb": "Es un efecto: la rotación afecta la calidad del servicio."
+   "fb": "Es un efecto: la rotación deja a personal sin experiencia atendiendo.",
+   "pista": "¿esto provoca la rotación o es provocado por ella?"
   },
   {
    "texto": "Sobrecarga de trabajo en quienes se quedan",
    "cat": 2,
-   "fb": "Es un efecto de la rotación."
+   "fb": "Es un efecto de la rotación (aunque luego puede retroalimentarla).",
+   "pista": "piensa qué pasa primero: alguien se va y los demás cargan más"
   },
   {
    "texto": "Falta de un programa de bienestar",
@@ -76,20 +84,64 @@ LMS.iniciar({
    "texto": "Necesidad de capacitar a las jefaturas",
    "cat": 3,
    "fb": "«Necesidad de…» es una solución disfrazada. Mejor: «Jefaturas sin formación en liderazgo».",
-   "pista": "«Necesidad de…» propone una solución, no describe un problema"
+   "pista": "«Necesidad de…» propone una solución"
   },
   {
-   "texto": "Contratar un nuevo sistema de turnos",
+   "texto": "Mala gestión de personas",
    "cat": 3,
-   "fb": "Es una acción, no un problema.",
+   "fb": "Es demasiado vago: no permite saber qué está mal ni cómo medirlo.",
+   "pista": "¿podrías medirlo o saber qué hacer con él?"
+  },
+  {
+   "texto": "Implementar un nuevo sistema de turnos",
+   "cat": 3,
+   "fb": "Es una acción, no una situación negativa.",
    "pista": "una acción no es un problema"
   }
  ],
  "titulo": "Arma el Árbol de Problemas",
  "modulo": "MOD-02 · Semana 4",
- "intro": "<p>Una cadena de tiendas tiene un problema con su personal de atención. Clasifica cada enunciado en la parte del árbol que le corresponde. Ojo: algunos están <strong>mal formulados<\/strong>.<\/p>",
- "tip": "<b>Ucenin te recuerda:<\/b> un problema bien formulado describe una <em>situación negativa existente<\/em>. Si suena a solución, está mal formulado.",
- "cierre": "<b>Idea clave:<\/b> al pasar a la jerarquía de objetivos, el tronco se convierte en el objetivo general (por ejemplo, «Baja rotación del personal de atención») y las raíces en los medios para lograrlo."
+ "intro": "<p>Una cadena de tiendas tiene un problema con su personal de atención. Clasifica cada enunciado en la parte del árbol que le corresponde. <strong>Ojo:<\/strong> algunos están mal formulados (soluciones disfrazadas o enunciados vagos) y algunos efectos se parecen a causas.<\/p><p class='mu'>Parte 1: clasifica (tu nota es la del primer intento). Parte 2: desafío de aplicación con casos.<\/p>",
+ "tip": "<b>Ucenin te recuerda:<\/b> un problema bien formulado describe una <em>situación negativa existente, concreta y verificable<\/em>. Si suena a solución o es tan vago que no se puede medir, está mal formulado.",
+ "cierre": "<b>Idea clave:<\/b> al pasar a la jerarquía de objetivos, el tronco se convierte en el objetivo general (por ejemplo, «Baja rotación del personal de atención») y las raíces en los medios para lograrlo.",
+ "desafio": [
+  {
+   "caso": "Un equipo propone como problema central: «Falta de capacitación del personal».",
+   "pregunta": "¿Cuál es la mejor reformulación?",
+   "opciones": [
+    "«Personal con bajo dominio de los procedimientos de atención».",
+    "«Necesidad urgente de capacitar al personal».",
+    "«Capacitar al personal en atención al cliente».",
+    "«Problemas de capacitación»."
+   ],
+   "correcta": 0,
+   "explicacion": "Un problema se formula como situación negativa existente y verificable, sin incluir la solución. «Falta de capacitación» ya supone que la respuesta es capacitar."
+  },
+  {
+   "caso": "En el árbol de una clínica, el problema central es «Alto ausentismo del personal de enfermería». Aparece el enunciado «Sobrecarga de turnos en las enfermeras que asisten».",
+   "pregunta": "¿Dónde va y por qué es delicado?",
+   "opciones": [
+    "Es un efecto del ausentismo, pero también puede reforzarlo; conviene marcarlo como efecto y anotar el círculo vicioso.",
+    "Es el problema central, porque es el más grave.",
+    "Está mal formulado porque menciona turnos.",
+    "Es una causa, porque todo lo que afecta a las enfermeras es causa."
+   ],
+   "correcta": 0,
+   "explicacion": "Algunos efectos retroalimentan el problema. El árbol los pone como efecto, pero el análisis sistémico (Senge) te recuerda que pueden formar un círculo vicioso."
+  },
+  {
+   "caso": "Tu árbol tiene como problema central «Baja productividad de la planta» y como causas: sueldos bajos, máquinas antiguas, jefaturas autoritarias y alta rotación.",
+   "pregunta": "Al pasar a la jerarquía de objetivos, ¿cuál es la transformación correcta?",
+   "opciones": [
+    "Objetivo general: «Productividad de la planta aumentada»; medios: sueldos competitivos, máquinas renovadas, jefaturas con liderazgo participativo y rotación reducida.",
+    "Objetivo general: «Capacitar a las jefaturas»; medios: aumentar sueldos.",
+    "Objetivo general: «Eliminar la rotación»; fines: productividad.",
+    "Se mantienen los mismos enunciados en negativo, pero en otro orden."
+   ],
+   "correcta": 0,
+   "explicacion": "Cada situación negativa se convierte en una situación positiva lograda: el tronco pasa a objetivo general y las raíces a medios."
+  }
+ ]
 });
 </script>
 </body></html>

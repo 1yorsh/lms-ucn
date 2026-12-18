@@ -40,7 +40,7 @@
     },
     estado: function (txt) { var p = $("#estado"); if (p) p.textContent = txt; },
     /** Tarjeta de resultado con anillo de puntaje, mensaje de cierre y botón de reintento. */
-    resultado: function (cont, puntaje, cierreHtml, alReintentar) {
+    resultado: function (cont, puntaje, cierreHtml, alReintentar, detalle) {
       var c = el("div", "card fade");
       c.appendChild(el("div", "tg", "Resultado"));
       var r = el("div", "res");
@@ -48,7 +48,7 @@
       r.appendChild(ring);
       var t = el("div");
       t.appendChild(el("h2", null, puntaje >= 80 ? "¡Excelente trabajo!" : puntaje >= 50 ? "¡Bien! Actividad completada" : "Actividad completada"));
-      t.appendChild(el("p", "mu", "Tu nota corresponde a los aciertos del primer intento. Tu avance ya quedó guardado en el curso."));
+      t.appendChild(el("p", "mu", (detalle || "Tu nota corresponde a los aciertos del primer intento.") + " Tu avance ya quedó guardado en el curso."));
       r.appendChild(t);
       c.appendChild(r);
       if (cierreHtml) { var d = el("div", "al inf"); d.innerHTML = cierreHtml; c.appendChild(d); }
@@ -64,6 +64,71 @@
       nodo.classList.add("imp"); document.body.classList.add("pd");
       try { window.print(); } catch (_) { /* el navegador no permite imprimir aquí */ }
       setTimeout(function () { nodo.classList.remove("imp"); document.body.classList.remove("pd"); }, 500);
+    },
+    /**
+     * Desafío de aplicación: casos con 4 alternativas plausibles. Cada pregunta se responde una sola vez
+     * y luego se explica. Llama a alTerminar(porcentaje de aciertos).
+     */
+    desafio: function (cont, preguntas, alTerminar) {
+      var i = 0, bien = 0;
+      var c = el("div", "card fade dz");
+      cont.appendChild(c);
+      function letra(k) { return String.fromCharCode(65 + k); }
+      function mostrar() {
+        var q = preguntas[i];
+        var ops = mezclar(q.opciones.map(function (t, k) { return { t: t, ok: k === (q.correcta || 0) }; }));
+        c.innerHTML = "";
+        c.appendChild(el("div", "tg", "Desafío de aplicación · Caso " + (i + 1) + " de " + preguntas.length));
+        if (q.caso) { var ca = el("div", "caso"); ca.innerHTML = q.caso; c.appendChild(ca); }
+        var p = el("p", "pq"); p.innerHTML = q.pregunta; c.appendChild(p);
+        var lista = el("div", "dzops"), elegida = null;
+        ops.forEach(function (o, k) {
+          var b = el("button", "dzop"); b.type = "button";
+          b.appendChild(el("span", "lt", letra(k)));
+          b.appendChild(el("span", null, o.t));
+          b.onclick = function () { elegida = k; lista.querySelectorAll(".dzop").forEach(function (x, j) { x.classList.toggle("sel", j === k); }); env.disabled = false; };
+          lista.appendChild(b);
+        });
+        c.appendChild(lista);
+        var fb = el("div"); c.appendChild(fb);
+        var row = el("div", "row"), env = el("button", "btn", "Responder"); env.disabled = true; row.appendChild(env); c.appendChild(row);
+        LMS.estado("Desafío · caso " + (i + 1) + " de " + preguntas.length);
+        env.onclick = function () {
+          var ok = ops[elegida].ok; if (ok) bien++;
+          lista.querySelectorAll(".dzop").forEach(function (x, j) { x.disabled = true; x.classList.remove("sel"); if (ops[j].ok) x.classList.add("ok"); else if (j === elegida) x.classList.add("no"); });
+          fb.className = "al " + (ok ? "good" : "bad");
+          fb.innerHTML = (ok ? "<b>Correcto.</b> " : "<b>No es la mejor respuesta.</b> ") + (q.explicacion || "");
+          row.innerHTML = "";
+          var sig = el("button", "btn", i + 1 < preguntas.length ? "Siguiente caso" : "Ver mi resultado");
+          sig.onclick = function () { i++; if (i < preguntas.length) { mostrar(); c.scrollIntoView({ behavior: "smooth", block: "start" }); } else { row.remove(); alTerminar(Math.round(100 * bien / preguntas.length)); } };
+          row.appendChild(sig);
+        };
+      }
+      mostrar();
+      c.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    /**
+     * Cierra una actividad: si hay desafío, lo aplica y combina las notas (peso del desafío = pesoDesafio).
+     * Luego guarda la nota y muestra el resultado.
+     */
+    cerrar: function (cont, notaBase, opciones) {
+      var o = opciones || {};
+      var fin = function (nota, detalle) {
+        LMS.completar(nota);
+        LMS.estado("Completada · " + nota + "%");
+        LMS.resultado(cont, nota, o.cierre, o.reintentar, detalle);
+        if (o.despues) o.despues();
+      };
+      if (!o.desafio || !o.desafio.length) return fin(notaBase, o.detalle);
+      var aviso = el("div", "al inf fade");
+      aviso.innerHTML = "<b>Parte 1 lista: " + notaBase + "% de aciertos en el primer intento.</b> Ahora viene el <b>desafío de aplicación</b>: " + o.desafio.length +
+        " casos en que debes usar lo aprendido. Cada caso se responde <b>una sola vez</b>.";
+      cont.appendChild(aviso);
+      var w = o.pesoDesafio == null ? 0.5 : o.pesoDesafio;
+      LMS.desafio(cont, o.desafio, function (pd) {
+        var nota = Math.round(notaBase * (1 - w) + pd * w);
+        fin(nota, "Tu nota combina la parte 1 (" + notaBase + "%, primer intento) y el desafío de aplicación (" + pd + "%).");
+      });
     },
     ucenin: function (html) { var d = el("div", "ucenin"); d.innerHTML = '<img class="av" src="/actividades/motor/ucenin.png" alt="" aria-hidden="true"><div>' + html + "</div>"; return d; },
     iniciar: function (cfg) {
@@ -87,6 +152,7 @@
     var tarjetas = mezclar(cfg.tarjetas.map(function (t, i) { return { id: i, texto: t.texto, cat: t.cat, fb: t.fb || "", pista: t.pista || "" }; }));
     var ubic = {}; // id tarjeta -> id categoría
     var ok = {};   // id tarjeta -> true si ya está correcta
+    var marcadas = {}; // id tarjeta -> true si se marcó en rojo
     var juego = el("div", "card fade");
     juego.appendChild(el("div", "tg", "Clasifica"));
     juego.appendChild(el("p", "mu", cfg.instruccion || "Arrastra cada tarjeta a su categoría. En el celular: toca una tarjeta y luego la categoría."));
@@ -107,7 +173,7 @@
       var body = el("div", "bb"); b.appendChild(body);
       cajas[c.id] = body;
       grid.appendChild(b);
-      var soltar = function (id) { if (id == null || ok[id]) return; ubic[id] = c.id; sel = null; pintar(); };
+      var soltar = function (id) { if (id == null || ok[id]) return; ubic[id] = c.id; delete marcadas[id]; sel = null; pintar(); };
       b.addEventListener("dragover", function (e) { e.preventDefault(); b.classList.add("over"); });
       b.addEventListener("dragleave", function () { b.classList.remove("over"); });
       b.addEventListener("drop", function (e) { e.preventDefault(); b.classList.remove("over"); soltar(Number(e.dataTransfer.getData("text/plain"))); });
@@ -121,6 +187,7 @@
       var c = el("button", "chip", t.texto); c.type = "button";
       if (ok[t.id]) { c.classList.add("ok"); c.disabled = true; }
       else {
+        if (marcadas[t.id]) c.classList.add("no");
         c.draggable = true;
         if (sel === t.id) c.classList.add("sel");
         c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", String(t.id)); c.classList.add("dragging"); });
@@ -139,32 +206,38 @@
         else dest.appendChild(c);
       });
       if (!pool.children.length) pool.appendChild(el("span", "mu", "✓ Todas las tarjetas están ubicadas"));
-      var nOk = Object.keys(ok).length;
-      pi.style.width = (100 * nOk / tarjetas.length) + "%";
-      LMS.estado(nOk + " / " + tarjetas.length + " correctas");
+      var nOk = Object.keys(ok).length, nUb = Object.keys(ubic).length;
+      pi.style.width = (100 * nUb / tarjetas.length) + "%";
+      LMS.estado(nUb + " / " + tarjetas.length + " ubicadas");
       rev.disabled = Object.keys(ubic).length < tarjetas.length || nOk === tarjetas.length;
     }
+    var revisiones = 0;
     rev.onclick = function () {
-      var malas = [];
-      tarjetas.forEach(function (t) {
-        if (ok[t.id]) return;
-        if (ubic[t.id] === t.cat) ok[t.id] = true; else malas.push(t);
-      });
+      revisiones++;
+      var malas = tarjetas.filter(function (t) { return !ok[t.id] && ubic[t.id] !== t.cat; });
       if (primera) { aciertosPrimera = tarjetas.length - malas.length; primera = false; }
-      malas.forEach(function (t) { delete ubic[t.id]; });
-      pintar();
       if (!malas.length) {
+        tarjetas.forEach(function (t) { ok[t.id] = true; });
+        marcadas = {};
+        pintar();
         aviso.innerHTML = ""; aviso.className = "";
         rev.parentNode.remove();
-        var nota = Math.round(100 * aciertosPrimera / tarjetas.length);
-        LMS.completar(nota);
-        LMS.estado("Completada · " + nota + "%");
-        LMS.resultado(main, nota, cfg.cierre, function () { location.reload(); });
-      } else {
-        aviso.className = "al bad";
-        aviso.innerHTML = "<b>" + malas.length + (malas.length === 1 ? " tarjeta volvió" : " tarjetas volvieron") + " al inicio.</b> Pista: " +
-          malas.slice(0, 2).map(function (t) { return "«" + t.texto + "»: " + (t.pista || "relee la descripción de cada categoría"); }).join(" · ");
+        LMS.cerrar(main, Math.round(100 * aciertosPrimera / tarjetas.length), { desafio: cfg.desafio, cierre: cfg.cierre, reintentar: function () { location.reload(); } });
+        return;
       }
+      aviso.className = "al bad";
+      if (revisiones === 1) {
+        // Primera revisión: sólo se informa cuántas están mal, sin decir cuáles.
+        aviso.innerHTML = "<b>" + malas.length + (malas.length === 1 ? " tarjeta está mal ubicada" : " tarjetas están mal ubicadas") +
+          ".</b> No te diremos cuáles: relee las tarjetas, piensa en el criterio de cada categoría y vuelve a revisar. (Tu nota ya quedó fijada con este primer intento.)";
+      } else {
+        // Desde la segunda revisión se fijan las correctas y se marcan en rojo las incorrectas.
+        tarjetas.forEach(function (t) { if (!ok[t.id] && ubic[t.id] === t.cat) ok[t.id] = true; });
+        marcadas = {}; malas.forEach(function (t) { marcadas[t.id] = true; });
+        aviso.innerHTML = "<b>" + malas.length + (malas.length === 1 ? " tarjeta sigue" : " tarjetas siguen") + " mal ubicada" + (malas.length === 1 ? "" : "s") + "</b> (en rojo). " +
+          (revisiones >= 3 ? "Pista: " + malas.slice(0, 2).map(function (t) { return "«" + t.texto + "»: " + (t.pista || "relee la descripción de cada categoría"); }).join(" · ") : "Muévelas y vuelve a revisar.");
+      }
+      pintar();
     };
     pintar();
   }
@@ -207,22 +280,30 @@
       var n = Object.keys(fijos).length;
       LMS.estado(n + " / " + pasos.length + " en su lugar");
     }
+    var revisiones = 0;
     rev.onclick = function () {
-      fijos = {};
+      revisiones++;
       var bien = 0;
-      orden.forEach(function (p, i) { if (p.id === i) { fijos[p.id] = true; bien++; } });
+      orden.forEach(function (p, i) { if (p.id === i) bien++; });
       if (primera) { aciertosPrimera = bien; primera = false; }
-      pintar();
-      ul.querySelectorAll("li").forEach(function (li, i) { if (!fijos[orden[i].id]) li.classList.add("no"); });
       if (bien === pasos.length) {
+        fijos = {}; orden.forEach(function (p) { fijos[p.id] = true; });
+        pintar();
         aviso.innerHTML = ""; aviso.className = ""; row.remove();
         ul.querySelectorAll(".mv").forEach(function (m) { m.remove(); });
-        var nota = Math.round(100 * aciertosPrimera / pasos.length);
-        LMS.completar(nota);
-        LMS.estado("Completada · " + nota + "%");
-        LMS.resultado(main, nota, cfg.cierre, function () { location.reload(); });
+        LMS.cerrar(main, Math.round(100 * aciertosPrimera / pasos.length), { desafio: cfg.desafio, cierre: cfg.cierre, reintentar: function () { location.reload(); } });
+        return;
+      }
+      aviso.className = "al bad";
+      if (revisiones === 1) {
+        fijos = {};
+        pintar();
+        aviso.innerHTML = "<b>" + bien + " de " + pasos.length + " pasos están en su lugar.</b> No te diremos cuáles: revisa la lógica de la secuencia y vuelve a intentarlo. (Tu nota ya quedó fijada con este primer intento.)";
       } else {
-        aviso.className = "al bad";
+        fijos = {};
+        orden.forEach(function (p, i) { if (p.id === i) fijos[p.id] = true; });
+        pintar();
+        ul.querySelectorAll("li").forEach(function (li, i) { if (!fijos[orden[i].id]) li.classList.add("no"); });
         aviso.innerHTML = "<b>" + bien + " de " + pasos.length + " pasos están en su lugar</b> (en verde). Mueve los rojos y vuelve a revisar.";
       }
     };

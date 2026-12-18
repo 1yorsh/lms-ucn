@@ -12,27 +12,27 @@ LMS.iniciar({
   {
    "id": 0,
    "nombre": "Integración",
-   "desc": "¿Quién trabajará aquí?"
+   "desc": "¿Quién trabajará aquí? (reclutar, seleccionar)"
   },
   {
    "id": 1,
    "nombre": "Organización",
-   "desc": "¿Qué harán las personas?"
+   "desc": "¿Qué harán? (diseño de cargos, inducción, evaluación del desempeño)"
   },
   {
    "id": 2,
    "nombre": "Retención",
-   "desc": "¿Cómo retenerlas?"
+   "desc": "¿Cómo retenerlas? (remuneración, beneficios, seguridad, relaciones laborales)"
   },
   {
    "id": 3,
    "nombre": "Desarrollo",
-   "desc": "¿Cómo prepararlas y desarrollarlas?"
+   "desc": "¿Cómo prepararlas? (capacitación, desarrollo organizacional)"
   },
   {
    "id": 4,
    "nombre": "Auditoría",
-   "desc": "¿Cómo saber qué hacen?"
+   "desc": "¿Cómo saber qué hacen? (bases de datos, indicadores, controles)"
   }
  ],
  "tarjetas": [
@@ -42,14 +42,15 @@ LMS.iniciar({
    "fb": "El reclutamiento es parte de la integración."
   },
   {
-   "texto": "Aplicar pruebas técnicas a los postulantes finalistas.",
+   "texto": "Aplicar pruebas técnicas y entrevistas a los postulantes finalistas.",
    "cat": 0,
    "fb": "La selección es parte de la integración."
   },
   {
-   "texto": "Programa de bienvenida de la primera semana.",
+   "texto": "Programa de bienvenida de la primera semana para el personal nuevo.",
    "cat": 1,
-   "fb": "La inducción es parte del subsistema de organización."
+   "fb": "La inducción es parte del subsistema de organización.",
+   "pista": "ya fue contratado: ¿se está integrando o se está organizando su trabajo?"
   },
   {
    "texto": "Redactar el descriptor del cargo de analista.",
@@ -57,19 +58,21 @@ LMS.iniciar({
    "fb": "El diseño de puestos es parte del subsistema de organización."
   },
   {
-   "texto": "Evaluación de desempeño anual.",
+   "texto": "Evaluación de desempeño anual con retroalimentación.",
    "cat": 1,
-   "fb": "La evaluación del desempeño es parte del subsistema de organización."
+   "fb": "La evaluación del desempeño es parte del subsistema de organización.",
+   "pista": "Chiavenato la ubica junto al diseño de cargos"
   },
   {
-   "texto": "Ajustar la escala de sueldos según el mercado.",
+   "texto": "Ajustar la escala de sueldos según una encuesta de mercado.",
    "cat": 2,
    "fb": "La remuneración es parte de la retención."
   },
   {
    "texto": "Comité paritario de higiene y seguridad.",
    "cat": 2,
-   "fb": "La higiene y seguridad son parte de la retención."
+   "fb": "La higiene y seguridad son parte de la retención.",
+   "pista": "¿qué busca la seguridad laboral: preparar o mantener a las personas?"
   },
   {
    "texto": "Negociación colectiva con el sindicato.",
@@ -82,26 +85,65 @@ LMS.iniciar({
    "fb": "La capacitación es parte del desarrollo."
   },
   {
-   "texto": "Intervención de desarrollo organizacional para mejorar el trabajo en equipo.",
+   "texto": "Intervención de desarrollo organizacional para mejorar el trabajo entre áreas.",
    "cat": 3,
    "fb": "El desarrollo organizacional es parte del desarrollo."
   },
   {
-   "texto": "Indicadores mensuales de ausentismo y rotación.",
+   "texto": "Tablero mensual de ausentismo, rotación y horas de capacitación.",
    "cat": 4,
-   "fb": "El sistema de información de personas es parte de la auditoría."
+   "fb": "El sistema de información de personas es parte de la auditoría.",
+   "pista": "mide lo que pasa en los demás subsistemas"
   },
   {
-   "texto": "Revisión anual de cumplimiento de las políticas de personal.",
+   "texto": "Revisión anual de si se cumplen las políticas de personal en cada sucursal.",
    "cat": 4,
    "fb": "Los controles y auditorías de personal cierran el ciclo."
   }
  ],
  "titulo": "¿A qué subsistema pertenece?",
  "modulo": "MOD-04 · Semana 2",
- "intro": "<p>La Gestión de Capital Humano funciona como un sistema de cinco subsistemas conectados. Clasifica cada práctica en su subsistema.<\/p>",
+ "intro": "<p>La Gestión de Capital Humano funciona como un sistema de cinco subsistemas conectados (Chiavenato). Clasifica cada práctica en su subsistema. <strong>Ojo<\/strong> con la inducción, la evaluación del desempeño y la seguridad laboral: suelen confundirse.<\/p><p class='mu'>Parte 1: clasifica (tu nota es la del primer intento). Parte 2: desafío de aplicación con casos.<\/p>",
  "tip": "<b>Ucenin te recuerda:<\/b> los subsistemas se conectan. El descriptor de cargo (organización) alimenta la selección (integración) y la capacitación (desarrollo).",
- "cierre": "<b>Idea clave:<\/b> si un subsistema falla, se resienten los demás. Una mala selección termina en más capacitación, más rotación y peor clima."
+ "cierre": "<b>Idea clave:<\/b> si un subsistema falla, se resienten los demás. Una mala selección termina en más capacitación, más rotación y peor clima.",
+ "desafio": [
+  {
+   "caso": "Una empresa tiene 35% de rotación en los primeros 3 meses. Las salidas dicen: «el cargo no era lo que me contaron» y «nadie me explicó qué hacer».",
+   "pregunta": "¿Qué subsistemas fallan primero?",
+   "opciones": [
+    "Organización (descriptor poco claro e inducción débil) e integración (el reclutamiento prometió algo distinto).",
+    "Sólo retención, porque hay que subir los sueldos.",
+    "Sólo auditoría, porque falta medir la rotación.",
+    "Sólo desarrollo, porque falta un curso de liderazgo."
+   ],
+   "correcta": 0,
+   "explicacion": "Las salidas tempranas suelen originarse en las expectativas creadas al reclutar y en la falta de inducción y claridad del cargo."
+  },
+  {
+   "caso": "Una empresa invierte mucho en capacitación, pero no tiene indicadores: no sabe cuántas horas se capacitan, quién ni con qué efecto en el desempeño.",
+   "pregunta": "¿Qué subsistema está ausente y qué consecuencia tiene?",
+   "opciones": [
+    "Auditoría: sin información no se puede evaluar si el desarrollo funciona ni corregir a tiempo.",
+    "Integración: no se puede reclutar.",
+    "Retención: los sueldos quedan desactualizados.",
+    "Organización: no existen cargos."
+   ],
+   "correcta": 0,
+   "explicacion": "La auditoría (bases de datos, indicadores y controles) retroalimenta a todos los demás subsistemas."
+  },
+  {
+   "caso": "Tu equipo construyó el descriptor de cargo de «Coordinador de turno» para el trabajo aplicado.",
+   "pregunta": "¿Para qué otros subsistemas sirve directamente ese descriptor?",
+   "opciones": [
+    "Para reclutar y seleccionar (integración), inducir y evaluar el desempeño (organización) y detectar brechas de capacitación (desarrollo).",
+    "Sólo para fijar el sueldo (retención).",
+    "Sólo para cumplir con la Inspección del Trabajo.",
+    "Para nada más: el descriptor es un documento aislado."
+   ],
+   "correcta": 0,
+   "explicacion": "El descriptor es la pieza que conecta varios subsistemas: define el perfil para seleccionar, el estándar para evaluar y las competencias para desarrollar."
+  }
+ ]
 });
 </script>
 </body></html>
