@@ -43,6 +43,7 @@ export async function getPortafolio(usuario: { id: string; rol: string }): Promi
       habilidades: c.habilidades,
       docentes: c.inscripciones.filter((i) => i.rol === "DOCENTE" && i.usuario.rol !== "ESTUDIANTE").map((i) => i.usuario.nombre),
       relacion,
+      introConVideo: !!c.introVideoUrl,
       puedeEntrar: relacion === "admin" || relacion === "docente" || (relacion === "estudiante" && c.estado === "Abierto"),
     });
   }

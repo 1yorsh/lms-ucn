@@ -68,3 +68,28 @@ export async function cursoGCH(prisma: PrismaClient) {
   const def = CURSOS_INICIALES[0];
   return (await prisma.curso.upsert({ where: { slug: SLUG_GCH }, update: {}, create: def, select: { id: true } })).id;
 }
+
+/**
+ * Introducción inicial de GCH (la misma que carga la migración 20261218183749_introduccion_curso).
+ * Sin video: el docente pega el enlace desde Panel Docente → Introducción.
+ */
+export const INTRO_GCH = {
+  introTitulo: "Bienvenida a Gestión de Capital Humano",
+  introAprendizajes: [
+    "Explicar el rol de la Gestión de Capital Humano y su aporte a la estrategia de la organización.",
+    "Reconocer las áreas funcionales y los subsistemas de administración de personas.",
+    "Evaluar la motivación y el clima de una organización con herramientas de diagnóstico.",
+    "Priorizar problemas con la matriz de Vester y el árbol de problemas.",
+    "Diseñar un plan de gestión del cambio usando el campo de fuerzas de Lewin.",
+    "Construir un descriptor de cargo basado en competencias.",
+  ],
+  introMensajeHtml: `<p>Te damos la bienvenida a <strong>Gestión de Capital Humano</strong>. Durante el semestre vas a mirar una organización real con ojos de ingeniero: diagnosticar cómo funciona, entender a las personas que la mueven y proponer un cambio que se pueda llevar a la práctica.</p>
+<p>El curso avanza <strong>semana a semana</strong>. Cada lección combina una cápsula de video, lecturas breves, una actividad interactiva y un mini quiz. Al cierre de cada módulo te espera un <strong>desafío en cascada</strong> y un hito del trabajo aplicado en equipo.</p>
+<blockquote>Puedes usar inteligencia artificial como apoyo, siempre que expliques cómo la usaste y qué aportó a tu trabajo.</blockquote>
+<p>Si algo no se entiende, pregunta pronto: estamos para acompañarte. ¡Que sea un gran semestre!</p>`,
+};
+
+/** Completa la introducción de GCH si aún está vacía (no pisa lo que haya escrito el docente). */
+export async function asegurarIntroGCH(prisma: PrismaClient) {
+  await prisma.curso.updateMany({ where: { slug: SLUG_GCH, introMensajeHtml: null, introVideoUrl: null }, data: INTRO_GCH });
+}

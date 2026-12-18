@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, ChevronDown, Flag, Lock, Target, Trophy, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Flag, Lock, PlayCircle, Sparkles, Target, Trophy, X } from "lucide-react";
 import type { EstadoModulo } from "@/lib/progress-engine";
 import { useHoy } from "@/lib/hooks";
 import { cn, esMismoDia, etiquetaModulo, TIPO_LABEL } from "@/lib/utils";
@@ -18,11 +18,12 @@ interface Props {
   estado: EstadoModulo;
   activoId: number | null;
   recientes: string[];
+  intro: { href: string; conVideo: boolean } | null;
   onSelect: (id: number) => void;
   onClose: () => void;
 }
 
-export function Sidebar({ modulo, modulos, estado, activoId, recientes, onSelect, onClose }: Props) {
+export function Sidebar({ modulo, modulos, estado, activoId, recientes, intro, onSelect, onClose }: Props) {
   const leccionActiva = estado.itemsOrdenados.find((i) => i.id === activoId)?.leccionId;
   const [abiertas, setAbiertas] = useState<Set<number>>(() => new Set(leccionActiva ? [leccionActiva] : []));
   const [leccionPrevia, setLeccionPrevia] = useState(leccionActiva);
@@ -48,6 +49,22 @@ export function Sidebar({ modulo, modulos, estado, activoId, recientes, onSelect
           <X className="size-5" />
         </button>
       </div>
+
+      {intro && (
+        <Link
+          href={intro.href}
+          className="group flex items-center gap-3 rounded-xl bg-gradient-to-r from-brand to-[#002f75] p-3 text-white shadow-sm transition hover:shadow-md"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25">
+            {intro.conVideo ? <PlayCircle className="size-5" aria-hidden /> : <Sparkles className="size-5" aria-hidden />}
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-sm font-bold">Introducción del curso</span>
+            <span className="block text-xs text-white/75">{intro.conVideo ? "Video de bienvenida y ruta" : "Bienvenida y ruta del curso"}</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      )}
 
       {/* Selector de módulos publicados */}
       <nav className="flex flex-wrap gap-2" aria-label="Módulos">

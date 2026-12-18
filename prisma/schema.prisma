@@ -62,6 +62,7 @@ model Usuario {
 
   progresos     ProgresoEstudiante[]
   inscripciones Inscripcion[]
+  introVistas   IntroVista[]
 
   @@map("usuarios")
 }
@@ -77,11 +78,30 @@ model Curso {
   tema        String      @default("gch") /// color e ícono de la ficha: gch | digital | coaching | sap | general
   habilidades String[]    @default([])
   estado      EstadoCurso @default(Borrador)
-  createdAt   DateTime    @default(now()) @map("created_at")
-  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  // ---- Introducción del curso (portada con video de bienvenida) ----
+  /// Título de la portada, p. ej. "Bienvenida al curso". Si es null se usa el título del curso.
+  introTitulo       String?  @map("intro_titulo")
+  /// Video de bienvenida: .mp4 en /public, YouTube o Vimeo (mismas reglas que las cápsulas).
+  introVideoUrl     String?  @map("intro_video_url")
+  /// Miniatura que se muestra antes de reproducir (ruta local o https). Opcional.
+  introPortadaUrl   String?  @map("intro_portada_url")
+  introDuracionSeg  Int?     @map("intro_duracion_seg")
+  /// Carta de bienvenida del equipo docente (HTML sanitizado al guardar).
+  introMensajeHtml  String?  @map("intro_mensaje_html") @db.Text
+  /// "Lo que aprenderás": resultados de aprendizaje, uno por elemento.
+  introAprendizajes String[] @default([]) @map("intro_aprendizajes")
+  /// Capítulos del video: [{ seg: 45, titulo: "Cómo se evalúa" }]
+  introCapitulos    Json?    @map("intro_capitulos") @db.JsonB
+  /// Si es true, el estudiante ve la introducción la primera vez que entra al curso.
+  introObligatoria  Boolean  @default(true) @map("intro_obligatoria")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   modulos       Modulo[]
   inscripciones Inscripcion[]
+  introVistas   IntroVista[]
 
   @@index([estado, semestre])
   @@map("cursos")
@@ -196,4 +216,23 @@ model ProgresoEstudiante {
   @@index([moduloId])
   @@index([usuarioId, fechaCompletado])
   @@map("progreso_estudiante")
+}
+
+/// 5. Registro de la introducción del curso por estudiante: cuándo la abrió y si vio el video completo.
+model IntroVista {
+  id            Int       @id @default(autoincrement())
+  usuarioId     String    @map("usuario_id")
+  cursoId       Int       @map("curso_id")
+  /// Mayor porcentaje del video reproducido (0 a 100); sólo se mide en videos .mp4.
+  avanceVideo   Int       @default(0) @map("avance_video")
+  videoCompleto DateTime? @map("video_completo")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  curso   Curso   @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, cursoId])
+  @@index([cursoId])
+  @@map("intro_vistas")
 }

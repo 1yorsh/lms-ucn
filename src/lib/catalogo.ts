@@ -37,6 +37,8 @@ export interface CursoCatalogo {
   docentes: string[];
   relacion: RelacionCurso;
   puedeEntrar: boolean;
+  /** El curso tiene video de introducción (la ficha lo destaca). */
+  introConVideo: boolean;
 }
 
 export const hrefCurso = (slug: string) => `/curso?c=${encodeURIComponent(slug)}`;
