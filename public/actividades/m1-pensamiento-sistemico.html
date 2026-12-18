@@ -30,7 +30,7 @@ function reiniciar(){s={mes:0,atraso:40,fatiga:20,cap:50};hist=[{atraso:40,fatig
 var intro=el('div','card fade');
 intro.innerHTML='<div class="tg">MOD-01 · Semana 3 · La quinta disciplina</div><h2>Bodega Norte: ¿apagar el incendio o cambiar el sistema?</h2>'+
 '<p>Eres el nuevo gestor de Capital Humano de una bodega que recibe <strong>55 pedidos por mes</strong>, pero el equipo sólo alcanza a despachar unos 45. Hay <strong>40 pedidos atrasados</strong> y la gerencia está nerviosa.</p>'+
-'<p>Durante <strong>8 meses</strong> decidirás cada mes qué hacer. Observa cómo se mueven el atraso, la fatiga del equipo y su capacidad real. Al final responderás tres preguntas sobre lo que viste.</p>';
+'<p>Durante <strong>8 meses</strong> decidirás cada mes qué hacer. Observa cómo se mueven el atraso, la fatiga del equipo y su capacidad real. Tu nota combina el resultado de tu <strong>primera</strong> partida (40%) y un desafío de 4 casos (60%).</p>';
 intro.appendChild(LMS.ucenin('<b>Ucenin te advierte:</b> Senge dice que «las soluciones fáciles suelen llevarnos de vuelta al problema». Mira el gráfico con atención.'));
 var r=el('div','row'),go=el('button','btn','Comenzar la simulación');r.appendChild(go);intro.appendChild(r);m.appendChild(intro);
 var juego=el('div','card fade'), fin=el('div');
@@ -82,31 +82,23 @@ function pintar(){
   }
   if(log.length){var l=el('div','log');l.innerHTML=log.map(function(x){return '<div>'+x+'</div>'}).join('');juego.appendChild(l);}
 }
-var PREG=[
- {p:'En la simulación, ¿qué pasa cuando se usan horas extra varios meses seguidos?',o:['El atraso baja para siempre','El atraso baja al principio, pero la fatiga y las renuncias lo hacen volver','No tiene ningún efecto'],ok:1,fb:'Es el arquetipo «soluciones rápidas que fallan»: el alivio inmediato genera efectos secundarios que agravan el problema después.'},
- {p:'¿Por qué la capacitación parece «empeorar» las cosas los primeros meses?',o:['Porque hay una demora entre la acción y su resultado','Porque capacitar nunca sirve','Porque la demanda subió'],ok:0,fb:'Senge insiste en las demoras: la causa y el efecto no están cerca en el tiempo, y por eso abandonamos las soluciones de fondo.'},
- {p:'¿Qué disciplina de Senge ayuda a ver estas relaciones de causa y efecto en el tiempo?',o:['Dominio personal','Visión compartida','Pensamiento sistémico'],ok:2,fb:'El pensamiento sistémico, la «quinta disciplina», integra a las demás y permite ver patrones en vez de hechos aislados.'}
-];
+var notaSim=null;
 function terminar(){
   var h=hist[hist.length-1];
+  // La nota de la simulación se fija con la primera partida: atraso controlado sin quemar al equipo.
+  if(notaSim===null) notaSim=h.atraso<=15&&h.fatiga<=50?100:h.atraso<=15?75:h.atraso<=60?45:20;
   fin.innerHTML='';
   var c=el('div','card fade');
   var msg=h.atraso<=15?'Lograste controlar el atraso de forma sostenible.':h.atraso<=60?'El atraso sigue presente: el sistema todavía no se estabiliza.':'El atraso se descontroló: la solución rápida volvió en contra.';
   c.innerHTML='<div class="tg">Fin de los 8 meses</div><h2>'+msg+'</h2><p>Terminaste con <strong>'+h.atraso+' pedidos atrasados</strong>, fatiga de <strong>'+h.fatiga+'%</strong> y capacidad de <strong>'+h.cap+'</strong> pedidos al mes.</p>'+
-  '<div class="al inf"><b>El arquetipo detrás:</b> Senge lo llama «soluciones rápidas que fallan» y, en su versión más profunda, «desplazamiento de la carga»: una solución sintomática (horas extra) alivia rápido, pero posterga la solución fundamental (más capacidad) y crea efectos secundarios (cansancio y renuncias). Senge lo resume así: <em>«la cura puede ser peor que la enfermedad»</em>.</div><h3 style="margin-top:16px">Comprueba lo que aprendiste</h3>';
-  PREG.forEach(function(q,i){var d=el('div','q');d.innerHTML='<p>'+(i+1)+'. '+q.p+'</p>'+q.o.map(function(o,j){return '<label><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>'}).join('')+'<div class="fb" hidden></div>';c.appendChild(d);});
-  var row=el('div','row'),b=el('button','btn','Enviar respuestas'),rb=el('button','btn o','Simular de nuevo');row.appendChild(b);row.appendChild(rb);c.appendChild(row);
+  '<p class="mu">Nota de la simulación (primera partida): <b>'+notaSim+'%</b>. Para el 100% hay que terminar con 15 o menos pedidos atrasados y la fatiga en 50% o menos.</p>'+
+  '<div class="al inf"><b>El arquetipo detrás:</b> Senge lo llama «soluciones rápidas que fallan» y, en su versión más profunda, «desplazamiento de la carga»: una solución sintomática (horas extra) alivia rápido, pero posterga la solución fundamental (más capacidad) y crea efectos secundarios (cansancio y renuncias).</div>';
+  var row=el('div','row'),b=el('button','btn','Ir al desafío de aplicación'),rb=el('button','btn o','Simular de nuevo (no cambia la nota)');row.appendChild(b);row.appendChild(rb);c.appendChild(row);
   rb.onclick=function(){reiniciar();fin.innerHTML='';pintar();juego.scrollIntoView({behavior:'smooth'});};
   b.onclick=function(){
-    var qs=c.querySelectorAll('.q'),bien=0,faltan=0;
-    PREG.forEach(function(q,i){var s=c.querySelector('input[name=q'+i+']:checked');if(!s)faltan++;});
-    if(faltan){alerta('Responde las tres preguntas.');return;}
-    PREG.forEach(function(q,i){var v=+c.querySelector('input[name=q'+i+']:checked').value,ok=v===q.ok;if(ok)bien++;qs[i].className='q '+(ok?'ok':'no');var f=qs[i].querySelector('.fb');f.hidden=false;f.textContent=(ok?'✓ ':'✗ Respuesta correcta: '+q.o[q.ok]+'. ')+q.fb;});
-    b.remove();
-    var nota=Math.round(100*bien/PREG.length);LMS.completar(nota);LMS.estado('Completada · '+nota+'%');
-    LMS.resultado(m,nota,'<b>Para tu organización:</b> busca un problema que «siempre vuelve». ¿Qué solución rápida se usa cada vez? ¿Cuál sería la solución de fondo y cuánto demoraría en notarse?',null);
+    row.remove();juego.querySelectorAll('button').forEach(function(x){x.disabled=true});
+    LMS.cerrar(m,notaSim,{pesoDesafio:0.6,desafio:[{"caso": "En la simulación, usar horas extra mes tras mes bajó el atraso al comienzo, pero después subieron la fatiga y las renuncias, y el atraso volvió a crecer.", "pregunta": "¿Qué arquetipo de Senge describe mejor este patrón?", "opciones": ["Soluciones rápidas que fallan: el alivio inmediato genera efectos secundarios que agravan el problema después.", "Límites del crecimiento: la empresa creció demasiado rápido.", "Tragedia del terreno común: varios equipos usan el mismo recurso.", "Escalada: dos áreas compiten entre sí."], "correcta": 0, "explicacion": "La solución sintomática (horas extra) alivia rápido, pero su efecto secundario (fatiga y renuncias) devuelve el problema con más fuerza."}, {"caso": "La capacitación bajó el despacho en el mes en que se hizo y su beneficio recién apareció dos meses después. Muchos gerentes la abandonan al ver el primer resultado.", "pregunta": "¿Qué concepto de Senge explica ese error?", "opciones": ["Las demoras: la causa y el efecto no están cerca en el tiempo, y juzgamos la acción antes de que rinda.", "El dominio personal: los gerentes no tienen metas claras.", "La visión compartida: el equipo no estaba de acuerdo.", "Los modelos mentales no influyen en estas decisiones."], "correcta": 0, "explicacion": "Senge advierte que las demoras hacen que abandonemos soluciones de fondo porque al principio «parecen empeorar» las cosas."}, {"caso": "Un hospital resuelve cada invierno la falta de camas arrendando camas a clínicas privadas. Nunca invierte en reducir los tiempos de hospitalización, y cada año depende más del arriendo.", "pregunta": "¿Qué arquetipo es y cuál sería la solución fundamental?", "opciones": ["Desplazamiento de la carga; la solución fundamental es mejorar la gestión de camas y altas para reducir los tiempos de hospitalización.", "Soluciones rápidas que fallan; la solución es arrendar más camas.", "Límites del crecimiento; la solución es atender menos pacientes.", "No hay arquetipo; el arriendo es la mejor solución permanente."], "correcta": 0, "explicacion": "En el desplazamiento de la carga, la solución sintomática debilita la capacidad de aplicar la fundamental y crea dependencia."}, {"caso": "En la empresa de tu trabajo aplicado, cada vez que hay mucho trabajo se contrata personal temporal sin inducción, aumentan los errores y hay que contratar más temporales para corregirlos.", "pregunta": "¿Qué te sugiere el pensamiento sistémico?", "opciones": ["Mirar el ciclo completo: la solución rápida (temporales sin inducción) alimenta el problema; hay que atacar la capacidad estable y la inducción.", "Contratar todavía más temporales para salir del paso.", "Despedir a los temporales que cometen errores.", "El problema es puntual y no se repetirá."], "correcta": 0, "explicacion": "Pensar en sistemas es ver círculos de causa y efecto en vez de eventos aislados, y buscar el punto de apalancamiento."}],cierre:'<b>Para tu organización:</b> busca un problema que «siempre vuelve». ¿Qué solución rápida se usa cada vez? ¿Cuál sería la solución de fondo y cuánto demoraría en notarse?'});
   };
-  function alerta(t){var a=c.querySelector('.al.bad');if(!a){a=el('div','al bad');c.insertBefore(a,row);}a.textContent=t;}
   fin.appendChild(c);c.scrollIntoView({behavior:'smooth'});
 }
 })();

@@ -72,3 +72,16 @@ label.l{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
 .ucenin .av{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;border:1px solid #f2c6d6;object-fit:cover}
 @media print{header.hd,.noprint{display:none!important}body{background:#fff}.card{border:0}}
 @media print{body.pd main>*:not(.imp){display:none!important}body.pd .imp .sinimp{display:none!important}}
+/* Desafío de aplicación */
+.dz .caso{background:#f5f8fd;border-left:4px solid var(--bl);padding:12px 14px;border-radius:4px;margin:8px 0 12px;font-size:.95rem}
+.dz .pq{font-weight:600;margin:6px 0 10px}
+.dzops{display:grid;gap:8px}
+.dzop{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--ln);background:#fff;border-radius:6px;padding:10px 12px;font:inherit;font-size:.93rem;cursor:pointer;transition:border-color .15s,background .15s}
+.dzop:hover:not(:disabled){border-color:var(--bl)}
+.dzop.sel{border-color:var(--bl);background:#eef4fd;box-shadow:0 0 0 1px var(--bl)}
+.dzop.ok{border-color:var(--ok);background:var(--oks)}
+.dzop.no{border-color:var(--bad);background:var(--bads)}
+.dzop:disabled{cursor:default;color:var(--ink);opacity:1}
+.dzop.no .lt{background:var(--bad);color:#fff}.dzop.ok .lt{background:var(--ok);color:#fff}
+.dzop .lt{flex:none;width:24px;height:24px;border-radius:50%;background:#eef1f4;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.dzop.sel .lt{background:var(--bl);color:#fff}

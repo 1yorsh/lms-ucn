@@ -42,7 +42,7 @@ b1.onclick=function(){
   if(nota1===null)nota1=Math.round(100*bien/I.length);
   if(bien<I.length){av.className='al bad';av.textContent=(I.length-bien)+' dato(s) en la sección equivocada. Corrige los que están en rojo.';return;}
   av.className='al good';av.textContent='¡Perfecto! Todos los datos están en su sección.';r1.remove();
-  LMS.completar(nota1);LMS.estado('Paso 2 de 2 · nota '+nota1+'%');paso2();
+  LMS.cerrar(m,nota1,{desafio:[{"caso": "Un descriptor dice en «Tareas»: «Realizar las funciones propias del cargo y otras que le encomiende la jefatura».", "pregunta": "¿Cuál es el principal problema?", "opciones": ["Es tan vago que no sirve para seleccionar, inducir ni evaluar: las tareas deben ser concretas y observables.", "Es demasiado largo.", "Debería estar en la sección de condiciones de trabajo.", "No tiene problema: es la redacción estándar."], "correcta": 0, "explicacion": "Un descriptor útil usa verbos de acción y tareas verificables (por ejemplo, «Programar los turnos semanales de 12 operarios»)."}, {"caso": "Para el cargo de operador de grúa horquilla, el descriptor incluye «Trabajo en bodega con temperaturas bajo 5 °C y ruido constante».", "pregunta": "¿En qué sección va y para qué sirve?", "opciones": ["En condiciones de trabajo; sirve para informar a los postulantes, definir elementos de protección y evaluar riesgos.", "En requisitos intelectuales; sirve para elegir la prueba psicológica.", "En responsabilidades implícitas; sirve para fijar el sueldo.", "No debe incluirse para no espantar a los postulantes."], "correcta": 0, "explicacion": "Las condiciones del ambiente son parte del descriptor: transparentarlas mejora la selección y la seguridad."}, {"caso": "Una empresa usa el mismo descriptor de «Analista» desde 2015, aunque el cargo hoy usa herramientas de análisis de datos que no existían.", "pregunta": "¿Qué consecuencia tiene para los demás subsistemas?", "opciones": ["Se selecciona y se evalúa con un perfil desactualizado, y no se detectan las brechas reales de capacitación.", "Ninguna: el descriptor sólo se usa al contratar.", "Sólo afecta al cálculo de las vacaciones.", "Mejora la retención, porque nadie cambia."], "correcta": 0, "explicacion": "El descriptor alimenta selección, evaluación y capacitación. Si está desactualizado, todos esos procesos trabajan sobre un cargo que ya no existe."}],cierre:'<b>Idea clave:</b> el descriptor es la base de casi todos los subsistemas: con él se recluta, se selecciona, se induce, se capacita y se evalúa el desempeño. <b>Ahora arma tu propio descriptor abajo</b> (no afecta tu nota).',despues:paso2});
 };
 function paso2(){
   var c=el('div','card fade');
@@ -69,7 +69,6 @@ function paso2(){
     pv.querySelector('#pr').onclick=function(){LMS.imprimir(c)};
   }
   prev();
-  LMS.resultado(m,nota1,'<b>Idea clave:</b> el descriptor es la base de casi todos los subsistemas: con él se recluta, se selecciona, se induce, se capacita y se evalúa el desempeño.',null);
   m.appendChild(c);
 }
 })();
