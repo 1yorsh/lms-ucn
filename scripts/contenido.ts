@@ -6,13 +6,15 @@
  *   npm run contenido              base local (.env)
  *   npm run prod:contenido         producción (.env.produccion)
  *   npm run prod:contenido -- --modulo MOD-01    sólo ese módulo
+ *   npm run prod:contenido -- --actualizar       además reescribe el texto de las píldoras de la
+ *                                                ampliación que ya existen (no toca las del docente)
  */
 import { PrismaClient } from "@prisma/client";
 import { parseArgs } from "node:util";
 import { validarModulos } from "../prisma/modulos/cargar";
 import { sincronizarContenido } from "../prisma/modulos/videos";
 
-const { values } = parseArgs({ options: { modulo: { type: "string", multiple: true } } });
+const { values } = parseArgs({ options: { modulo: { type: "string", multiple: true }, actualizar: { type: "boolean" } } });
 
 async function main() {
   const errores = validarModulos();
@@ -30,7 +32,7 @@ async function main() {
   const prisma = new PrismaClient();
   try {
     const codigos = (values.modulo ?? []).flatMap((x) => x.split(",")).map((x) => x.trim().toUpperCase()).filter(Boolean);
-    await sincronizarContenido(prisma, { codigos, crear: (it) => !!it.nueva && it.tipo !== "Video" });
+    await sincronizarContenido(prisma, { codigos, crear: (it) => !!it.nueva && it.tipo !== "Video", actualizar: values.actualizar });
     console.log("✓ Listo");
   } finally {
     await prisma.$disconnect();

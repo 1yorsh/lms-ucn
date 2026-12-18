@@ -32,7 +32,7 @@ var orden=LMS.mezclar(I.map(function(x,i){return i}));
 var c1=el('div','card fade');
 c1.innerHTML='<div class="tg">MOD-04 · Semana 4 · Descriptor de cargo</div><h2>Paso 1: ¿en qué sección del descriptor va cada dato?</h2><p>Estos datos corresponden al cargo de <strong>Analista de Personal</strong> de una empresa de servicios. Elige la sección del descriptor donde debe ir cada uno.</p>';
 orden.forEach(function(i){var d=el('div','it');d.innerHTML='<span></span><select aria-label="Sección"><option value="">Elige la sección…</option>'+S.map(function(s,k){return '<option value="'+k+'">'+s+'</option>'}).join('')+'</select>';d.querySelector('span').textContent=I[i][0];d.dataset.i=i;c1.appendChild(d);});
-c1.appendChild(LMS.capi('<b>Capi te recuerda:</b> la <em>descripción</em> del cargo dice qué se hace (posición y contenido); el <em>análisis</em> dice qué se necesita para hacerlo (requisitos, responsabilidades y condiciones).'));
+c1.appendChild(LMS.ucenin('<b>Ucenin te recuerda:</b> la <em>descripción</em> del cargo dice qué se hace (posición y contenido); el <em>análisis</em> dice qué se necesita para hacerlo (requisitos, responsabilidades y condiciones).'));
 var av=el('div');c1.appendChild(av);var r1=el('div','row'),b1=el('button','btn','Revisar');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
 var nota1=null;
 b1.onclick=function(){

@@ -65,7 +65,7 @@
       try { window.print(); } catch (_) { /* el navegador no permite imprimir aquí */ }
       setTimeout(function () { nodo.classList.remove("imp"); document.body.classList.remove("pd"); }, 500);
     },
-    capi: function (html) { var d = el("div", "capi"); d.innerHTML = '<span class="av" aria-hidden="true">🦫</span><div>' + html + "</div>"; return d; },
+    ucenin: function (html) { var d = el("div", "ucenin"); d.innerHTML = '<img class="av" src="/actividades/motor/ucenin.png" alt="" aria-hidden="true"><div>' + html + "</div>"; return d; },
     iniciar: function (cfg) {
       LMS.encabezado(cfg.titulo, cfg.etiqueta);
       var main = el("main"); document.body.appendChild(main);
@@ -73,7 +73,7 @@
       if (cfg.modulo) intro.appendChild(el("div", "tg", cfg.modulo));
       intro.appendChild(el("h2", null, cfg.titulo));
       var d = el("div"); d.innerHTML = cfg.intro || ""; intro.appendChild(d);
-      if (cfg.tip) intro.appendChild(LMS.capi(cfg.tip));
+      if (cfg.tip) intro.appendChild(LMS.ucenin(cfg.tip));
       var row = el("div", "row"), go = el("button", "btn", "Comenzar");
       row.appendChild(go); intro.appendChild(row);
       main.appendChild(intro);

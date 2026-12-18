@@ -31,8 +31,9 @@ export async function aplicarAmpliaciones(
   def: ModuloDef,
   crear: (it: ItemDef) => boolean = () => true,
   log: (m: string) => void = console.log,
+  actualizar = false,
 ) {
-  let creadas = 0;
+  let creadas = 0, actualizadas = 0;
   for (const amp of def.ampliaciones ?? []) {
     const leccion = await prisma.leccion.findFirst({ where: { moduloId, title: amp.leccion }, include: { items: { orderBy: { orden: "asc" } } } });
     if (!leccion) { log(`  ${def.codigo}: no encontré la lección "${amp.leccion}", se omite`); continue; }
@@ -40,13 +41,24 @@ export async function aplicarAmpliaciones(
     let orden = Math.max(0, ...leccion.items.map((i) => i.orden));
     let pos = leccion.items.length;
     for (const it of amp.items.filter(crear)) {
-      if (leccion.items.some((a) => coincide(a, it) || (it.actividad && a.urlVideo === it.actividad))) continue;
+      const existente = leccion.items.find((a) => coincide(a, it) || (it.actividad && a.urlVideo === it.actividad));
+      if (existente) {
+        // Sólo se reescriben las píldoras creadas por la ampliación (mismo título), nunca una del docente.
+        if (actualizar && coincide(existente, it)) {
+          await prisma.itemContenido.update({
+            where: { id: existente.id },
+            data: { contenidoHtml: it.html ?? null, duracionMin: it.duracion, ...(it.tipo === "ActividadHTML" ? { urlVideo: it.actividad ?? null } : {}) },
+          });
+          actualizadas++;
+        }
+        continue;
+      }
       const title = `${num}.${++pos} ${sinPrefijo(it.title)}`;
       await prisma.itemContenido.create({ data: { moduloId, leccionId: leccion.id, ...datosItem(it), title, orden: ++orden } });
       creadas++;
       log(`  ${def.codigo} · ${amp.leccion}: + "${title}"`);
     }
   }
-  return creadas;
+  return { creadas, actualizadas };
 }
 

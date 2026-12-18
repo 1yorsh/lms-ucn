@@ -114,7 +114,7 @@ export async function cargarModulos(prisma: PrismaClient, opciones: OpcionesCarg
           parches++;
         }
       }
-      const ampliadas = await aplicarAmpliaciones(prisma, existente.id, def, undefined, log);
+      const { creadas: ampliadas } = await aplicarAmpliaciones(prisma, existente.id, def, undefined, log);
       resumen.push({ codigo: def.codigo, accion: `existente: +${agregadas} lección(es), +${ampliadas} píldora(s) nuevas, ${parches} píldora(s) actualizada(s)` });
       continue;
     }
