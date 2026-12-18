@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Termómetro de clima laboral · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/actividades/motor/motor.css">
+<style>
+.tes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:10px}
+.te{background:#fafbfc;border:1px solid var(--ln);border-left:4px solid var(--bl);border-radius:6px;padding:10px 12px;font-size:.92rem}
+.te small{display:block;color:var(--mu);margin-top:4px}
+.dim{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;margin:8px 0}
+.dim b{font-size:.92rem}.dim output{font-weight:700;color:var(--bl);text-align:center}
+svg.rd{width:100%;max-width:360px;display:block;margin:auto}
+.op{display:block;border:2px solid var(--ln);border-radius:8px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.op:hover{border-color:var(--bl)}.op input{margin-right:8px}
+.op.ok{border-color:var(--ok);background:var(--oks)}.op.no{border-color:var(--bad);background:var(--bads)}
+</style>
+</head><body>
+<script src="/actividades/motor/motor.js"></script>
+<main id="m"></main>
+<script>
+(function(){
+var el=LMS.el,m=document.getElementById('m');
+LMS.encabezado('Termómetro de clima laboral','Paso 1 de 3');
+var D=[{k:'com',n:'Comunicación',ref:2},{k:'lid',n:'Liderazgo',ref:4},{k:'rec',n:'Reconocimiento',ref:1},{k:'con',n:'Condiciones de trabajo',ref:4},{k:'equ',n:'Trabajo en equipo',ref:4},{k:'aut',n:'Autonomía',ref:2}];
+var T=[
+ ['«Mi jefa siempre está disponible y nos explica el porqué de las decisiones.»','Asistente dental, 2 años'],
+ ['«Nos enteramos de los cambios de turno por WhatsApp, a última hora.»','Recepcionista, 1 año'],
+ ['«Llevo tres años y nadie me ha dicho nunca si hago bien mi trabajo.»','Higienista, 3 años'],
+ ['«Entre las asistentes nos cubrimos cuando alguna tiene un problema.»','Asistente dental, 4 años'],
+ ['«Los sillones nuevos y los boxes remodelados quedaron excelentes.»','Odontólogo, 6 años'],
+ ['«Para mover una hora de la agenda tengo que pedir permiso a administración.»','Recepcionista, 2 años'],
+ ['«Las reuniones mensuales se suspenden casi siempre.»','Odontóloga, 5 años'],
+ ['«Cuando logramos la meta de atenciones del mes, nadie lo comenta.»','Asistente dental, 1 año']
+];
+var val={};D.forEach(function(d){val[d.k]=3;});
+var c1=el('div','card fade');
+c1.innerHTML='<div class="tg">MOD-03 · Semana 2 · Clima organizacional</div><h2>Clínica Dental Sonrisa: ¿cómo está el clima?</h2><p>El clima es la <strong>percepción compartida</strong> que tienen las personas sobre su ambiente de trabajo. La clínica tiene 18 trabajadores y te pidió un diagnóstico rápido. Lee lo que dijeron en las entrevistas:</p>';
+var tes=el('div','tes');T.forEach(function(t){var d=el('div','te');d.appendChild(document.createTextNode(t[0]));d.appendChild(el('small',null,t[1]));tes.appendChild(d);});c1.appendChild(tes);
+c1.appendChild(LMS.capi('<b>Capi te recuerda:</b> el clima se mide con la percepción de las personas, no con la opinión de la gerencia. Por eso escuchamos a varios cargos.'));
+var r1=el('div','row'),b1=el('button','btn','Evaluar el clima');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
+var c2=el('div','card fade'),c3=el('div','card fade');
+b1.onclick=function(){r1.remove();paso2();};
+function radar(series){
+  var W=360,cx=180,cy=170,R=120,n=D.length,ang=function(i){return -Math.PI/2+i*2*Math.PI/n};
+  var pt=function(i,v){return [cx+Math.cos(ang(i))*R*v/5,cy+Math.sin(ang(i))*R*v/5]};
+  var s='<svg class="rd" viewBox="0 0 '+W+' 350" role="img" aria-label="Radar del clima">';
+  for(var l=1;l<=5;l++)s+='<polygon fill="none" stroke="#e1e4e8" points="'+D.map(function(_,i){return pt(i,l).join(',')}).join(' ')+'"/>';
+  D.forEach(function(d,i){var p=pt(i,5.9);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(i,5)[0]+'" y2="'+pt(i,5)[1]+'" stroke="#e1e4e8"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" font-size="12" text-anchor="middle" fill="#1f1f1f">'+d.n+'</text>';});
+  series.forEach(function(se){s+='<polygon fill="'+se.c+'33" stroke="'+se.c+'" stroke-width="2.5" '+(se.dash?'stroke-dasharray="6 4"':'')+' points="'+D.map(function(d,i){return pt(i,se.v[d.k]).join(',')}).join(' ')+'"/>';});
+  return s+'</svg>';
+}
+function paso2(){
+  LMS.estado('Paso 2 de 3');
+  c2.innerHTML='<div class="tg">Paso 2 · Tu evaluación</div><h3>Puntúa cada dimensión de 1 (muy mal) a 5 (muy bien)</h3><p class="mu">Basa tu nota en los testimonios. El radar se dibuja mientras evalúas.</p>';
+  var g=el('div','grid2'),izq=el('div'),der=el('div');g.appendChild(izq);g.appendChild(der);c2.appendChild(g);
+  D.forEach(function(d){var w=el('div','dim');w.innerHTML='<b>'+d.n+'</b><input type="range" min="1" max="5" step="1" value="'+val[d.k]+'" aria-label="'+d.n+'"><output>'+val[d.k]+'</output>';
+    var i=w.querySelector('input'),o=w.querySelector('output');i.oninput=function(){val[d.k]=+i.value;o.textContent=i.value;der.innerHTML=radar([{v:val,c:'#0056d2'}]);};izq.appendChild(w);});
+  der.innerHTML=radar([{v:val,c:'#0056d2'}]);
+  var r=el('div','row'),b=el('button','btn','Comparar con la encuesta');r.appendChild(b);c2.appendChild(r);m.appendChild(c2);c2.scrollIntoView({behavior:'smooth'});
+  b.onclick=function(){r.remove();c2.querySelectorAll('input').forEach(function(i){i.disabled=true});paso3();};
+}
+function paso3(){
+  LMS.estado('Paso 3 de 3');
+  var ref={};D.forEach(function(d){ref[d.k]=d.ref});
+  var bien=D.filter(function(d){return Math.abs(val[d.k]-d.ref)<=1}).length;
+  var filas=D.map(function(d){var ok=Math.abs(val[d.k]-d.ref)<=1;return '<tr><td>'+d.n+'</td><td>'+val[d.k]+'</td><td>'+d.ref+'</td><td>'+(ok?'✓':'✗ revisa los testimonios')+'</td></tr>'}).join('');
+  c3.innerHTML='<div class="tg">Paso 3 · Resultados de la encuesta a los 18 trabajadores</div><div class="grid2"><div>'+radar([{v:ref,c:'#c76a00',dash:1},{v:val,c:'#0056d2'}])+'<div class="lg" style="display:flex;gap:14px;justify-content:center;font-size:.85rem"><span style="color:#0056d2">● Tu evaluación</span><span style="color:#c76a00">● Encuesta</span></div></div><div><table class="t"><tr><th>Dimensión</th><th>Tú</th><th>Encuesta</th><th></th></tr>'+filas+'</table><p class="mu">Coincidiste (±1 punto) en <strong>'+bien+' de 6</strong> dimensiones.</p></div></div>'+
+  '<h3 style="margin-top:14px">¿Qué dimensión priorizarías y con qué acción?</h3>';
+  var OPS=[
+    {t:'Reconocimiento: instaurar un reconocimiento mensual a logros del equipo y retroalimentación individual cada trimestre.',ok:true},
+    {t:'Condiciones de trabajo: remodelar la sala de descanso.',ok:false,fb:'Las condiciones ya son buenas (4): invertir ahí no ataca el punto más débil.'},
+    {t:'Liderazgo: cambiar a la jefa de la clínica.',ok:false,fb:'El liderazgo es una fortaleza (4). Cambiarlo podría empeorar el clima.'},
+    {t:'Trabajo en equipo: hacer una jornada de integración fuera de la clínica.',ok:false,fb:'El equipo ya colabora bien (4). La dimensión más baja es reconocimiento (1).'}
+  ];
+  OPS.forEach(function(o,i){var l=el('label','op');l.innerHTML='<input type="radio" name="op" value="'+i+'">'+o.t;c3.appendChild(l);});
+  var fb=el('div');c3.appendChild(fb);
+  var r=el('div','row'),b=el('button','btn','Confirmar prioridad');r.appendChild(b);c3.appendChild(r);m.appendChild(c3);c3.scrollIntoView({behavior:'smooth'});
+  var primera=null;
+  b.onclick=function(){
+    var s=c3.querySelector('input[name=op]:checked');if(!s){fb.className='al warn';fb.textContent='Elige una opción.';return;}
+    var o=OPS[+s.value],lab=s.parentNode;if(primera===null)primera=o.ok;
+    c3.querySelectorAll('label.op').forEach(function(x){x.classList.remove('ok','no')});lab.classList.add(o.ok?'ok':'no');
+    if(!o.ok){fb.className='al bad';fb.textContent=o.fb+' Intenta de nuevo.';return;}
+    fb.className='al good';fb.innerHTML='<b>¡Bien!</b> Reconocimiento es la dimensión más baja (1) y es un factor <em>motivador</em> según Herzberg. Comunicación y autonomía (2) serían las siguientes prioridades.';
+    r.remove();c3.querySelectorAll('input').forEach(function(i){i.disabled=true});
+    var nota=Math.round(70*bien/6+(primera?30:10));LMS.completar(nota);LMS.estado('Completada · '+nota+'%');
+    LMS.resultado(m,nota,'<b>Para tu trabajo aplicado:</b> estas seis dimensiones sirven como base para una encuesta de clima breve (escala 1 a 5) en la organización que están estudiando. Recuerda asegurar la confidencialidad de las respuestas.',function(){location.reload()});
+  };
+}
+})();
+</script>
+</body></html>

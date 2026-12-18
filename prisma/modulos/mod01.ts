@@ -5,6 +5,7 @@
  * Resultado de aprendizaje 1 del programa (y base del RA 2).
  */
 import { p, VIDEOS, type ModuloDef } from "./tipos";
+import { M1 } from "./ampliacion";
 
 export const MOD01: ModuloDef = {
   codigo: "MOD-01",
@@ -63,8 +64,10 @@ export const MOD01: ModuloDef = {
 </tbody>
 </table>`,
         },
+        M1.l1.lectura,
+        M1.l1.actividad,
         {
-          title: "1.4 Actividad: ¿Recurso o capital? ¿Hay organización?",
+          title: "1.6 Actividad: ¿Recurso o capital? ¿Hay organización?",
           tipo: "ActividadHTML",
           duracion: 5,
           html: `<p>Aplica los conceptos de la lección a cada situación.</p>`,
@@ -111,8 +114,10 @@ export const MOD01: ModuloDef = {
 <blockquote>Un buen gestor no elige un solo rol: los combina según lo que la organización necesita en cada momento.</blockquote>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, capítulos 1 y 2; Ulrich, <em>Recursos Humanos Champions</em>.</p>`,
         },
+        M1.l2.lectura,
+        M1.l2.actividad,
         {
-          title: "2.3 Actividad: ¿Qué rol cumple el gestor?",
+          title: "2.5 Actividad: ¿Qué rol cumple el gestor?",
           tipo: "ActividadHTML",
           duracion: 5,
           html: `<p>Identifica el rol de Ulrich (o el autor) que mejor describe cada situación.</p>`,
@@ -173,8 +178,10 @@ export const MOD01: ModuloDef = {
 </ul>
 <blockquote>La quinta disciplina entrega el marco del aprendizaje organizacional; la propuesta de valor lo concreta al fortalecer el capital humano como eje transformador.</blockquote>`,
         },
+        M1.l3.lectura,
+        M1.l3.actividad,
         {
-          title: "3.5 Actividad: Eras, valor y aprendizaje organizacional",
+          title: "3.7 Actividad: Eras, valor y aprendizaje organizacional",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Responde aplicando la evolución de las organizaciones, la propuesta de valor y las cinco disciplinas.</p>`,
@@ -239,8 +246,10 @@ export const MOD01: ModuloDef = {
 <blockquote>Para reflexionar: uno de los grandes desafíos actuales es adaptarse a personas distintas a uno (edad, género, cultura, profesión, capacidades, intereses). La clave es <strong>valorar la diferencia como un potencial</strong>.</blockquote>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de RR.HH.</em>, caps. 1 y 2; Robbins, <em>Comportamiento organizacional</em>, caps. 1 y 2.</p>`,
         },
+        M1.l4.lectura,
+        M1.l4.actividad,
         {
-          title: "4.4 Actividad: Procesos, conducta y entorno de trabajo",
+          title: "4.6 Actividad: Procesos, conducta y entorno de trabajo",
           tipo: "ActividadHTML",
           duracion: 5,
           html: `<p>Clasifica cada situación según los procesos, la conducta organizacional o el modelo de Porras.</p>`,
@@ -253,6 +262,7 @@ export const MOD01: ModuloDef = {
             p(6, "Frente a equipos diversos en edad, género, cultura o profesión, la clase propone…", "Formar equipos lo más parecidos posible", "Evitar la diversidad para reducir conflictos", "Valorar la diferencia como un potencial", "C", "Adaptarse a personas distintas a uno es un desafío y, a la vez, una fuente de potencial."),
           ],
         },
+        M1.l4.hito,
       ],
     },
     // ---------------------------------------------------------------- Desafío final

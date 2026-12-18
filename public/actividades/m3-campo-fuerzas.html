@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campo de fuerzas de Lewin · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/actividades/motor/motor.css">
+<style>
+.fz{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-top:8px;background:#fff}
+.fz .tx{font-size:.92rem}.fz .bt{display:flex;gap:4px}
+.fz button{border:1px solid var(--ln);background:#fff;border-radius:4px;padding:5px 9px;font-family:inherit;font-size:.82rem;cursor:pointer;font-weight:600;color:var(--mu)}
+.fz button.on.i{background:#1e7d32;color:#fff;border-color:#1e7d32}.fz button.on.r{background:#b3261e;color:#fff;border-color:#b3261e}
+.fz.ok{border-color:var(--ok);background:var(--oks)}.fz.no{border-color:var(--bad);background:var(--bads)}
+.fz .fb{grid-column:1/-1}
+.campo{display:grid;grid-template-columns:1fr 6px 1fr;gap:0;margin-top:12px;border:1px solid var(--ln);border-radius:8px;background:#fafbfc;padding:12px 0}
+.campo .col{display:flex;flex-direction:column;gap:6px;padding:0 8px}
+.campo .eje{background:#1f1f1f;border-radius:3px}
+.campo h4{margin:0 0 4px;font-size:.85rem;text-align:center}
+.ar{position:relative;height:30px;display:flex;align-items:center;font-size:.78rem;color:#fff;font-weight:600;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:width .4s}
+.ar.i{background:#1e7d32;margin-left:auto;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.ar.r{background:#b3261e;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);padding-left:16px}
+.fl2 small{display:block;font-size:.78rem;color:var(--mu);line-height:1.25;margin-bottom:2px}.fl2.i small{text-align:right}.ar{height:22px}
+.bal{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600}
+.bal .bar{flex:1;height:14px;position:relative;background:linear-gradient(90deg,#fdecea,#f1f8f2)}.bal .bar i{position:absolute;top:-4px;width:6px;height:22px;background:var(--ink);border-radius:3px;transition:left .4s}
+.ac{display:block;border:2px solid var(--ln);border-radius:8px;padding:10px 12px;margin-top:8px;cursor:pointer;font-size:.93rem}.ac:hover{border-color:var(--bl)}.ac input{margin-right:8px}
+.ac.ok{border-color:var(--ok);background:var(--oks)}.ac.no{border-color:var(--bad);background:var(--bads)}
+.lib .fl{display:grid;grid-template-columns:1fr 90px 36px;gap:6px;align-items:center;margin-top:6px}
+</style>
+</head><body>
+<script src="/actividades/motor/motor.js"></script>
+<main id="m"></main>
+<script>
+(function(){
+var el=LMS.el,m=document.getElementById('m');
+LMS.encabezado('Campo de fuerzas de Lewin','Paso 1 de 3');
+var F=[
+ {t:'La gerencia quiere reducir las filas de pacientes en la mañana',tipo:'i',f:4,fb:'El interés de la dirección impulsa el cambio.'},
+ {t:'Los pacientes reclaman por esperas de más de 2 horas',tipo:'i',f:5,fb:'La presión de los usuarios es una fuerza impulsora fuerte.'},
+ {t:'Hay fondos del Servicio de Salud para digitalizar',tipo:'i',f:3,fb:'Los recursos disponibles empujan el cambio.'},
+ {t:'Los jóvenes del equipo ya usan apps de agenda',tipo:'i',f:2,fb:'La familiaridad tecnológica facilita el cambio.'},
+ {t:'Las administrativas temen que el sistema las reemplace',tipo:'r',f:5,fb:'El miedo a perder el empleo es una resistencia de «no querer».'},
+ {t:'Varios funcionarios no saben usar el computador',tipo:'r',f:4,fb:'Es una resistencia de «no poder»: falta capacitación.'},
+ {t:'Nadie ha explicado por qué se cambia el sistema',tipo:'r',f:4,fb:'Es una resistencia de «no conocer»: falta comunicación.'},
+ {t:'La conexión a internet del consultorio es inestable',tipo:'r',f:3,fb:'Una restricción técnica que frena el cambio.'}
+];
+var res={};
+var c1=el('div','card fade');
+c1.innerHTML='<div class="tg">MOD-03 · Semana 3 · Desarrollo organizacional</div><h2>Cesfam Las Compañías: agenda digital de horas</h2><p>Un centro de salud familiar quiere pasar de la fila presencial a una <strong>agenda digital de horas</strong>. Antes de implementarlo, el equipo de Capital Humano arma el <strong>diagrama de campo de fuerzas</strong> de Kurt Lewin.</p><p><strong>Paso 1:</strong> marca cada fuerza como <span style="color:#1e7d32;font-weight:700">impulsora</span> (empuja el cambio) o <span style="color:#b3261e;font-weight:700">restrictiva</span> (lo frena).</p>';
+var lista=el('div');c1.appendChild(lista);
+LMS.mezclar(F).forEach(function(f){var d=el('div','fz');d.innerHTML='<span class="tx"></span><span class="bt"><button type="button" class="i">Impulsora</button><button type="button" class="r">Restrictiva</button></span>';d.querySelector('.tx').textContent=f.t;f.nodo=d;
+  d.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(d.classList.contains('ok'))return;res[F.indexOf(f)]=b.className.indexOf('i')===0?'i':'r';d.classList.remove('no');d.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});};});lista.appendChild(d);});
+var av=el('div');c1.appendChild(av);
+var r1=el('div','row'),b1=el('button','btn','Revisar');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
+var primera=null;
+b1.onclick=function(){
+  if(Object.keys(res).length<F.length){av.className='al warn';av.textContent='Clasifica las 8 fuerzas antes de revisar.';return;}
+  var bien=0;F.forEach(function(f,i){var ok=res[i]===f.tipo;if(ok)bien++;f.nodo.classList.toggle('ok',ok);f.nodo.classList.toggle('no',!ok);var fb=f.nodo.querySelector('.fb');if(ok&&!fb){fb=el('div','fb',f.fb);f.nodo.appendChild(fb);}});
+  if(primera===null)primera=bien;
+  if(bien<F.length){av.className='al bad';av.textContent=(F.length-bien)+' fuerza(s) mal clasificada(s), en rojo. Corrígelas y vuelve a revisar.';return;}
+  av.className='al good';av.textContent='¡Todas bien clasificadas!';r1.remove();paso2();
+};
+var c2=el('div','card fade'),diag,balTxt,balI;
+function dibujar(fs){
+  var I=fs.filter(function(f){return f.tipo==='i'}),R=fs.filter(function(f){return f.tipo==='r'});
+  var h='<div class="campo"><div class="col"><h4 style="color:#1e7d32">Fuerzas impulsoras →</h4>'+I.map(function(f){return '<div class="fl2 i"><small>'+esc(f.t)+'</small><div class="ar i" style="width:'+(15+f.f*17)+'%">'+f.f+'</div></div>'}).join('')+'</div><div class="eje"></div><div class="col"><h4 style="color:#b3261e">← Fuerzas restrictivas</h4>'+R.map(function(f){return '<div class="fl2 r"><small>'+esc(f.t)+'</small><div class="ar r" style="width:'+(15+f.f*17)+'%">'+f.f+'</div></div>'}).join('')+'</div></div>';
+  var si=I.reduce(function(a,f){return a+f.f},0),sr=R.reduce(function(a,f){return a+f.f},0);
+  h+='<div class="bal"><span style="color:#b3261e">Restrictivas '+sr+'</span><span class="bar"><i style="left:calc('+Math.max(2,Math.min(98,50+(si-sr)*4))+'% - 3px)"></i></span><span style="color:#1e7d32">Impulsoras '+si+'</span></div><p class="mu" style="margin:6px 0 0">'+(si>sr?'El balance favorece el cambio.':si===sr?'Las fuerzas están en equilibrio: la organización no se mueve.':'Las fuerzas restrictivas ganan: el cambio no avanzará.')+'</p>';
+  return h;
+}
+function esc(t){return t.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var ACC=[
+ {t:'Explicar a todo el equipo por qué se cambia y qué pasará con cada cargo.',baja:[6,4],ok:true,fb:'Reduce «no conocer» y el miedo a ser reemplazadas.'},
+ {t:'Capacitar en el sistema a quienes no usan computador, con tutores del mismo equipo.',baja:[5],ok:true,fb:'Reduce la resistencia de «no poder».'},
+ {t:'Reasignar a las administrativas a orientación de pacientes y garantizarlo por escrito.',baja:[4],ok:true,fb:'Ataca directamente el temor a perder el empleo.'},
+ {t:'Publicar en la prensa local que el Cesfam será 100 % digital.',sube:[1],ok:false,fb:'Aumenta la presión, pero no reduce ninguna resistencia: sube la tensión del sistema.'},
+ {t:'Anunciar sanciones a quienes no usen el nuevo sistema.',sube:[0],ok:false,fb:'Forzar aumenta la resistencia. Lewin recomienda reducir las fuerzas restrictivas.'},
+ {t:'Pedir más presupuesto para comprar computadores nuevos.',sube:[2],ok:false,fb:'Suma una fuerza impulsora, pero no baja las resistencias de las personas.'}
+];
+function paso2(){
+  LMS.estado('Paso 2 de 3');
+  c2.innerHTML='<div class="tg">Paso 2 · El diagrama</div><h3>Así se ve el campo de fuerzas</h3><p class="mu">El largo de cada flecha es la intensidad de la fuerza (1 a 5).</p>';
+  diag=el('div');diag.innerHTML=dibujar(F);c2.appendChild(diag);
+  c2.appendChild(el('h3',null,'Paso 3: elige las 3 acciones que más ayudan a desbloquear el cambio'));
+  var sel=el('div');ACC.forEach(function(a,i){var l=el('label','ac');l.innerHTML='<input type="checkbox" value="'+i+'">'+a.t;sel.appendChild(l);});c2.appendChild(sel);
+  var av2=el('div');c2.appendChild(av2);
+  var r=el('div','row'),b=el('button','btn','Aplicar estrategia');r.appendChild(b);c2.appendChild(r);
+  m.appendChild(c2);c2.scrollIntoView({behavior:'smooth'});
+  var intento=0;
+  b.onclick=function(){
+    var ch=[].slice.call(sel.querySelectorAll('input:checked')).map(function(x){return +x.value});
+    if(ch.length!==3){av2.className='al warn';av2.textContent='Elige exactamente 3 acciones.';return;}
+    intento++;
+    var fs=F.map(function(f){return {t:f.t,tipo:f.tipo,f:f.f}});
+    ch.forEach(function(i){var a=ACC[i];(a.baja||[]).forEach(function(k){fs[k].f=Math.max(1,fs[k].f-2)});(a.sube||[]).forEach(function(k){fs[k].f=Math.min(6,fs[k].f+1)});});
+    diag.innerHTML=dibujar(fs);
+    var buenas=ch.filter(function(i){return ACC[i].ok}).length;
+    sel.querySelectorAll('label').forEach(function(l,i){l.classList.remove('ok','no');if(ch.indexOf(i)>=0)l.classList.add(ACC[i].ok?'ok':'no');});
+    av2.className='al '+(buenas===3?'good':'bad');
+    av2.innerHTML=ch.map(function(i){return (ACC[i].ok?'✓ ':'✗ ')+ACC[i].fb}).join('<br>')+(buenas===3?'':'<br><b>Ajusta tu selección y vuelve a aplicar.</b>');
+    if(buenas<3)return;
+    r.remove();sel.querySelectorAll('input').forEach(function(i){i.disabled=true});
+    var nota=Math.round(60*primera/F.length+(intento===1?40:intento===2?25:10));
+    LMS.completar(nota);LMS.estado('Completada · '+nota+'%');
+    LMS.resultado(m,nota,'<b>Idea clave de Lewin:</b> es más efectivo <strong>reducir las fuerzas restrictivas</strong> que aumentar las impulsoras. Empujar más fuerte sólo sube la tensión y la resistencia.',null);
+    libre();
+  };
+}
+function libre(){
+  var c=el('div','card fade lib');
+  c.innerHTML='<div class="tg">Herramienta para tu trabajo aplicado</div><h3>Arma el campo de fuerzas de tu organización</h3><p class="mu">Escribe el cambio que proponen y sus fuerzas. Luego imprímelo o guárdalo como PDF para tu entrega.</p><label class="l">Cambio deseado</label><input type="text" id="cd" placeholder="Ej.: implementar reuniones semanales de coordinación entre turnos">';
+  var fl=el('div');c.appendChild(fl);
+  var out=el('div');
+  function fila(tipo){var d=el('div','fl');d.innerHTML='<input type="text" placeholder="'+(tipo==='i'?'Fuerza impulsora':'Fuerza restrictiva')+'"><select><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select><button class="btn o s" type="button" aria-label="Quitar">✕</button>';d.dataset.tipo=tipo;d.querySelector('button').onclick=function(){d.remove();act();};d.querySelectorAll('input,select').forEach(function(x){x.oninput=act});fl.appendChild(d);}
+  function act(){var fs=[].slice.call(fl.querySelectorAll('.fl')).map(function(d){return {tipo:d.dataset.tipo,t:d.querySelector('input').value.trim()||'(sin texto)',f:+d.querySelector('select').value}});out.innerHTML='<h4 style="margin:14px 0 0">'+esc(c.querySelector('#cd').value||'Cambio deseado')+'</h4>'+dibujar(fs);}
+  ['i','i','r','r'].forEach(fila);
+  var r=el('div','row noprint'),bi=el('button','btn o s','+ Fuerza impulsora'),br=el('button','btn o s','+ Fuerza restrictiva'),bp=el('button','btn s','Imprimir / guardar PDF');
+  bi.onclick=function(){fila('i');act()};br.onclick=function(){fila('r');act()};bp.onclick=function(){LMS.imprimir(c)};
+  r.appendChild(bi);r.appendChild(br);r.appendChild(bp);c.appendChild(r);c.appendChild(out);c.querySelector('#cd').oninput=act;act();
+  m.appendChild(c);
+}
+})();
+</script>
+</body></html>

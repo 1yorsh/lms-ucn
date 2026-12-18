@@ -30,13 +30,15 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
   const Icono = ICONO[item.tipoContenido];
   const esQuiz = item.tipoContenido === "ActividadHTML" && item.preguntas.length > 0;
   const simulador = item.tipoContenido === "ActividadHTML" ? resolverActividad(item.urlVideo) : null;
+  // Las actividades propias (/actividades/…) avisan solas al terminar; las externas se marcan a mano.
+  const autoCompleta = !!simulador?.startsWith("/actividades/") && !esQuiz;
 
-  const completar = () =>
+  const completar = (puntaje?: number) =>
     start(async () => {
-      const r = await marcarCompletado(item.id);
+      const r = await marcarCompletado(item.id, puntaje);
       if (!r.ok) return toast(r.error, "error");
       onProgreso(r.data);
-      toast("¡Píldora completada!", "success");
+      toast(puntaje != null ? `¡Actividad completada! Nota: ${Math.round(puntaje)}%` : "¡Píldora completada!", "success");
     });
 
   const textoBoton = item.tipoContenido === "Lectura" ? "Marcar lectura como completada" : item.tipoContenido === "Video" ? "Marcar como completado" : "Marcar actividad como completada";
@@ -60,7 +62,7 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
       <div className="px-5 py-6 sm:px-8 sm:py-8">
         {item.tipoContenido === "Video" && (
           <div className="space-y-6">
-            <VideoPlayer url={item.urlVideo} title={item.title} onEnded={!completado ? completar : undefined} />
+            <VideoPlayer url={item.urlVideo} title={item.title} onEnded={!completado ? () => completar() : undefined} />
             {item.contenidoHtml && <div className="prose-lms" dangerouslySetInnerHTML={{ __html: item.contenidoHtml }} />}
           </div>
         )}
@@ -72,14 +74,20 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
         {item.tipoContenido === "ActividadHTML" && (
           <div className="space-y-6">
             {item.contenidoHtml && <div className="prose-lms" dangerouslySetInnerHTML={{ __html: item.contenidoHtml }} />}
-            {simulador && <ActividadInteractiva src={simulador} title={item.title} onCompletada={!completado && !esQuiz ? completar : undefined} />}
+            {simulador && <ActividadInteractiva src={simulador} title={item.title} onCompletada={!esQuiz ? completar : undefined} />}
             {esQuiz && <QuizEngine item={item} progreso={progreso} onProgreso={onProgreso} />}
           </div>
         )}
 
-        {!completado && !esQuiz && (
+        {!completado && autoCompleta && (
+          <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
+            Esta actividad se marca como completada sola cuando la terminas, y tu nota queda guardada.
+          </p>
+        )}
+
+        {!completado && !esQuiz && !autoCompleta && (
           <div className="mt-8 flex justify-center border-t border-line pt-6">
-            <Button onClick={completar} loading={pending} size="lg" variant="primary">
+            <Button onClick={() => completar()} loading={pending} size="lg" variant="primary">
               <CheckCircle2 className="size-5" /> {textoBoton}
             </Button>
           </div>

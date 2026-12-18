@@ -4,6 +4,7 @@
  * Fuente: Clase 4 (Diagnóstico organizacional), Clase 6 y Caso de análisis de situación actual.
  */
 import { p, type ModuloDef } from "./tipos";
+import { M2_AMPLIACIONES } from "./ampliacion";
 
 export const MOD02: ModuloDef = {
   codigo: "MOD-02",
@@ -13,6 +14,8 @@ export const MOD02: ModuloDef = {
   orden: 2,
   leccionesReqDesafio: 4,
   modo: "agregar",
+  // Lecturas complementarias, actividades interactivas e hito 2, al final de las lecciones 1 a 4.
+  ampliaciones: M2_AMPLIACIONES,
   lecciones: [
     {
       subgrupo: "Desafío final del módulo",

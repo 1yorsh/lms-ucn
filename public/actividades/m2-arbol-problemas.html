@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arma el Árbol de Problemas · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/actividades/motor/motor.css">
+</head><body>
+<script src="/actividades/motor/motor.js"></script>
+<script>
+LMS.iniciar({
+ "tipo": "clasificar",
+ "categorias": [
+  {
+   "id": 0,
+   "nombre": "Causas (raíces)",
+   "desc": "Explican por qué ocurre el problema"
+  },
+  {
+   "id": 1,
+   "nombre": "Problema central (tronco)",
+   "desc": "La situación negativa principal"
+  },
+  {
+   "id": 2,
+   "nombre": "Efectos (ramas)",
+   "desc": "Consecuencias del problema"
+  },
+  {
+   "id": 3,
+   "nombre": "Mal formulado",
+   "desc": "Esconde una solución o no es una situación negativa"
+  }
+ ],
+ "tarjetas": [
+  {
+   "texto": "Alta rotación del personal de atención al cliente",
+   "cat": 1,
+   "fb": "Es la situación negativa principal que articula causas y efectos."
+  },
+  {
+   "texto": "Remuneraciones bajo el promedio del mercado",
+   "cat": 0,
+   "fb": "Explica por qué las personas se van: es una causa."
+  },
+  {
+   "texto": "Jefaturas sin formación en liderazgo",
+   "cat": 0,
+   "fb": "Es una causa del problema central."
+  },
+  {
+   "texto": "Inducción inexistente para el personal nuevo",
+   "cat": 0,
+   "fb": "Es una causa: la gente nueva se frustra y se va."
+  },
+  {
+   "texto": "Aumento de los costos de reclutamiento",
+   "cat": 2,
+   "fb": "Es una consecuencia de la rotación."
+  },
+  {
+   "texto": "Clientes insatisfechos por la atención",
+   "cat": 2,
+   "fb": "Es un efecto: la rotación afecta la calidad del servicio."
+  },
+  {
+   "texto": "Sobrecarga de trabajo en quienes se quedan",
+   "cat": 2,
+   "fb": "Es un efecto de la rotación."
+  },
+  {
+   "texto": "Falta de un programa de bienestar",
+   "cat": 3,
+   "fb": "«Falta de…» esconde una solución. Mejor: «Baja satisfacción con las condiciones de trabajo».",
+   "pista": "un enunciado que empieza con «Falta de…» suele esconder una solución"
+  },
+  {
+   "texto": "Necesidad de capacitar a las jefaturas",
+   "cat": 3,
+   "fb": "«Necesidad de…» es una solución disfrazada. Mejor: «Jefaturas sin formación en liderazgo».",
+   "pista": "«Necesidad de…» propone una solución, no describe un problema"
+  },
+  {
+   "texto": "Contratar un nuevo sistema de turnos",
+   "cat": 3,
+   "fb": "Es una acción, no un problema.",
+   "pista": "una acción no es un problema"
+  }
+ ],
+ "titulo": "Arma el Árbol de Problemas",
+ "modulo": "MOD-02 · Semana 4",
+ "intro": "<p>Una cadena de tiendas tiene un problema con su personal de atención. Clasifica cada enunciado en la parte del árbol que le corresponde. Ojo: algunos están <strong>mal formulados<\/strong>.<\/p>",
+ "tip": "<b>Capi te recuerda:<\/b> un problema bien formulado describe una <em>situación negativa existente<\/em>. Si suena a solución, está mal formulado.",
+ "cierre": "<b>Idea clave:<\/b> al pasar a la jerarquía de objetivos, el tronco se convierte en el objetivo general (por ejemplo, «Baja rotación del personal de atención») y las raíces en los medios para lograrlo."
+});
+</script>
+</body></html>

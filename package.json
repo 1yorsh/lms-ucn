@@ -23,6 +23,8 @@
     "prod:modulos": "dotenv --no-expand -e .env.produccion -- tsx scripts/modulos.ts",
     "videos": "tsx scripts/videos.ts",
     "prod:videos": "dotenv --no-expand -e .env.produccion -- tsx scripts/videos.ts",
+    "contenido": "tsx scripts/contenido.ts",
+    "prod:contenido": "dotenv --no-expand -e .env.produccion -- tsx scripts/contenido.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {

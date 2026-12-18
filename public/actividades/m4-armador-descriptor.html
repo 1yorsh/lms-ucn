@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Armador de descriptor de cargo · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/actividades/motor/motor.css">
+<style>
+.it{display:grid;grid-template-columns:1fr 240px;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-top:8px}
+.it.ok{border-color:var(--ok);background:var(--oks)}.it.no{border-color:var(--bad);background:var(--bads)}
+@media(max-width:560px){.it{grid-template-columns:1fr}}
+.doc{border:1px solid var(--ln);border-radius:8px;padding:20px;background:#fff}
+.doc h3{margin:0 0 2px;color:var(--bl)}.doc table{margin-top:10px}.doc td:first-child{width:34%;font-weight:600;background:#f7f8fa}
+.cp{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-top:6px}
+.req{color:var(--bad)}
+</style>
+</head><body>
+<script src="/actividades/motor/motor.js"></script>
+<main id="m"></main>
+<script>
+(function(){
+var el=LMS.el,m=document.getElementById('m');
+LMS.encabezado('Armador de descriptor de cargo','Paso 1 de 2');
+var S=['Posición en el organigrama','Contenido del cargo','Requisitos intelectuales','Requisitos físicos','Responsabilidades implícitas','Condiciones de trabajo'];
+var I=[
+ ['Reporta a la Jefa de Recursos Humanos.',0],['Supervisa a dos asistentes administrativos.',0],
+ ['Diariamente registra la asistencia y los permisos del personal.',1],['Mensualmente prepara el informe de rotación y ausentismo.',1],
+ ['Título de técnico en administración o carrera afín.',2],['Dos años de experiencia en remuneraciones.',2],
+ ['Permanecer largos periodos frente al computador con alta concentración.',3],
+ ['Maneja información confidencial de sueldos y datos personales.',4],['Responsable de los documentos y contratos del personal.',4],
+ ['Oficina con aire acondicionado; trabajo de lunes a viernes, sin turnos.',5]
+];
+var orden=LMS.mezclar(I.map(function(x,i){return i}));
+var c1=el('div','card fade');
+c1.innerHTML='<div class="tg">MOD-04 · Semana 4 · Descriptor de cargo</div><h2>Paso 1: ¿en qué sección del descriptor va cada dato?</h2><p>Estos datos corresponden al cargo de <strong>Analista de Personal</strong> de una empresa de servicios. Elige la sección del descriptor donde debe ir cada uno.</p>';
+orden.forEach(function(i){var d=el('div','it');d.innerHTML='<span></span><select aria-label="Sección"><option value="">Elige la sección…</option>'+S.map(function(s,k){return '<option value="'+k+'">'+s+'</option>'}).join('')+'</select>';d.querySelector('span').textContent=I[i][0];d.dataset.i=i;c1.appendChild(d);});
+c1.appendChild(LMS.capi('<b>Capi te recuerda:</b> la <em>descripción</em> del cargo dice qué se hace (posición y contenido); el <em>análisis</em> dice qué se necesita para hacerlo (requisitos, responsabilidades y condiciones).'));
+var av=el('div');c1.appendChild(av);var r1=el('div','row'),b1=el('button','btn','Revisar');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
+var nota1=null;
+b1.onclick=function(){
+  var its=c1.querySelectorAll('.it'),bien=0,vac=0;its.forEach(function(d){if(d.querySelector('select').value==='')vac++;});
+  if(vac){av.className='al warn';av.textContent='Asigna una sección a los 10 datos.';return;}
+  its.forEach(function(d){var ok=+d.querySelector('select').value===I[+d.dataset.i][1];d.className='it '+(ok?'ok':'no');if(ok){bien++;d.querySelector('select').disabled=true;}});
+  if(nota1===null)nota1=Math.round(100*bien/I.length);
+  if(bien<I.length){av.className='al bad';av.textContent=(I.length-bien)+' dato(s) en la sección equivocada. Corrige los que están en rojo.';return;}
+  av.className='al good';av.textContent='¡Perfecto! Todos los datos están en su sección.';r1.remove();
+  LMS.completar(nota1);LMS.estado('Paso 2 de 2 · nota '+nota1+'%');paso2();
+};
+function paso2(){
+  var c=el('div','card fade');
+  c.innerHTML='<div class="tg">Paso 2 · Herramienta para tu trabajo aplicado</div><h2>Arma el descriptor de un cargo de tu organización</h2><p class="mu">Tu avance ya quedó guardado. Ahora usa este formulario para el descriptor de cargo del trabajo en equipo. La vista previa se actualiza sola y puedes imprimirla o guardarla como PDF.</p>';
+  var g=el('div','grid2'),f=el('div','sinimp'),pv=el('div');g.appendChild(f);g.appendChild(pv);c.appendChild(g);
+  var CAMPOS=[['nom','Nombre del cargo','Ej.: Encargado(a) de Bodega',0],['org','Organización','Nombre de la organización que estudian',0],['rep','Reporta a','Ej.: Jefe de Operaciones',0],['sup','Supervisa a','Ej.: 4 operarios de bodega',0],['col','Se coordina con','Ej.: Ventas y Transporte',0],
+    ['mis','Propósito del cargo','En una frase: para qué existe este cargo',1],['dia','Tareas diarias','Una por línea',1],['sem','Tareas semanales o mensuales','Una por línea',1],['ri','Requisitos intelectuales','Formación, experiencia, conocimientos',1],['rf','Requisitos físicos','Esfuerzo, concentración, etc.',1],['res','Responsabilidades implícitas','Equipos, dinero, información, seguridad de terceros',1],['cond','Condiciones de trabajo','Ambiente, horario y riesgos',1]];
+  var V={};
+  CAMPOS.forEach(function(k){var l=el('label','l',k[1]);f.appendChild(l);var i=el(k[3]?'textarea':'input');if(!k[3])i.type='text';i.placeholder=k[2];i.oninput=function(){V[k[0]]=i.value;prev();};f.appendChild(i);});
+  f.appendChild(el('label','l','Competencias y nivel requerido (1 a 4)'));
+  var cl=el('div');f.appendChild(cl);
+  function comp(){var d=el('div','cp');d.innerHTML='<input type="text" placeholder="Competencia"><select><option>1</option><option>2</option><option selected>3</option><option>4</option></select><button type="button" class="btn o s" aria-label="Quitar">✕</button>';d.querySelector('button').onclick=function(){d.remove();prev()};d.querySelectorAll('input,select').forEach(function(x){x.oninput=prev});cl.appendChild(d);}
+  comp();comp();comp();
+  var ad=el('button','btn o s noprint','+ Competencia');ad.type='button';ad.onclick=function(){comp()};f.appendChild(ad);
+  var e=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var li=function(t){var x=String(t||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);return x.length?'<ul style="margin:0;padding-left:18px">'+x.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>':'<span class="mu">—</span>'};
+  function prev(){
+    var cs=[].slice.call(cl.querySelectorAll('.cp')).map(function(d){return [d.querySelector('input').value.trim(),d.querySelector('select').value]}).filter(function(x){return x[0]});
+    pv.innerHTML='<div class="doc"><div class="tg">Descriptor de cargo</div><h3>'+(e(V.nom)||'Nombre del cargo')+'</h3><div class="mu">'+(e(V.org)||'Organización')+'</div>'+
+    '<table class="t"><tr><td>Propósito</td><td>'+(e(V.mis)||'<span class="mu">—</span>')+'</td></tr><tr><td>Posición</td><td>Reporta a: '+(e(V.rep)||'—')+'<br>Supervisa a: '+(e(V.sup)||'—')+'<br>Se coordina con: '+(e(V.col)||'—')+'</td></tr>'+
+    '<tr><td>Tareas diarias</td><td>'+li(V.dia)+'</td></tr><tr><td>Tareas semanales o mensuales</td><td>'+li(V.sem)+'</td></tr><tr><td>Requisitos intelectuales</td><td>'+li(V.ri)+'</td></tr><tr><td>Requisitos físicos</td><td>'+li(V.rf)+'</td></tr><tr><td>Responsabilidades implícitas</td><td>'+li(V.res)+'</td></tr><tr><td>Condiciones de trabajo</td><td>'+li(V.cond)+'</td></tr>'+
+    '<tr><td>Competencias</td><td>'+(cs.length?cs.map(function(x){return e(x[0])+' · nivel '+x[1]}).join('<br>'):'<span class="mu">—</span>')+'</td></tr></table></div>'+
+    '<div class="row noprint"><button class="btn s" type="button" id="pr">Imprimir / guardar PDF</button></div>';
+    pv.querySelector('#pr').onclick=function(){LMS.imprimir(c)};
+  }
+  prev();
+  LMS.resultado(m,nota1,'<b>Idea clave:</b> el descriptor es la base de casi todos los subsistemas: con él se recluta, se selecciona, se induce, se capacita y se evalúa el desempeño.',null);
+  m.appendChild(c);
+}
+})();
+</script>
+</body></html>

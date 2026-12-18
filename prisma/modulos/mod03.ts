@@ -5,6 +5,7 @@
  * Resultados de aprendizaje 5 y 6 del programa.
  */
 import { p, VIDEOS, type ModuloDef } from "./tipos";
+import { M3 } from "./ampliacion";
 
 export const MOD03: ModuloDef = {
   codigo: "MOD-03",
@@ -64,8 +65,10 @@ export const MOD03: ModuloDef = {
 </table>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Comportamiento organizacional</em>, cap. 9; Robbins, <em>Comportamiento organizacional</em>, caps. 6, 7 y 17.</p>`,
         },
+        M3.l1.lectura,
+        M3.l1.actividad,
         {
-          title: "1.4 Actividad: ¿Qué teoría lo explica?",
+          title: "1.6 Actividad: ¿Qué teoría lo explica?",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Identifica el concepto o la teoría de motivación que mejor explica cada situación.</p>`,
@@ -131,8 +134,10 @@ export const MOD03: ModuloDef = {
 </ul>
 <blockquote>Conecta con el Módulo 1: el gestor que acompaña este proceso ejerce el rol de <strong>agente de cambio</strong>.</blockquote>`,
         },
+        M3.l2.lectura,
+        M3.l2.actividad,
         {
-          title: "2.4 Actividad: Clima, cultura y resistencia",
+          title: "2.6 Actividad: Clima, cultura y resistencia",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Clasifica cada situación.</p>`,
@@ -197,8 +202,10 @@ export const MOD03: ModuloDef = {
 <blockquote>Las fuerzas no pueden ser supuestos: su redacción debe ser justa, precisa y concisa.</blockquote>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Comportamiento organizacional</em>, caps. 14 y 15; Robbins, cap. 1.</p>`,
         },
+        M3.l3.lectura,
+        M3.l3.actividad,
         {
-          title: "3.4 Actividad: Lewin y campo de fuerzas",
+          title: "3.6 Actividad: Lewin y campo de fuerzas",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Aplica el modelo de Lewin y el diagrama de campo de fuerzas.</p>`,
@@ -259,8 +266,10 @@ export const MOD03: ModuloDef = {
 </ul>
 <blockquote>Muy importante: un buen plan responde <strong>¿cómo hacemos el cambio?</strong> Su estructura se adapta a cada organización y debe ser flexible ante lo inesperado.</blockquote>`,
         },
+        M3.l4.lectura,
+        M3.l4.actividad,
         {
-          title: "4.3 Actividad: Arma el plan de cambio",
+          title: "4.5 Actividad: Arma el plan de cambio",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Ubica cada acción en la fase correcta del plan de gestión del cambio.</p>`,
@@ -274,6 +283,7 @@ export const MOD03: ModuloDef = {
             p(7, "¿Qué pregunta clave debe responder un buen plan de cambio organizacional?", "¿Quién tiene la culpa del problema?", "¿Cuánto cuesta no hacer nada?", "¿Cómo hacemos el cambio?", "C", "El plan es la hoja de ruta: debe dejar claro cómo se hará el cambio."),
           ],
         },
+        M3.l4.hito,
       ],
     },
     // ---------------------------------------------------------------- Desafío final

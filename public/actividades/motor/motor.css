@@ -1,0 +1,74 @@
+/* Estilos comunes de las actividades interactivas del LMS GCH (UCN). */
+:root{--ink:#1f1f1f;--mu:#5b6670;--ln:#e1e4e8;--bg:#f5f7f8;--bl:#0056d2;--bld:#00419e;--bls:#e8f0fe;--ok:#1e7d32;--oks:#f1f8f2;--bad:#d32f2f;--bads:#fdf2f2;--am:#c76a00;--ams:#fff6e5}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Source Sans 3","Source Sans Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+header.hd{background:#fff;border-bottom:1px solid var(--ln);padding:10px 16px;position:sticky;top:0;z-index:20}
+header.hd .in{max-width:1000px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header.hd h1{font-size:1rem;margin:0;font-weight:600}
+.pill{background:var(--bls);color:var(--bl);border-radius:4px;padding:3px 10px;font-size:.82rem;font-weight:600;white-space:nowrap}
+main{max-width:1000px;margin:20px auto 40px;padding:0 12px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:22px;margin-bottom:16px}
+.card h2{margin:2px 0 8px;font-size:1.35rem;font-weight:600}
+.card h3{margin:2px 0 8px;font-size:1.05rem;font-weight:600}
+.tg{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}
+.mu{color:var(--mu)}
+.btn{background:var(--bl);color:#fff;border:1px solid var(--bl);padding:10px 20px;border-radius:4px;font-weight:600;cursor:pointer;font-size:.95rem;font-family:inherit;transition:.15s}
+.btn:hover:not(:disabled){background:var(--bld);border-color:var(--bld)}
+.btn:disabled{background:#e1e4e8;border-color:#e1e4e8;color:#8a939b;cursor:not-allowed}
+.btn.o{background:#fff;color:var(--bl)}.btn.o:hover:not(:disabled){background:var(--bls)}
+.btn.s{padding:6px 12px;font-size:.85rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.al{padding:12px 14px;border-radius:4px;margin-top:12px;font-size:.93rem;border:1px solid var(--ln);animation:up .3s}
+.al.good{background:var(--oks);border-left:4px solid var(--ok)}
+.al.bad{background:var(--bads);border-left:4px solid var(--bad)}
+.al.inf{background:#f5f8fd;border-left:4px solid var(--bl)}
+.al.warn{background:var(--ams);border-left:4px solid var(--am)}
+@keyframes up{from{opacity:0;transform:translateY(6px)}}
+.fade{animation:up .35s}
+.bar{height:8px;background:#eceef1;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bl);transition:width .5s}
+/* Tarjetas arrastrables */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--ln);border-radius:8px;background:#fafbfc}
+.chip{background:#fff;border:1px solid #c9d3df;border-radius:6px;padding:8px 12px;font-size:.92rem;cursor:grab;box-shadow:0 1px 2px #0000000d;transition:.15s;max-width:100%;text-align:left;font-family:inherit;color:var(--ink)}
+.chip:hover{border-color:var(--bl)}
+.chip.sel{border-color:var(--bl);box-shadow:0 0 0 3px #0056d233;background:var(--bls)}
+.chip.ok{border-color:var(--ok);background:var(--oks);cursor:default}
+.chip.no{border-color:var(--bad);background:var(--bads);animation:sh .4s}
+.chip.dragging{opacity:.4}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.buckets{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:14px}
+.bucket{border:2px solid var(--ln);border-radius:8px;background:#fff;min-height:130px;display:flex;flex-direction:column;transition:.15s}
+.bucket.over,.bucket.target{border-color:var(--bl);background:#f7faff}
+.bucket .bh{padding:8px 12px;border-bottom:1px solid var(--ln);font-weight:600;font-size:.95rem;display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.bucket .bh small{display:block;font-weight:400;color:var(--mu);font-size:.8rem}
+.bucket .bh .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}
+.bucket .bb{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.fb{font-size:.82rem;color:var(--mu);margin-top:4px}
+/* Ordenar */
+.lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.lista li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #c9d3df;border-radius:6px;padding:8px 10px;cursor:grab}
+.lista li .n{width:28px;height:28px;border-radius:50%;background:var(--bls);color:var(--bl);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.lista li .t{flex:1}
+.lista li .mv{display:flex;flex-direction:column;gap:2px}
+.lista li .mv button{border:1px solid var(--ln);background:#fff;border-radius:4px;cursor:pointer;width:28px;height:22px;line-height:1;font-size:.8rem;color:var(--mu)}
+.lista li.ok{border-color:var(--ok);background:var(--oks)}.lista li.ok .n{background:var(--ok);color:#fff}
+.lista li.no{border-color:var(--bad);background:var(--bads)}
+.lista li.dragging{opacity:.4}
+/* Resultado */
+.res{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:var(--bl);background:conic-gradient(var(--bl) calc(var(--p)*1%),#eceef1 0);position:relative}
+.ring::before{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
+.ring span{position:relative}
+table.t{border-collapse:collapse;width:100%;font-size:.9rem}
+table.t th,table.t td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:#f7f8fa;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--bl)}
+textarea,input[type=text],select{width:100%;font-family:inherit;font-size:.93rem;border:1px solid #c9d3df;border-radius:6px;padding:8px 10px;color:var(--ink);background:#fff}
+textarea{min-height:70px;resize:vertical}
+label.l{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.capi{display:flex;gap:12px;align-items:flex-start;background:#fff8e6;border:1px solid #f3d98b;border-radius:8px;padding:12px 14px;margin-top:12px}
+.capi b{color:#8a5a00}
+.capi .av{font-size:1.6rem;line-height:1}
+@media print{header.hd,.noprint{display:none!important}body{background:#fff}.card{border:0}}
+@media print{body.pd main>*:not(.imp){display:none!important}body.pd .imp .sinimp{display:none!important}}

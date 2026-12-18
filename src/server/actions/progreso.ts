@@ -20,8 +20,13 @@ function aLite(p: { itemId: number; completado: boolean; puntajeActividad: numbe
   return { ...p, fechaCompletado: p.fechaCompletado?.toISOString() ?? null };
 }
 
-/** Marca un Video o Lectura como completado (idempotente gracias al índice único). */
-export async function marcarCompletado(itemIdRaw: number): Promise<ActionResult<ProgresoLite>> {
+const puntajeSchema = z.coerce.number().min(0).max(100).transform((n) => Math.round(n));
+
+/**
+ * Marca un Video, Lectura o actividad interactiva como completado (idempotente gracias al índice único).
+ * Las actividades interactivas (simuladores en /actividades) informan además su puntaje: se guarda el mejor.
+ */
+export async function marcarCompletado(itemIdRaw: number, puntajeRaw?: number): Promise<ActionResult<ProgresoLite>> {
   try {
     const usuario = await sesionActual();
     const itemId = idSchema.parse(itemIdRaw);
@@ -29,6 +34,29 @@ export async function marcarCompletado(itemIdRaw: number): Promise<ActionResult<
 
     if (item.tipoContenido === "ActividadHTML" && parseQuiz(item.datosJson).length > 0) {
       return { ok: false, error: "Responde el quiz para completar esta actividad." };
+    }
+    const puntaje = item.tipoContenido === "ActividadHTML" && puntajeRaw != null ? puntajeSchema.parse(puntajeRaw) : null;
+
+    if (puntaje !== null) {
+      const mejor = Math.max(puntaje, previo?.puntajeActividad ?? 0);
+      const fecha = previo?.fechaCompletado ?? new Date();
+      const p = await prisma.progresoEstudiante.upsert({
+        where: { usuarioId_itemId: { usuarioId: usuario.id, itemId } },
+        create: {
+          usuarioId: usuario.id,
+          correoEstudiante: usuario.email!.toLowerCase(),
+          moduloId: item.moduloId,
+          leccionId: item.leccionId,
+          itemId,
+          completado: true,
+          puntajeActividad: puntaje,
+          intentos: 1,
+          fechaCompletado: fecha,
+        },
+        update: { completado: true, puntajeActividad: mejor, intentos: { increment: 1 }, fechaCompletado: fecha },
+      });
+      revalidatePath("/docente");
+      return { ok: true, data: aLite(p) };
     }
     if (previo?.completado) return { ok: true, data: aLite(previo) };
 
