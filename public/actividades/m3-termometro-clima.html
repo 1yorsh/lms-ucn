@@ -36,7 +36,7 @@ var val={};D.forEach(function(d){val[d.k]=3;});
 var c1=el('div','card fade');
 c1.innerHTML='<div class="tg">MOD-03 · Semana 2 · Clima organizacional</div><h2>Clínica Dental Sonrisa: ¿cómo está el clima?</h2><p>El clima es la <strong>percepción compartida</strong> que tienen las personas sobre su ambiente de trabajo. La clínica tiene 18 trabajadores y te pidió un diagnóstico rápido. Lee lo que dijeron en las entrevistas:</p>';
 var tes=el('div','tes');T.forEach(function(t){var d=el('div','te');d.appendChild(document.createTextNode(t[0]));d.appendChild(el('small',null,t[1]));tes.appendChild(d);});c1.appendChild(tes);
-c1.appendChild(LMS.capi('<b>Capi te recuerda:</b> el clima se mide con la percepción de las personas, no con la opinión de la gerencia. Por eso escuchamos a varios cargos.'));
+c1.appendChild(LMS.ucenin('<b>Ucenin te recuerda:</b> el clima se mide con la percepción de las personas, no con la opinión de la gerencia. Por eso escuchamos a varios cargos.'));
 var r1=el('div','row'),b1=el('button','btn','Evaluar el clima');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
 var c2=el('div','card fade'),c3=el('div','card fade');
 b1.onclick=function(){r1.remove();paso2();};

@@ -39,7 +39,7 @@ C.forEach(function(c,i){h+='<tr><td>'+c.n+(c.crit?'<span class="crit">CRÍTICA</
 h+='<tr><th>Brecha total</th><td></td>'+P.map(function(p,j){return '<td class="c"><input class="n" inputmode="numeric" data-k="t'+j+'" aria-label="Brecha total '+p.n+'"></td>'}).join('')+'</tr>';
 h+='<tr><th>Brecha en competencias críticas</th><td></td>'+P.map(function(p,j){return '<td class="c"><input class="n" inputmode="numeric" data-k="c'+j+'" aria-label="Brecha crítica '+p.n+'"></td>'}).join('')+'</tr></table>';
 tw.innerHTML=h;c1.appendChild(tw);
-c1.appendChild(LMS.capi('<b>Capi te ayuda:</b> suma sólo las brechas positivas. La fila «críticas» considera sólo liderazgo y seguridad.'));
+c1.appendChild(LMS.ucenin('<b>Ucenin te ayuda:</b> suma sólo las brechas positivas. La fila «críticas» considera sólo liderazgo y seguridad.'));
 var av=el('div');c1.appendChild(av);var r1=el('div','row'),b1=el('button','btn','Revisar cálculos');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
 var primera=true;
 b1.onclick=function(){

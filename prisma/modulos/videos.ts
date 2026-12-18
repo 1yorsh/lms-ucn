@@ -21,11 +21,18 @@ import type { ItemDef } from "./tipos";
 
 export async function sincronizarContenido(
   prisma: PrismaClient,
-  opciones: { codigos?: string[]; crear?: (it: ItemDef) => boolean; etiqueta?: string; log?: (m: string) => void } = {},
+  opciones: {
+    codigos?: string[];
+    crear?: (it: ItemDef) => boolean;
+    /** Además reescribe el contenido (HTML, actividad, duración) de las píldoras que `crear` ya encontró en la base. */
+    actualizar?: boolean;
+    etiqueta?: string;
+    log?: (m: string) => void;
+  } = {},
 ) {
   const log = opciones.log ?? console.log;
   const crear = opciones.crear ?? ((it: ItemDef) => it.tipo === "Video");
-  let creadas = 0, renombradas = 0;
+  let creadas = 0, renombradas = 0, actualizadas = 0;
   const cursoId = await cursoGCH(prisma);
   for (const def of MODULOS) {
     if (opciones.codigos?.length && !opciones.codigos.includes(def.codigo)) continue;
@@ -36,7 +43,9 @@ export async function sincronizarContenido(
 
     // Módulos definidos sólo en parte (MOD-02): no se renumera, sólo se agrega al final.
     if (def.modo === "agregar") {
-      creadas += await aplicarAmpliaciones(prisma, modulo.id, def, crear, log);
+      const r = await aplicarAmpliaciones(prisma, modulo.id, def, crear, log, opciones.actualizar);
+      creadas += r.creadas;
+      actualizadas += r.actualizadas;
       continue;
     }
 
@@ -58,22 +67,24 @@ export async function sincronizarContenido(
         }
         // 2. Emparejar cada píldora de la base con su definición y fijar título y orden.
         const usados = new Set<number>();
-        const plan: { id: number; title: string; orden: number; antes: string }[] = [];
+        const plan: { id: number; title: string; orden: number; antes: string; def?: ItemDef }[] = [];
         ldef.items.forEach((it, j) => {
           const match = actuales.find((a) => !usados.has(a.id) && coincide(a, it));
-          if (match) { usados.add(match.id); plan.push({ id: match.id, title: it.title, orden: j + 1, antes: match.title }); }
+          if (match) { usados.add(match.id); plan.push({ id: match.id, title: it.title, orden: j + 1, antes: match.title, def: crear(it) ? it : undefined }); }
         });
         let extra = ldef.items.length;
         for (const a of actuales) if (!usados.has(a.id) && a.orden !== 0) plan.push({ id: a.id, title: a.title, orden: ++extra, antes: a.title });
         for (const pl of plan) {
-          await tx.itemContenido.update({ where: { id: pl.id }, data: { title: pl.title, orden: pl.orden } });
+          const contenido = opciones.actualizar && pl.def ? { contenidoHtml: pl.def.html ?? null, duracionMin: pl.def.duracion, ...(pl.def.tipo === "ActividadHTML" ? { urlVideo: pl.def.actividad ?? null } : {}) } : {};
+          await tx.itemContenido.update({ where: { id: pl.id }, data: { title: pl.title, orden: pl.orden, ...contenido } });
+          if (opciones.actualizar && pl.def) actualizadas++;
           if (pl.title !== pl.antes) renombradas++;
         }
       });
     }
   }
-  log(`  ${opciones.etiqueta ?? "Píldoras"} agregadas: ${creadas} · títulos renumerados: ${renombradas}`);
-  return { creadas, renombradas };
+  log(`  ${opciones.etiqueta ?? "Píldoras"} agregadas: ${creadas} · títulos renumerados: ${renombradas}${opciones.actualizar ? ` · contenido actualizado: ${actualizadas}` : ""}`);
+  return { creadas, renombradas, actualizadas };
 }
 
 /** Compatibilidad: `npm run prod:videos` sigue agregando sólo videos. */

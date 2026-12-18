@@ -31,7 +31,7 @@ var intro=el('div','card fade');
 intro.innerHTML='<div class="tg">MOD-01 · Semana 3 · La quinta disciplina</div><h2>Bodega Norte: ¿apagar el incendio o cambiar el sistema?</h2>'+
 '<p>Eres el nuevo gestor de Capital Humano de una bodega que recibe <strong>55 pedidos por mes</strong>, pero el equipo sólo alcanza a despachar unos 45. Hay <strong>40 pedidos atrasados</strong> y la gerencia está nerviosa.</p>'+
 '<p>Durante <strong>8 meses</strong> decidirás cada mes qué hacer. Observa cómo se mueven el atraso, la fatiga del equipo y su capacidad real. Al final responderás tres preguntas sobre lo que viste.</p>';
-intro.appendChild(LMS.capi('<b>Capi te advierte:</b> Senge dice que «las soluciones fáciles suelen llevarnos de vuelta al problema». Mira el gráfico con atención.'));
+intro.appendChild(LMS.ucenin('<b>Ucenin te advierte:</b> Senge dice que «las soluciones fáciles suelen llevarnos de vuelta al problema». Mira el gráfico con atención.'));
 var r=el('div','row'),go=el('button','btn','Comenzar la simulación');r.appendChild(go);intro.appendChild(r);m.appendChild(intro);
 var juego=el('div','card fade'), fin=el('div');
 go.onclick=function(){r.remove();reiniciar();m.appendChild(juego);m.appendChild(fin);pintar();juego.scrollIntoView({behavior:'smooth'});};

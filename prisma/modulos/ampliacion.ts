@@ -172,7 +172,7 @@ ${ia(
       ["Organización pertinente", "Tiene entre 6 y 30 personas y el equipo cuenta con un contacto comprometido."],
       ["Uso de conceptos", "Usan con precisión capital humano, procesos y los roles de Ulrich."],
       ["Evidencia", "Cada síntoma viene de una fuente identificable (conversación, observación o documento)."],
-    ], "Consejo de Capi: elijan una organización a la que puedan visitar al menos tres veces durante el semestre. Sin acceso no hay diagnóstico."), 10),
+    ], "Consejo de Ucenin: elijan una organización a la que puedan visitar al menos tres veces durante el semestre. Sin acceso no hay diagnóstico."), 10),
   },
 };
 
@@ -319,7 +319,7 @@ ${ia(
         ["Levantamiento", "Usaron al menos dos herramientas y escucharon a distintos niveles de la organización."],
         ["Matriz de Vester", "Los problemas están bien redactados y los cuadrantes están correctamente interpretados."],
         ["Árbol", "El problema central es coherente con Vester y causas y efectos están bien ubicados."],
-      ], "Consejo de Capi: devuelvan un resumen del diagnóstico a la organización. Es parte del principio de «resultados» y les abre la puerta para el Módulo 3."), 10),
+      ], "Consejo de Ucenin: devuelvan un resumen del diagnóstico a la organización. Es parte del principio de «resultados» y les abre la puerta para el Módulo 3."), 10),
     ],
   },
 ];
@@ -470,7 +470,7 @@ ${ia(
       ["Coherencia", "El cambio propuesto nace del árbol de objetivos del Hito 2."],
       ["Campo de fuerzas", "Las fuerzas están respaldadas por evidencia y las acciones atacan las restrictivas."],
       ["Plan de cambio", "Cada fase tiene responsables, plazos e indicadores realistas para la organización."],
-    ], "Consejo de Capi: presenten el plan a su contacto en la organización antes de entregarlo. Sus comentarios valen oro."), 10),
+    ], "Consejo de Ucenin: presenten el plan a su contacto en la organización antes de entregarlo. Sus comentarios valen oro."), 10),
   },
 };
 
@@ -608,6 +608,6 @@ ${ia(
       ["Descriptor", "Funciones bien redactadas, requisitos verificables y competencias con nivel."],
       ["Integración", "El informe conecta diagnóstico, cambio y cargo en una misma historia."],
       ["Aporte a la organización", "Las recomendaciones son concretas, priorizadas y realistas para su tamaño."],
-    ], "Consejo de Capi: cierren con una devolución a la organización. Agradecer y compartir los resultados también es parte de la gestión de personas."), 10),
+    ], "Consejo de Ucenin: cierren con una devolución a la organización. Agradecer y compartir los resultados también es parte de la gestión de personas."), 10),
   },
 };
