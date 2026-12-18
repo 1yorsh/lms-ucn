@@ -20,6 +20,9 @@ export function ActividadInteractiva({ src, title, onCompletada }: { src: string
   const [intento, setIntento] = useState(0);
   // El iframe se crea sólo en el navegador, para no perder su evento onLoad antes de la hidratación.
   const [montado, setMontado] = useState(false);
+  // Las actividades del propio sitio necesitan su origen real: sin él, el navegador las trata como
+  // de otro sitio y puede bloquear su hoja de estilos y su motor (se veían en blanco en producción).
+  const propia = src.startsWith("/actividades/");
   useEffect(() => setMontado(true), []);
 
   useEffect(() => {
@@ -92,7 +95,7 @@ export function ActividadInteractiva({ src, title, onCompletada }: { src: string
             title={title}
             onLoad={() => setCargada(true)}
             className={cn("block w-full", completa ? "flex-1" : "h-[80vh] min-h-[620px]")}
-            sandbox="allow-scripts allow-popups allow-modals"
+            sandbox={propia ? "allow-scripts allow-same-origin allow-popups allow-modals" : "allow-scripts allow-popups allow-modals"}
           />
         )}
         {!cargada && (
