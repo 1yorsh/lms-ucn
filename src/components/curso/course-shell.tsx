@@ -16,9 +16,11 @@ interface Props {
   recientesIniciales: string[];
   itemSolicitado: number | null;
   usuario: UsuarioHeader;
+  /** Enlace a la introducción del curso (null si el curso no tiene). */
+  intro: { href: string; conVideo: boolean } | null;
 }
 
-export function CourseShell({ modulo, modulos, progresosIniciales, recientesIniciales, itemSolicitado, usuario }: Props) {
+export function CourseShell({ modulo, modulos, progresosIniciales, recientesIniciales, itemSolicitado, usuario, intro }: Props) {
   const toast = useToast();
   const [progresos, setProgresos] = useState(progresosIniciales);
   const [recientes, setRecientes] = useState(recientesIniciales);
@@ -109,6 +111,7 @@ export function CourseShell({ modulo, modulos, progresosIniciales, recientesInic
             estado={estado}
             activoId={activoId}
             recientes={recientes}
+            intro={intro}
             onSelect={abrirItem}
             onClose={() => setSidebarAbierto(false)}
           />

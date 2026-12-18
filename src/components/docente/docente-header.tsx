@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { ArrowLeft, BarChart3, Blocks, Repeat, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, Blocks, Clapperboard, Repeat, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefCurso, hrefPanelDocente } from "@/lib/catalogo";
 import { Logo } from "@/components/ui/logo";
 
-export type TabDocente = "seguimiento" | "constructor" | "estudiantes";
+export type TabDocente = "seguimiento" | "introduccion" | "constructor" | "estudiantes";
 
 export function DocenteHeader({ tab, curso, variosCursos }: { tab: TabDocente; curso: { slug: string; titulo: string }; variosCursos: boolean }) {
   const base = hrefPanelDocente(curso.slug);
   const tabs = [
     { id: "seguimiento", label: "Seguimiento Alumnos", icon: BarChart3 },
+    { id: "introduccion", label: "Introducción", icon: Clapperboard },
     { id: "constructor", label: "Constructor de Módulos", icon: Blocks },
     { id: "estudiantes", label: "Estudiantes", icon: Users },
   ] as const;

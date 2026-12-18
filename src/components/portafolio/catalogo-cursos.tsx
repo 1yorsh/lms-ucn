@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, BookOpen, BriefcaseBusiness, Clock, Cpu, Database, LayoutDashboard, Lock, PencilRuler, Users } from "lucide-react";
+import { ArrowRight, BookOpen, BriefcaseBusiness, Clock, Cpu, Database, LayoutDashboard, Lock, PencilRuler, Play, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SelloUCN, UCN } from "@/components/ui/marca-ucn";
 import { esTema, etiquetaNivel, hrefCurso, hrefPanelDocente, type CursoCatalogo, type RelacionCurso } from "@/lib/catalogo";
 import { cn, pct } from "@/lib/utils";
 
-const TEMAS = {
+export const TEMAS = {
   gch: { fondo: "from-brand to-[#002f75]", icono: Users },
   digital: { fondo: "from-[#0e7490] to-[#164e63]", icono: Cpu },
   coaching: { fondo: "from-[#7c3aed] to-[#3b0764]", icono: BriefcaseBusiness },
@@ -111,6 +111,14 @@ function TarjetaCurso({ curso, avance }: { curso: CursoCatalogo; avance?: Avance
       <div className={cn("relative flex h-36 items-center justify-center bg-gradient-to-br", tema.fondo, !disponible && "grayscale-[60%]")}>
         <SelloUCN className="pointer-events-none absolute -right-8 -bottom-8 size-36 opacity-10 grayscale" />
         <Icono className="size-14 text-white/90" strokeWidth={1.5} aria-hidden />
+        {curso.introConVideo && disponible && (
+          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1 pr-2.5 pl-1 text-[11px] font-semibold text-ink shadow-sm transition group-hover:scale-105">
+            <span className="flex size-5 items-center justify-center rounded-full bg-brand text-white">
+              <Play className="ml-px size-2.5 fill-current" aria-hidden />
+            </span>
+            Video de introducción
+          </span>
+        )}
         {curso.estado === "Borrador" ? (
           <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-semibold text-amber-950">
             <PencilRuler className="size-3" aria-hidden /> Borrador

@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTENIDO, VIDEO_DEMO } from "./seed-data";
 import { cargarModulos } from "./modulos/cargar";
-import { asegurarCursos, cursoGCH } from "./modulos/cursos";
+import { asegurarCursos, asegurarIntroGCH, cursoGCH } from "./modulos/cursos";
 
 const prisma = new PrismaClient();
 export const PASSWORD_DEMO = "Lms2026!";
@@ -105,6 +105,7 @@ async function main() {
   // ---------- Cursos e inscripciones (todos los usuarios iniciales quedan en GCH) ----------
   await asegurarCursos(prisma);
   const gchId = await cursoGCH(prisma);
+  await asegurarIntroGCH(prisma);
   for (const u of await prisma.usuario.findMany()) {
     await prisma.inscripcion.create({ data: { usuarioId: u.id, cursoId: gchId, rol: u.rol === "ESTUDIANTE" ? "ESTUDIANTE" : "DOCENTE" } });
   }

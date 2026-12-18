@@ -12,6 +12,9 @@ import { accesoCurso, cursosGestionados, gestiona } from "@/server/services/perm
 import { DocenteHeader, type TabDocente } from "@/components/docente/docente-header";
 import { Seguimiento } from "@/components/docente/seguimiento";
 import { Constructor } from "@/components/docente/constructor";
+import { EditorIntro } from "@/components/docente/editor-intro";
+import { getIntroEditor } from "@/server/queries/intro";
+import { hrefIntro } from "@/lib/intro";
 import { GestionInscritos } from "@/components/admin/gestion-inscritos";
 import { EstadoBadge } from "@/components/ui/badge";
 import { Logo } from "@/components/ui/logo";
@@ -22,7 +25,7 @@ export const metadata: Metadata = { title: "Panel Docente" };
 export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string }> }) {
   const user = await requireDocentePage();
   const params = await searchParams;
-  const tab: TabDocente = params.tab === "constructor" ? "constructor" : params.tab === "estudiantes" ? "estudiantes" : "seguimiento";
+  const tab: TabDocente = (["constructor", "estudiantes", "introduccion"] as const).find((t) => t === params.tab) ?? "seguimiento";
 
   const mios = await cursosGestionados(user);
   if (!params.curso) {
@@ -40,6 +43,16 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
       <div className="flex min-h-dvh flex-col">
         {header}
         <Constructor cursoId={curso.id} arbol={arbol} moduloInicial={Number(params.modulo) || null} />
+      </div>
+    );
+  }
+
+  if (tab === "introduccion") {
+    const datos = await getIntroEditor(curso.id);
+    return (
+      <div className="flex min-h-dvh flex-col">
+        {header}
+        <EditorIntro datos={datos} curso={{ titulo: curso.titulo }} hrefVista={hrefIntro(curso.slug)} />
       </div>
     );
   }

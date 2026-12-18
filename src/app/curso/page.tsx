@@ -8,6 +8,8 @@ import { hrefPanelDocente } from "@/lib/catalogo";
 import { getCompletadosRecientes, getModuloCurso, getModulos, getProgresoModulo } from "@/server/queries/curso";
 import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
 import { CourseShell } from "@/components/curso/course-shell";
+import { hrefIntro, introConContenido } from "@/lib/intro";
+import { vioIntro } from "@/server/queries/intro";
 
 export const metadata: Metadata = { title: "Mi curso" };
 
@@ -43,6 +45,12 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
   const esGestor = gestiona(acceso);
   const panel = esGestor ? hrefPanelDocente(curso.slug) : null;
 
+  // Primera visita del estudiante: lo recibe la introducción del curso (si el docente la preparó).
+  const hayIntro = introConContenido(curso);
+  if (!esGestor && !solicitado && hayIntro && curso.introObligatoria && !(await vioIntro(user.id, curso.id))) {
+    redirect(hrefIntro(curso.slug));
+  }
+
   const modulos = await getModulos(curso.id); // sólo publicados en el selector
   let modulo = solicitado ? await getModuloCurso(solicitado, { incluirBorradores: esGestor, cursoId: curso.id }) : null;
   if (!modulo && modulos[0]) modulo = await getModuloCurso(modulos[0].id);
@@ -70,6 +78,7 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
       progresosIniciales={progresos}
       recientesIniciales={recientes}
       itemSolicitado={Number(params.item) || null}
+      intro={hayIntro || esGestor ? { href: hrefIntro(curso.slug), conVideo: !!curso.introVideoUrl } : null}
       usuario={{
         nombre: user.name ?? user.email ?? "Usuario",
         correo: user.email ?? "",
