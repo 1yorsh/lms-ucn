@@ -176,21 +176,21 @@ export function VideoIntro({ url, portada, titulo, duracionSeg, capitulos, sinVi
           <p className="flex items-center gap-1.5 px-2 pt-1 pb-1.5 text-[11px] font-semibold tracking-wider text-white/60 uppercase">
             <ListVideo className="size-3.5" aria-hidden /> Capítulos
           </p>
-          <ol className="scrollbar-thin flex gap-1.5 overflow-x-auto pb-1">
+          <ol className="grid grid-cols-1 gap-1 sm:grid-cols-2">
             {capitulos.map((c, i) => {
               const actual = activo && i === capituloActual;
               return (
-                <li key={c.seg} className="shrink-0">
+                <li key={c.seg} className="min-w-0">
                   <button
                     type="button"
                     onClick={() => irA(c.seg)}
                     aria-current={actual ? "true" : undefined}
                     className={cn(
-                      "flex max-w-[240px] items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                      "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                       actual ? "bg-white text-ink" : "text-white/85 hover:bg-white/10",
                     )}
                   >
-                    <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums", actual ? "bg-brand text-white" : "bg-white/15")}>{formatTiempo(c.seg)}</span>
+                    <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums", actual ? "bg-brand text-white" : "bg-white/15")}>{formatTiempo(c.seg)}</span>
                     <span className="truncate font-medium">{c.titulo}</span>
                   </button>
                 </li>
