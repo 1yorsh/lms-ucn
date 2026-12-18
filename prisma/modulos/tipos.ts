@@ -14,6 +14,13 @@ export interface ItemDef {
   video?: string;
   html?: string;
   quiz?: Pregunta[];
+  /** ActividadHTML: simulador interactivo en /public/actividades (se guarda en url_video). */
+  actividad?: string;
+  /**
+   * Píldora agregada en la ampliación semanal (dic. 2026). `npm run prod:contenido` sólo crea
+   * en bases existentes las píldoras marcadas así; las demás sólo se renumeran.
+   */
+  nueva?: boolean;
 }
 
 export interface LeccionDef {
@@ -36,6 +43,11 @@ export interface ModuloDef {
    */
   modo: "completo" | "agregar";
   lecciones: LeccionDef[];
+  /**
+   * Sólo para módulos "agregar": píldoras que se suman al final de lecciones que ya existen
+   * en la base (se identifican por el título de la lección). El número se calcula al cargar.
+   */
+  ampliaciones?: { leccion: string; items: ItemDef[] }[];
   /** Ajustes puntuales a píldoras existentes, identificadas por su prefijo ("1.1"). */
   parches?: { prefijo: string; video?: string; title?: string }[];
 }

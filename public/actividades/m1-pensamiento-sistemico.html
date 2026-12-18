@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de pensamiento sistémico · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/actividades/motor/motor.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--ln);border-radius:8px;padding:10px 12px}.kpi b{font-size:1.5rem;display:block}.kpi small{color:var(--mu)}
+.kpi .d{font-size:.8rem;font-weight:600}.up{color:var(--bad)}.dn{color:var(--ok)}
+.ops{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.op{border:2px solid var(--ln);border-radius:8px;padding:12px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:.92rem;color:var(--ink);transition:.15s}
+.op:hover{border-color:var(--bl);background:#f7faff}.op b{display:block;font-size:1rem;margin-bottom:2px}
+svg.ch{width:100%;height:auto;background:#fafbfc;border:1px solid var(--ln);border-radius:8px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-top:6px}.lg span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.log{font-size:.85rem;color:var(--mu);margin-top:8px;max-height:140px;overflow:auto}
+.q{border:1px solid var(--ln);border-radius:8px;padding:12px;margin-top:10px}.q p{margin:0 0 8px;font-weight:600}
+.q label{display:block;padding:6px 8px;border-radius:4px;cursor:pointer}.q label:hover{background:var(--bls)}
+.q.ok{border-color:var(--ok);background:var(--oks)}.q.no{border-color:var(--bad);background:var(--bads)}
+</style>
+</head><body>
+<script src="/actividades/motor/motor.js"></script>
+<main id="m"></main>
+<script>
+(function(){
+var el=LMS.el, m=document.getElementById('m');
+LMS.encabezado('Laboratorio de pensamiento sistémico','Mes 0 de 8');
+var DEM=55, MESES=8;
+var s, hist, pend, log;
+function reiniciar(){s={mes:0,atraso:40,fatiga:20,cap:50};hist=[{atraso:40,fatiga:20,cap:50}];pend=[];log=[];}
+var intro=el('div','card fade');
+intro.innerHTML='<div class="tg">MOD-01 · Semana 3 · La quinta disciplina</div><h2>Bodega Norte: ¿apagar el incendio o cambiar el sistema?</h2>'+
+'<p>Eres el nuevo gestor de Capital Humano de una bodega que recibe <strong>55 pedidos por mes</strong>, pero el equipo sólo alcanza a despachar unos 45. Hay <strong>40 pedidos atrasados</strong> y la gerencia está nerviosa.</p>'+
+'<p>Durante <strong>8 meses</strong> decidirás cada mes qué hacer. Observa cómo se mueven el atraso, la fatiga del equipo y su capacidad real. Al final responderás tres preguntas sobre lo que viste.</p>';
+intro.appendChild(LMS.capi('<b>Capi te advierte:</b> Senge dice que «las soluciones fáciles suelen llevarnos de vuelta al problema». Mira el gráfico con atención.'));
+var r=el('div','row'),go=el('button','btn','Comenzar la simulación');r.appendChild(go);intro.appendChild(r);m.appendChild(intro);
+var juego=el('div','card fade'), fin=el('div');
+go.onclick=function(){r.remove();reiniciar();m.appendChild(juego);m.appendChild(fin);pintar();juego.scrollIntoView({behavior:'smooth'});};
+
+var OPS=[
+ {id:'he',t:'Horas extra',d:'El equipo trabaja más horas este mes. Alivio inmediato del atraso, pero cansa.'},
+ {id:'cap',t:'Capacitar y rediseñar el proceso',d:'Parte del equipo se capacita y se ordena el flujo. Cuesta ahora; rinde en 2 meses.'},
+ {id:'nada',t:'Ritmo normal y descanso',d:'Sin medidas especiales. El equipo recupera energía.'}
+];
+function paso(op){
+  var efectiva=s.cap*(1-s.fatiga/200), nota='';
+  // los efectos diferidos de capacitaciones anteriores llegan ahora
+  pend=pend.filter(function(p){if(p.mes===s.mes+1){s.cap=Math.min(80,s.cap+p.cap);nota+=' La capacitación del mes '+p.desde+' ya rinde: +'+p.cap+' de capacidad.';return false;}return true;});
+  efectiva=s.cap*(1-s.fatiga/200);
+  if(op==='he'){efectiva+=20;s.fatiga+=13;}
+  if(op==='cap'){efectiva-=6;s.fatiga-=4;pend.push({mes:s.mes+3,cap:9,desde:s.mes+1});}
+  if(op==='nada'){s.fatiga-=9;}
+  s.fatiga=Math.max(0,Math.min(100,s.fatiga));
+  if(s.fatiga>55){var sal=Math.round((s.fatiga-55)/6)+2;s.cap=Math.max(25,s.cap-sal);nota+=' Por el cansancio renunciaron personas: −'+sal+' de capacidad.';}
+  s.atraso=Math.max(0,Math.round(s.atraso+DEM-efectiva));
+  s.mes++;
+  hist.push({atraso:s.atraso,fatiga:Math.round(s.fatiga),cap:Math.round(s.cap)});
+  log.unshift('Mes '+s.mes+': '+OPS.filter(function(o){return o.id===op})[0].t+'. Despachados '+Math.round(efectiva)+' pedidos.'+nota);
+  pintar();
+  if(s.mes>=MESES) terminar();
+}
+function delta(k){var a=hist[hist.length-2],b=hist[hist.length-1];if(!a)return '';var d=b[k]-a[k];if(!d)return '<span class="d mu">=</span>';var malo=(k==='cap')?d<0:d>0;return '<span class="d '+(malo?'up':'dn')+'">'+(d>0?'▲ +':'▼ ')+d+'</span>';}
+function grafico(){
+  var W=640,H=230,P=34,mx=Math.max(100,Math.max.apply(null,hist.map(function(h){return h.atraso})));
+  var x=function(i){return P+i*(W-2*P)/MESES}, y=function(v){return H-P+-(v/mx)*(H-2*P)+0};
+  var g='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolución de atraso, fatiga y capacidad">';
+  for(var i=0;i<=MESES;i++)g+='<text x="'+x(i)+'" y="'+(H-12)+'" font-size="11" text-anchor="middle" fill="#5b6670">'+i+'</text>';
+  [0,mx/2,mx].forEach(function(v){g+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e1e4e8"/><text x="6" y="'+(y(v)+4)+'" font-size="11" fill="#5b6670">'+Math.round(v)+'</text>';});
+  [['atraso','#d32f2f'],['fatiga','#c76a00'],['cap','#0056d2']].forEach(function(k){
+    g+='<polyline fill="none" stroke="'+k[1]+'" stroke-width="2.5" points="'+hist.map(function(h,i){return x(i)+','+y(h[k[0]])}).join(' ')+'"/>';
+    hist.forEach(function(h,i){g+='<circle cx="'+x(i)+'" cy="'+y(h[k[0]])+'" r="3" fill="'+k[1]+'"/>';});
+  });
+  return g+'</svg><div class="lg"><span style="--c:#d32f2f">Pedidos atrasados</span><span style="--c:#c76a00">Fatiga del equipo (%)</span><span style="--c:#0056d2">Capacidad del equipo</span><span class="mu">Eje inferior: meses</span></div>';
+}
+function pintar(){
+  LMS.estado('Mes '+s.mes+' de '+MESES);
+  var h=hist[hist.length-1];
+  juego.innerHTML='<div class="tg">Mes '+s.mes+' de '+MESES+'</div>'+
+  '<div class="kpis"><div class="kpi"><small>Pedidos atrasados</small><b>'+h.atraso+'</b>'+delta('atraso')+'</div><div class="kpi"><small>Fatiga del equipo</small><b>'+h.fatiga+'%</b>'+delta('fatiga')+'</div><div class="kpi"><small>Capacidad (pedidos/mes)</small><b>'+h.cap+'</b>'+delta('cap')+'</div></div>'+grafico();
+  if(s.mes<MESES){
+    var t=el('p');t.innerHTML='<strong>¿Qué haces en el mes '+(s.mes+1)+'?</strong>';juego.appendChild(t);
+    var ops=el('div','ops');OPS.forEach(function(o){var b=el('button','op');b.type='button';b.innerHTML='<b>'+o.t+'</b><span class="mu">'+o.d+'</span>';b.onclick=function(){paso(o.id)};ops.appendChild(b);});juego.appendChild(ops);
+  }
+  if(log.length){var l=el('div','log');l.innerHTML=log.map(function(x){return '<div>'+x+'</div>'}).join('');juego.appendChild(l);}
+}
+var PREG=[
+ {p:'En la simulación, ¿qué pasa cuando se usan horas extra varios meses seguidos?',o:['El atraso baja para siempre','El atraso baja al principio, pero la fatiga y las renuncias lo hacen volver','No tiene ningún efecto'],ok:1,fb:'Es el arquetipo «soluciones rápidas que fallan»: el alivio inmediato genera efectos secundarios que agravan el problema después.'},
+ {p:'¿Por qué la capacitación parece «empeorar» las cosas los primeros meses?',o:['Porque hay una demora entre la acción y su resultado','Porque capacitar nunca sirve','Porque la demanda subió'],ok:0,fb:'Senge insiste en las demoras: la causa y el efecto no están cerca en el tiempo, y por eso abandonamos las soluciones de fondo.'},
+ {p:'¿Qué disciplina de Senge ayuda a ver estas relaciones de causa y efecto en el tiempo?',o:['Dominio personal','Visión compartida','Pensamiento sistémico'],ok:2,fb:'El pensamiento sistémico, la «quinta disciplina», integra a las demás y permite ver patrones en vez de hechos aislados.'}
+];
+function terminar(){
+  var h=hist[hist.length-1];
+  fin.innerHTML='';
+  var c=el('div','card fade');
+  var msg=h.atraso<=15?'Lograste controlar el atraso de forma sostenible.':h.atraso<=60?'El atraso sigue presente: el sistema todavía no se estabiliza.':'El atraso se descontroló: la solución rápida volvió en contra.';
+  c.innerHTML='<div class="tg">Fin de los 8 meses</div><h2>'+msg+'</h2><p>Terminaste con <strong>'+h.atraso+' pedidos atrasados</strong>, fatiga de <strong>'+h.fatiga+'%</strong> y capacidad de <strong>'+h.cap+'</strong> pedidos al mes.</p>'+
+  '<div class="al inf"><b>El arquetipo detrás:</b> Senge lo llama «soluciones rápidas que fallan» y, en su versión más profunda, «desplazamiento de la carga»: una solución sintomática (horas extra) alivia rápido, pero posterga la solución fundamental (más capacidad) y crea efectos secundarios (cansancio y renuncias). Senge lo resume así: <em>«la cura puede ser peor que la enfermedad»</em>.</div><h3 style="margin-top:16px">Comprueba lo que aprendiste</h3>';
+  PREG.forEach(function(q,i){var d=el('div','q');d.innerHTML='<p>'+(i+1)+'. '+q.p+'</p>'+q.o.map(function(o,j){return '<label><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>'}).join('')+'<div class="fb" hidden></div>';c.appendChild(d);});
+  var row=el('div','row'),b=el('button','btn','Enviar respuestas'),rb=el('button','btn o','Simular de nuevo');row.appendChild(b);row.appendChild(rb);c.appendChild(row);
+  rb.onclick=function(){reiniciar();fin.innerHTML='';pintar();juego.scrollIntoView({behavior:'smooth'});};
+  b.onclick=function(){
+    var qs=c.querySelectorAll('.q'),bien=0,faltan=0;
+    PREG.forEach(function(q,i){var s=c.querySelector('input[name=q'+i+']:checked');if(!s)faltan++;});
+    if(faltan){alerta('Responde las tres preguntas.');return;}
+    PREG.forEach(function(q,i){var v=+c.querySelector('input[name=q'+i+']:checked').value,ok=v===q.ok;if(ok)bien++;qs[i].className='q '+(ok?'ok':'no');var f=qs[i].querySelector('.fb');f.hidden=false;f.textContent=(ok?'✓ ':'✗ Respuesta correcta: '+q.o[q.ok]+'. ')+q.fb;});
+    b.remove();
+    var nota=Math.round(100*bien/PREG.length);LMS.completar(nota);LMS.estado('Completada · '+nota+'%');
+    LMS.resultado(m,nota,'<b>Para tu organización:</b> busca un problema que «siempre vuelve». ¿Qué solución rápida se usa cada vez? ¿Cuál sería la solución de fondo y cuánto demoraría en notarse?',null);
+  };
+  function alerta(t){var a=c.querySelector('.al.bad');if(!a){a=el('div','al bad');c.insertBefore(a,row);}a.textContent=t;}
+  fin.appendChild(c);c.scrollIntoView({behavior:'smooth'});
+}
+})();
+</script>
+</body></html>

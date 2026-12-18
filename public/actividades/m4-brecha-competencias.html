@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de brechas de competencias · Gestión de Capital Humano</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/actividades/motor/motor.css">
+<style>
+.tw{overflow-x:auto}
+table.t td.c{text-align:center}
+.nv{display:inline-flex;gap:2px;vertical-align:middle}.nv i{width:10px;height:14px;border-radius:2px;background:#e6e9ee}.nv i.f{background:var(--bl)}.nv i.g{background:#f3b3ae}
+.crit{font-size:.7rem;font-weight:700;color:#b3261e;background:#fdecea;border-radius:3px;padding:1px 6px;margin-left:6px}
+input.n{width:64px;text-align:center;padding:6px}
+input.n.ok{border-color:var(--ok);background:var(--oks)}input.n.no{border-color:var(--bad);background:var(--bads)}
+.cand{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px}
+.cand label{border:2px solid var(--ln);border-radius:8px;padding:12px;cursor:pointer;display:block}.cand label:hover{border-color:var(--bl)}
+.cand label.ok{border-color:var(--ok);background:var(--oks)}.cand label.no{border-color:var(--bad);background:var(--bads)}
+.cand b{display:block;font-size:1.05rem}
+.ck{display:block;padding:6px 8px;border-radius:4px}.ck:hover{background:var(--bls)}
+</style>
+</head><body>
+<script src="/actividades/motor/motor.js"></script>
+<main id="m"></main>
+<script>
+(function(){
+var el=LMS.el,m=document.getElementById('m');
+LMS.encabezado('Calculadora de brechas de competencias','Paso 1 de 3');
+var C=[{n:'Liderazgo de equipos',req:4,crit:1},{n:'Seguridad y prevención de riesgos',req:4,crit:1},{n:'Planificación de la producción',req:3},{n:'Comunicación efectiva',req:3},{n:'Manejo de planillas de cálculo',req:2}];
+var P=[{n:'Camila Rojas',d:'Supervisora en una empresa de alimentos, 5 años',v:[4,2,3,3,2]},{n:'Matías Olivares',d:'Ingeniero de procesos, 3 años',v:[2,3,4,4,3]},{n:'Valentina Araya',d:'Jefa de cuadrilla en minería, 6 años',v:[4,4,1,2,1]}];
+var gap=function(p,i){return Math.max(0,C[i].req-p.v[i])};
+var tot=function(p){return C.reduce(function(a,_,i){return a+gap(p,i)},0)};
+var cri=function(p){return C.reduce(function(a,c,i){return a+(c.crit?gap(p,i):0)},0)};
+var nota={calc:0,elec:0,plan:0};
+function nv(v,req){var s='<span class="nv">';for(var k=1;k<=4;k++)s+='<i class="'+(k<=v?'f':k<=req?'g':'')+'"></i>';return s+'</span> '+v;}
+var c1=el('div','card fade');
+c1.innerHTML='<div class="tg">MOD-04 · Semana 3 · Selección por competencias</div><h2>Planta Coquimbo busca Coordinador(a) de Turno</h2>'+
+'<p>La planta necesita un(a) coordinador(a) para el turno de noche. El descriptor exige cinco competencias (nivel 1 a 4). Dos son <span class="crit">CRÍTICAS</span>: sin ellas no se puede asumir el cargo con seguridad.</p>'+
+'<p><strong>Brecha = nivel requerido − nivel del candidato</strong> (si el candidato supera lo requerido, la brecha es 0). En rosado verás lo que falta.</p>';
+var tw=el('div','tw');var h='<table class="t"><tr><th>Competencia</th><th class="c">Requerido</th>'+P.map(function(p){return '<th class="c">'+p.n+'</th>'}).join('')+'</tr>';
+C.forEach(function(c,i){h+='<tr><td>'+c.n+(c.crit?'<span class="crit">CRÍTICA</span>':'')+'</td><td class="c"><b>'+c.req+'</b></td>'+P.map(function(p){return '<td>'+nv(p.v[i],c.req)+'</td>'}).join('')+'</tr>';});
+h+='<tr><th>Brecha total</th><td></td>'+P.map(function(p,j){return '<td class="c"><input class="n" inputmode="numeric" data-k="t'+j+'" aria-label="Brecha total '+p.n+'"></td>'}).join('')+'</tr>';
+h+='<tr><th>Brecha en competencias críticas</th><td></td>'+P.map(function(p,j){return '<td class="c"><input class="n" inputmode="numeric" data-k="c'+j+'" aria-label="Brecha crítica '+p.n+'"></td>'}).join('')+'</tr></table>';
+tw.innerHTML=h;c1.appendChild(tw);
+c1.appendChild(LMS.capi('<b>Capi te ayuda:</b> suma sólo las brechas positivas. La fila «críticas» considera sólo liderazgo y seguridad.'));
+var av=el('div');c1.appendChild(av);var r1=el('div','row'),b1=el('button','btn','Revisar cálculos');r1.appendChild(b1);c1.appendChild(r1);m.appendChild(c1);
+var primera=true;
+b1.onclick=function(){
+  var ins=c1.querySelectorAll('input.n'),bien=0,vacio=0;
+  ins.forEach(function(x){if(x.value.trim()==='')vacio++;});
+  if(vacio){av.className='al warn';av.textContent='Completa las 6 casillas.';return;}
+  ins.forEach(function(x){var j=+x.dataset.k[1],esp=x.dataset.k[0]==='t'?tot(P[j]):cri(P[j]),ok=+x.value===esp;x.classList.toggle('ok',ok);x.classList.toggle('no',!ok);if(ok)bien++;});
+  if(primera){nota.calc=Math.round(50*bien/6);primera=false;}
+  if(bien<6){av.className='al bad';av.textContent=(6-bien)+' casilla(s) con error (en rojo). Revisa fila por fila.';return;}
+  ins.forEach(function(x){x.disabled=true});av.className='al good';av.innerHTML='<b>¡Cálculos correctos!</b> Camila tiene la menor brecha total ('+tot(P[0])+'), pero mira la fila de las críticas.';r1.remove();paso2();
+};
+function paso2(){
+  LMS.estado('Paso 2 de 3');
+  var c=el('div','card fade');c.innerHTML='<div class="tg">Paso 2 · Decisión</div><h3>¿A quién recomiendas contratar?</h3>';
+  var g=el('div','cand');P.forEach(function(p,j){var l=el('label');l.innerHTML='<input type="radio" name="p" value="'+j+'"> <b>'+p.n+'</b><span class="mu">'+p.d+'</span><br><span class="mu">Total '+tot(p)+' · Críticas '+cri(p)+'</span>';g.appendChild(l);});c.appendChild(g);
+  var a=el('div');c.appendChild(a);var r=el('div','row'),b=el('button','btn','Confirmar');r.appendChild(b);c.appendChild(r);m.appendChild(c);c.scrollIntoView({behavior:'smooth'});
+  var FB=['Camila tiene la menor brecha total, pero le faltan 2 niveles en <b>seguridad</b>, una competencia crítica en un turno de noche.','Matías tiene brecha 3 en las competencias críticas, sobre todo en liderazgo.',''];
+  var intento=0;
+  b.onclick=function(){var s=c.querySelector('input:checked');if(!s){a.className='al warn';a.textContent='Elige una persona.';return;}
+    intento++;var j=+s.value;g.querySelectorAll('label').forEach(function(l,k){l.className=k===j?(j===2?'ok':'no'):''});
+    if(j!==2){a.className='al bad';a.innerHTML=FB[j]+' Intenta de nuevo.';return;}
+    nota.elec=intento===1?30:intento===2?15:5;
+    a.className='al good';a.innerHTML='<b>¡Bien!</b> Valentina no tiene brechas en las competencias críticas. Sus brechas (planificación, comunicación y planillas) se pueden cerrar con capacitación. No se busca a la persona perfecta, sino la de <b>menor brecha en lo crítico</b> y con potencial para cerrar el resto.';
+    r.remove();g.querySelectorAll('input').forEach(function(x){x.disabled=true});paso3();};
+}
+function paso3(){
+  LMS.estado('Paso 3 de 3');
+  var c=el('div','card fade');c.innerHTML='<div class="tg">Paso 3 · Plan de desarrollo</div><h3>¿En qué competencias debe capacitarse Valentina durante sus primeros 6 meses?</h3><p class="mu">Marca todas las que correspondan.</p>';
+  C.forEach(function(k,i){var l=el('label','ck');l.innerHTML='<input type="checkbox" value="'+i+'"> '+k.n;c.appendChild(l);});
+  var a=el('div');c.appendChild(a);var r=el('div','row'),b=el('button','btn','Confirmar plan');r.appendChild(b);c.appendChild(r);m.appendChild(c);c.scrollIntoView({behavior:'smooth'});
+  var intento=0;
+  b.onclick=function(){var ch=[].slice.call(c.querySelectorAll('input:checked')).map(function(x){return +x.value}).sort().join(),esp=[2,3,4].join();intento++;
+    if(ch!==esp){a.className='al bad';a.textContent='Revisa: capacita sólo donde hay brecha (nivel requerido mayor que el de Valentina).';return;}
+    nota.plan=intento===1?20:10;r.remove();c.querySelectorAll('input').forEach(function(x){x.disabled=true});
+    a.className='al good';a.innerHTML='<b>Plan correcto.</b> La mayor prioridad es planificación de la producción (brecha 2).';
+    var n=nota.calc+nota.elec+nota.plan;LMS.completar(n);LMS.estado('Completada · '+n+'%');
+    LMS.resultado(m,n,'<b>Conexión entre subsistemas:</b> el descriptor de cargo (organización) define los niveles; la selección (integración) mide las brechas; y la capacitación (desarrollo) las cierra.',function(){location.reload()});
+  };
+}
+})();
+</script>
+</body></html>

@@ -4,6 +4,7 @@
  * Resultados de aprendizaje 2, 3 y 4 del programa.
  */
 import { p, VIDEOS, type ModuloDef } from "./tipos";
+import { M4 } from "./ampliacion";
 
 export const MOD04: ModuloDef = {
   codigo: "MOD-04",
@@ -51,8 +52,10 @@ export const MOD04: ModuloDef = {
 <li><strong>Sistemas de Likert:</strong> 1 autoritario-coercitivo · 2 autoritario-benévolo · 3 consultivo · 4 participativo de grupo. Cuanto más cerca del <strong>sistema 4</strong>, mayor probabilidad de productividad alta.</li>
 </ul>`,
         },
+        M4.l1.lectura,
+        M4.l1.actividad,
         {
-          title: "1.3 Actividad: Funciones y estilos",
+          title: "1.5 Actividad: Funciones y estilos",
           tipo: "ActividadHTML",
           duracion: 5,
           html: `<p>Identifica la función o el estilo de administración en cada caso.</p>`,
@@ -107,8 +110,10 @@ export const MOD04: ModuloDef = {
 <p>Un <strong>sistema de información</strong> reúne, procesa, almacena y difunde datos del personal para tomar mejores decisiones. El <strong>control de personal</strong> analiza las políticas y prácticas de personas, evalúa su funcionamiento y sugiere mejoras.</p>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, caps. 4 al 17.</p>`,
         },
+        M4.l2.lectura,
+        M4.l2.actividad,
         {
-          title: "2.4 Actividad: ¿Qué subsistema es?",
+          title: "2.6 Actividad: ¿Qué subsistema es?",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Identifica el subsistema o el concepto correspondiente.</p>`,
@@ -165,8 +170,10 @@ export const MOD04: ModuloDef = {
 </table>
 <blockquote>Una buena decisión de contratación no busca a «la persona perfecta», sino la de menor brecha en las competencias <strong>críticas</strong> del cargo y con potencial para cerrar el resto.</blockquote>`,
         },
+        M4.l3.lectura,
+        M4.l3.actividad,
         {
-          title: "3.2 Actividad: Evalúa a los postulantes",
+          title: "3.4 Actividad: Evalúa a los postulantes",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Aplica las técnicas de selección y el cálculo de brechas.</p>`,
@@ -230,8 +237,10 @@ export const MOD04: ModuloDef = {
 </ol>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, caps. 4 y 5.</p>`,
         },
+        M4.l4.lectura,
+        M4.l4.actividad,
         {
-          title: "4.3 Actividad: Arma el descriptor",
+          title: "4.5 Actividad: Arma el descriptor",
           tipo: "ActividadHTML",
           duracion: 6,
           html: `<p>Ubica cada elemento en el descriptor o en el diccionario de competencias.</p>`,
@@ -246,6 +255,7 @@ export const MOD04: ModuloDef = {
             p(8, "Los tres tipos de competencias son…", "Duras, blandas y digitales", "Básicas, técnicas (específicas) y genéricas (transversales)", "Individuales, grupales y organizacionales", "B", "Es la clasificación vista en la clase de diccionario de competencias."),
           ],
         },
+        M4.l4.hito,
       ],
     },
     // ---------------------------------------------------------------- Desafío final

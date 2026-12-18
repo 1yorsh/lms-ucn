@@ -17,6 +17,9 @@ import { MOD02 } from "./mod02-desafio";
 import { MOD03 } from "./mod03";
 import { MOD04 } from "./mod04";
 import { cursoGCH } from "./cursos";
+import { aplicarAmpliaciones, datosItem } from "./ampliar";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 export const MODULOS: ModuloDef[] = [MOD01, MOD02, MOD03, MOD04];
 
@@ -35,16 +38,17 @@ export interface OpcionesCarga {
 /** Revisa que cada cuestionario tenga el formato que espera la plataforma. */
 export function validarModulos(modulos = MODULOS) {
   const errores: string[] = [];
+  const publicDir = join(__dirname, "..", "..", "public");
   for (const m of modulos)
-    for (const l of m.lecciones)
-      for (const it of l.items) {
+    for (const it of [...m.lecciones.flatMap((l) => l.items), ...(m.ampliaciones ?? []).flatMap((a) => a.items)]) {
         if (it.tipo === "ActividadHTML") {
           const r = quizSchema.safeParse(it.quiz ?? []);
-          if (!r.success || !it.quiz?.length) errores.push(`${m.codigo} · ${it.title}: cuestionario inválido o vacío`);
+          if (!r.success || (!it.quiz?.length && !it.actividad)) errores.push(`${m.codigo} · ${it.title}: necesita un cuestionario válido o una actividad interactiva`);
+          if (it.actividad && !existsSync(join(publicDir, it.actividad))) errores.push(`${m.codigo} · ${it.title}: no existe public${it.actividad}`);
         }
         if (it.tipo === "Video" && !it.video) errores.push(`${m.codigo} · ${it.title}: video sin URL`);
         if (it.tipo === "Lectura" && !it.html) errores.push(`${m.codigo} · ${it.title}: lectura sin contenido`);
-      }
+    }
   return errores;
 }
 
@@ -53,19 +57,7 @@ async function crearLeccion(prisma: PrismaClient, moduloId: number, l: LeccionDe
     data: { moduloId, subgrupo: l.subgrupo, title: l.title, objetivo: l.objetivo, orden },
   });
   for (const [j, it] of l.items.entries()) {
-    await prisma.itemContenido.create({
-      data: {
-        moduloId,
-        leccionId: leccion.id,
-        title: it.title,
-        tipoContenido: it.tipo,
-        duracionMin: it.duracion,
-        orden: j + 1,
-        urlVideo: it.tipo === "Video" ? it.video ?? null : null,
-        contenidoHtml: it.html ?? null,
-        datosJson: it.tipo === "ActividadHTML" ? (it.quiz ?? []) : undefined,
-      },
-    });
+    await prisma.itemContenido.create({ data: { moduloId, leccionId: leccion.id, orden: j + 1, ...datosItem(it) } });
   }
   return leccion;
 }
@@ -122,7 +114,8 @@ export async function cargarModulos(prisma: PrismaClient, opciones: OpcionesCarg
           parches++;
         }
       }
-      resumen.push({ codigo: def.codigo, accion: `existente: +${agregadas} lección(es), ${parches} píldora(s) actualizada(s)` });
+      const ampliadas = await aplicarAmpliaciones(prisma, existente.id, def, undefined, log);
+      resumen.push({ codigo: def.codigo, accion: `existente: +${agregadas} lección(es), +${ampliadas} píldora(s) nuevas, ${parches} píldora(s) actualizada(s)` });
       continue;
     }
 
