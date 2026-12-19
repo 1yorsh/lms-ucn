@@ -137,8 +137,10 @@ la usarás en Vercel. **Si la cambias después, todos los usuarios tendrán que 
    ```
    npm run vercel-build
    ```
-   Ese script ejecuta `prisma generate && prisma migrate deploy && next build`: cada despliegue aplica solo las
-   migraciones nuevas antes de compilar. Deja *Output Directory* e *Install Command* como vienen.
+   (Desde el 19-12-2026 `vercel.json` ya fija este Build Command, así que el override es opcional.)
+   El script (`scripts/vercel-build.mjs`) ejecuta `prisma generate`, y **solo en el deploy de producción**
+   `prisma migrate deploy` (necesita `DIRECT_URL` en Production), y luego `next build`. Los previews de ramas
+   no tocan la base. Deja *Output Directory* e *Install Command* como vienen.
 6. Despliega **Environment Variables** y agrega estas (*Key* / *Value*). También puedes pegar varias líneas
    `CLAVE=valor` de una vez en el primer campo:
 
