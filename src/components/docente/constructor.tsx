@@ -17,6 +17,9 @@ import { cn, type Tipo } from "@/lib/utils";
 import { Field, Input, Select, Textarea, Toggle } from "./form-fields";
 import { HtmlEditor } from "./html-editor";
 import { QuizBuilder } from "./quiz-builder";
+import { EditorAdjuntos, EditorEntrega } from "./archivos-pildora";
+import { BotonSubir } from "@/components/ui/subir-archivo";
+import { ACCEPT_VIDEO, MAX_VIDEO, type Adjunto, type Criterio } from "@/lib/archivos";
 
 type Entidad = "modulo" | "leccion" | "item";
 type Borrado = { entidad: Entidad; id: number; titulo: string; detalle: string[] };
@@ -77,7 +80,7 @@ export function Constructor({ cursoId, arbol, moduloInicial }: { cursoId: number
     } else if (entidad === "leccion" && leccion) {
       setBorrado({ entidad, id: leccion.id, titulo: `la lección "${leccion.title}"`, detalle: [`${leccion.items.length} píldoras`, `${leccion.progresos} registros de progreso de estudiantes`] });
     } else if (entidad === "item" && item) {
-      setBorrado({ entidad, id: item.id, titulo: `la píldora "${item.title}"`, detalle: [`${item.progresos} registros de progreso de estudiantes`, ...(item.preguntas.length ? [`${item.preguntas.length} preguntas del quiz`] : [])] });
+      setBorrado({ entidad, id: item.id, titulo: `la píldora "${item.title}"`, detalle: [`${item.progresos} registros de progreso de estudiantes`, ...(item.entregas ? [`${item.entregas} entregas de estudiantes con sus archivos`] : []), ...(item.adjuntos.length ? [`${item.adjuntos.length} archivos adjuntos`] : []), ...(item.preguntas.length ? [`${item.preguntas.length} preguntas del quiz`] : [])] });
     }
   };
 
@@ -186,6 +189,7 @@ export function Constructor({ cursoId, arbol, moduloInicial }: { cursoId: number
             {itemId !== null ? (
               <FormItem
                 key={itemId}
+                cursoId={cursoId}
                 item={itemId === NUEVO ? null : item}
                 leccion={leccion}
                 pending={pending}
@@ -341,7 +345,8 @@ function FormLeccion({ leccion, moduloId, pending, onGuardar, onEliminar, onCanc
   );
 }
 
-function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
+function FormItem({ cursoId, item, leccion, pending, onGuardar, onEliminar, onMover }: {
+  cursoId: number;
   item: ItemConstructor | null;
   leccion: LeccionConstructor;
   pending: boolean;
@@ -355,6 +360,11 @@ function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
   const [url, setUrl] = useState(item?.urlVideo ?? "");
   const [html, setHtml] = useState(item?.contenidoHtml ?? "");
   const [preguntas, setPreguntas] = useState<Pregunta[]>(item?.preguntas ?? []);
+  const [adjuntos, setAdjuntos] = useState<Adjunto[]>(item?.adjuntos ?? []);
+  const [pideEntrega, setPideEntrega] = useState(item?.pideEntrega ?? false);
+  const [rubrica, setRubrica] = useState<Criterio[]>(item?.rubrica ?? []);
+  const [fechaLimite, setFechaLimite] = useState(item?.fechaLimite ?? null);
+  const toast = useToast();
   const fuente = useMemo(() => resolverVideo(url), [url]);
   const idx = item ? leccion.items.findIndex((i) => i.id === item.id) : -1;
 
@@ -363,7 +373,11 @@ function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        onGuardar({ id: item?.id, leccionId: leccion.id, title, tipoContenido: tipo, duracionMin: duracion, urlVideo: url, contenidoHtml: html, preguntas: tipo === "ActividadHTML" ? preguntas : undefined });
+        onGuardar({
+          id: item?.id, leccionId: leccion.id, title, tipoContenido: tipo, duracionMin: duracion, urlVideo: url, contenidoHtml: html,
+          preguntas: tipo === "ActividadHTML" ? preguntas : undefined,
+          adjuntos, pideEntrega: tipo === "Lectura" && pideEntrega, rubrica, fechaLimite,
+        });
       }}
     >
       <div className="flex items-center justify-between">
@@ -392,19 +406,42 @@ function FormItem({ item, leccion, pending, onGuardar, onEliminar, onMover }: {
 
       {tipo === "Video" && (
         <>
-          <Field label="URL del video" hint={url ? (fuente.tipo === "invalido" ? "⚠ URL no válida" : `Detectado: ${{ youtube: "YouTube", vimeo: "Vimeo", archivo: "archivo de video directo" }[fuente.tipo]}`) : "Acepta .mp4 directo, enlaces de YouTube / Vimeo o videos de la plataforma (/videos/…)"}>
+          <Field label="URL del video" hint={url ? (fuente.tipo === "invalido" ? "⚠ URL no válida" : `Detectado: ${{ youtube: "YouTube", vimeo: "Vimeo", archivo: "archivo de video directo" }[fuente.tipo]}`) : "Sube un video desde tu computador o pega un enlace de YouTube / Vimeo"}>
             <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=… o /videos/capi/video.mp4" type="text" required />
           </Field>
+          <div className="-mt-2 flex flex-wrap items-center gap-2">
+            <BotonSubir
+              destino={{ tipo: "contenido", cursoId, video: true }}
+              accept={ACCEPT_VIDEO}
+              max={MAX_VIDEO}
+              size="sm"
+              onSubido={(a) => { setUrl(a.url); toast("Video subido. Recuerda guardar la píldora.", "success"); }}
+              onError={(m) => toast(m, "error")}
+            >
+              Subir video (.mp4)
+            </BotonSubir>
+            <span className="text-[11px] text-muted">Hasta 500 MB. Se guarda en el almacenamiento del LMS.</span>
+          </div>
           <Field label="Descripción bajo el video (opcional)">
             <HtmlEditor value={html} onChange={setHtml} rows={5} placeholder="Resumen o guion de la cápsula…" />
           </Field>
         </>
       )}
       {tipo === "Lectura" && (
-        <Field label="Contenido de la lectura">
-          <HtmlEditor value={html} onChange={setHtml} rows={14} placeholder="Escribe el contenido o HTML de la lectura…" />
-        </Field>
+        <>
+          <Field label="Contenido de la lectura">
+            <HtmlEditor value={html} onChange={setHtml} rows={14} placeholder="Escribe el contenido o HTML de la lectura…" />
+          </Field>
+          <EditorEntrega
+            activa={pideEntrega} onActiva={setPideEntrega}
+            rubrica={rubrica} onRubrica={setRubrica}
+            fechaLimite={fechaLimite} onFechaLimite={setFechaLimite}
+            entregas={item?.entregas ?? 0}
+          />
+        </>
       )}
+
+      <EditorAdjuntos cursoId={cursoId} value={adjuntos} onChange={setAdjuntos} />
       {tipo === "ActividadHTML" && (
         <>
           <Field label="Actividad interactiva (opcional)" hint={url ? (resolverActividad(url) ? "Se mostrará el simulador dentro de la píldora" : "⚠ Usa /actividades/… o un enlace https://…") : "Ej.: /actividades/simulador-vester.html. Déjalo vacío si es solo quiz."}>

@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { parseQuiz } from "@/lib/quiz";
+import { parseAdjuntos, parseRubrica } from "@/lib/archivos";
 import { claveOrden } from "@/lib/progress-engine";
 import { pct } from "@/lib/utils";
 import type { AnaliticaModulo, EstudianteAnalitica, ModuloConstructor } from "../types";
@@ -102,7 +103,7 @@ export async function getArbolConstructor(cursoId: number): Promise<ModuloConstr
         orderBy: [{ orden: "asc" }, { id: "asc" }],
         include: {
           _count: { select: { progresos: true } },
-          items: { orderBy: [{ orden: "asc" }, { id: "asc" }], include: { _count: { select: { progresos: true } } } },
+          items: { orderBy: [{ orden: "asc" }, { id: "asc" }], include: { _count: { select: { progresos: true, entregas: true } } } },
         },
       },
     },
@@ -137,6 +138,11 @@ export async function getArbolConstructor(cursoId: number): Promise<ModuloConstr
         contenidoHtml: i.contenidoHtml,
         preguntas: parseQuiz(i.datosJson),
         progresos: i._count.progresos,
+        adjuntos: parseAdjuntos(i.adjuntosJson),
+        pideEntrega: i.pideEntrega,
+        rubrica: parseRubrica(i.rubricaJson),
+        fechaLimite: i.fechaLimite?.toISOString() ?? null,
+        entregas: i._count.entregas,
       })),
     })),
   }));

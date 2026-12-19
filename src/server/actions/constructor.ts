@@ -10,6 +10,8 @@ import { sanitizarHtml } from "@/lib/sanitize";
 import { resolverActividad } from "@/lib/actividad";
 import { quizSchema } from "@/lib/quiz";
 import { esRutaLocal } from "@/lib/video";
+import { adjuntoSchema, parseAdjuntos, prefijoContenido, rubricaSchema } from "@/lib/archivos";
+import { borrarBlobs } from "../services/archivos";
 import type { ActionResult } from "../types";
 
 type Entidad = "modulo" | "leccion" | "item";
@@ -102,6 +104,10 @@ const itemSchema = z
     urlVideo: z.string().trim().max(1000).optional().nullable(),
     contenidoHtml: z.string().max(200_000).optional().nullable(),
     preguntas: quizSchema.optional(),
+    adjuntos: z.array(adjuntoSchema).max(20, "Máximo 20 archivos por píldora").default([]),
+    pideEntrega: z.boolean().default(false),
+    rubrica: rubricaSchema.default([]),
+    fechaLimite: z.string().trim().max(40).optional().nullable(),
   })
   .superRefine((v, ctx) => {
     if (v.tipoContenido === "Video") {
@@ -111,12 +117,31 @@ const itemSchema = z
     if (v.tipoContenido === "ActividadHTML" && v.urlVideo && !resolverActividad(v.urlVideo)) {
       ctx.addIssue({ code: "custom", path: ["urlVideo"], message: "La actividad interactiva debe ser /actividades/… o un enlace https://…" });
     }
+    if (v.pideEntrega && v.rubrica.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["rubrica"], message: "Agrega al menos un criterio a la rúbrica de la entrega." });
+    }
+    if (v.fechaLimite && Number.isNaN(Date.parse(v.fechaLimite))) {
+      ctx.addIssue({ code: "custom", path: ["fechaLimite"], message: "La fecha límite no es válida." });
+    }
   });
+
+/** Los archivos subidos deben estar en la carpeta del curso dentro de Vercel Blob. */
+function esArchivoDelCurso(url: string, cursoId: number) {
+  try {
+    const u = new URL(url);
+    return u.hostname.endsWith(".blob.vercel-storage.com") && decodeURIComponent(u.pathname.slice(1)).startsWith(prefijoContenido(cursoId));
+  } catch {
+    return false;
+  }
+}
 
 export async function guardarItem(input: z.input<typeof itemSchema>) {
   return ejecutar(async (usuario) => {
-    const { id, leccionId, preguntas, ...v } = itemSchema.parse(input);
-    await exigirGestion(usuario, id ? await cursoDeItem(id) : await cursoDeLeccion(leccionId));
+    const { id, leccionId, preguntas, adjuntos, pideEntrega, rubrica, fechaLimite, ...v } = itemSchema.parse(input);
+    const cursoId = id ? await cursoDeItem(id) : await cursoDeLeccion(leccionId);
+    await exigirGestion(usuario, cursoId);
+    if (adjuntos.some((a) => !esArchivoDelCurso(a.url, cursoId))) throw new Error("Hay un archivo adjunto que no pertenece a este curso.");
+    const previo = id ? await prisma.itemContenido.findUnique({ where: { id }, select: { urlVideo: true, adjuntosJson: true } }) : null;
     const leccion = await prisma.leccion.findUniqueOrThrow({ where: { id: leccionId }, select: { moduloId: true } });
 
     // Renumerar preguntas P1..Pn al serializar a datos_json
@@ -128,11 +153,18 @@ export async function guardarItem(input: z.input<typeof itemSchema>) {
       urlVideo: v.tipoContenido === "Video" ? v.urlVideo! : v.tipoContenido === "ActividadHTML" ? resolverActividad(v.urlVideo) : null,
       contenidoHtml: sanitizarHtml(v.contenidoHtml) || null,
       datosJson: datos === null ? Prisma.DbNull : (datos as Prisma.InputJsonValue),
+      adjuntosJson: adjuntos.length ? (adjuntos as Prisma.InputJsonValue) : Prisma.DbNull,
+      pideEntrega,
+      rubricaJson: pideEntrega || rubrica.length ? (rubrica as Prisma.InputJsonValue) : Prisma.DbNull,
+      fechaLimite: pideEntrega && fechaLimite ? new Date(fechaLimite) : null,
     };
 
     let res;
     if (id) {
       res = await prisma.itemContenido.update({ where: { id }, data });
+      // Archivos que el docente quitó o reemplazó: se borran del almacenamiento.
+      const siguen = new Set<string | null | undefined>([data.urlVideo, ...adjuntos.map((a) => a.url)]);
+      await borrarBlobs([previo?.urlVideo, ...parseAdjuntos(previo?.adjuntosJson).map((a) => a.url)].filter((u) => !siguen.has(u)));
     } else {
       const max = await prisma.itemContenido.aggregate({ where: { leccionId }, _max: { orden: true } });
       res = await prisma.itemContenido.create({
@@ -152,7 +184,11 @@ export async function eliminar(entidad: Entidad, idRaw: number) {
     // ON DELETE CASCADE en PostgreSQL elimina lecciones, píldoras y progreso asociados.
     if (entidad === "modulo") await prisma.modulo.delete({ where: { id } });
     else if (entidad === "leccion") await prisma.leccion.delete({ where: { id } });
-    else await prisma.itemContenido.delete({ where: { id } });
+    else {
+      const it = await prisma.itemContenido.findUniqueOrThrow({ where: { id }, select: { urlVideo: true, adjuntosJson: true, entregas: { select: { archivoUrl: true } } } });
+      await prisma.itemContenido.delete({ where: { id } });
+      await borrarBlobs([it.urlVideo, ...parseAdjuntos(it.adjuntosJson).map((a) => a.url), ...it.entregas.map((e) => e.archivoUrl)]);
+    }
     revalidar();
     return { id };
   });

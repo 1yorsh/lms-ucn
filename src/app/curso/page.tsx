@@ -80,6 +80,7 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
       itemSolicitado={Number(params.item) || null}
       intro={hayIntro || esGestor ? { href: hrefIntro(curso.slug), conVideo: !!curso.introVideoUrl } : null}
       usuario={{
+        id: user.id,
         nombre: user.name ?? user.email ?? "Usuario",
         correo: user.email ?? "",
         imagen: user.image ?? null,

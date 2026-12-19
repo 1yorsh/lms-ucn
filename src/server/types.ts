@@ -1,5 +1,6 @@
 import type { ItemLite, LeccionLite, ProgresoLite } from "@/lib/progress-engine";
 import type { Pregunta, PreguntaPublica } from "@/lib/quiz";
+import type { Adjunto, Criterio } from "@/lib/archivos";
 
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -8,6 +9,9 @@ export interface ItemCurso extends ItemLite {
   urlVideo: string | null;
   contenidoHtml: string;
   preguntas: PreguntaPublica[];
+  adjuntos: Adjunto[];
+  /** Si la píldora pide entrega de archivo (hitos): rúbrica y fecha límite. */
+  entrega: { rubrica: Criterio[]; fechaLimite: string | null } | null;
 }
 export interface LeccionCurso extends Omit<LeccionLite, "items"> {
   objetivo: string | null;
@@ -68,6 +72,11 @@ export interface ItemConstructor {
   contenidoHtml: string | null;
   preguntas: Pregunta[];
   progresos: number;
+  adjuntos: Adjunto[];
+  pideEntrega: boolean;
+  rubrica: Criterio[];
+  fechaLimite: string | null;
+  entregas: number;
 }
 export interface LeccionConstructor {
   id: number;
@@ -85,4 +94,44 @@ export interface ModuloConstructor extends ModuloResumen {
   leccionesReqDesafio: number;
   progresos: number;
   lecciones: LeccionConstructor[];
+}
+
+// ---------- Entregas (hitos) ----------
+export interface PuntajeCriterio {
+  criterio: string;
+  puntos: number;
+  max: number;
+}
+export interface EntregaVista {
+  id: number;
+  estado: "Enviada" | "Corregida" | "Reenvio";
+  archivoNombre: string;
+  archivoBytes: number;
+  /** Ruta protegida para abrir el archivo (revisa permisos y redirige). */
+  href: string;
+  equipo: string | null;
+  comentarioEstudiante: string | null;
+  version: number;
+  enviadaAt: string;
+  atrasada: boolean;
+  /** Corrección: sólo se envía al estudiante cuando la entrega está Corregida o Reenvio. */
+  puntajes: PuntajeCriterio[] | null;
+  nota: number | null;
+  comentarioDocente: string | null;
+  corregidaAt: string | null;
+}
+export interface FilaEntregaDocente {
+  usuarioId: string;
+  nombre: string;
+  correo: string;
+  entrega: EntregaVista | null;
+}
+export interface HitoDocente {
+  itemId: number;
+  title: string;
+  modulo: string;
+  fechaLimite: string | null;
+  rubrica: import("@/lib/archivos").Criterio[];
+  enviadas: number;
+  corregidas: number;
 }

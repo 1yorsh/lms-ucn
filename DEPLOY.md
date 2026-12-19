@@ -253,7 +253,23 @@ npm run prod:modulos -- --publicar           # además, deja todos los módulos 
 3. Haz commit de la carpeta `prisma/migrations/` nueva y luego `git push`.
 4. El build de Vercel ejecuta `prisma migrate deploy` y la aplica en Neon automáticamente.
 
-### 6.7 Respaldos
+### 6.7 Archivos: videos, material y entregas (Vercel Blob)
+
+El docente sube videos y archivos desde el Panel Docente, y los estudiantes suben sus entregas de los hitos.
+Todo se guarda en **Vercel Blob** (no en GitHub ni en Neon). Se configura una sola vez:
+
+1. En Vercel abre el proyecto → pestaña **Storage** → **Create** → **Blob**.
+2. Ponle un nombre (ej. `lms-archivos`), elige acceso **Public** y conéctalo al proyecto (Production, Preview y Development).
+3. Vercel agrega solo la variable `BLOB_READ_WRITE_TOKEN`. Vuelve a publicar: **Deployments → ⋯ → Redeploy**.
+
+Sin ese paso, los botones «Subir» muestran «Falta conectar el almacenamiento de archivos».
+
+- Límites del LMS: videos hasta 500 MB, material hasta 50 MB y entregas hasta 25 MB (`src/lib/archivos.ts`).
+- Los archivos tienen una dirección imposible de adivinar. La de cada entrega sólo se muestra a su autor y a los docentes del curso.
+- Al quitar un archivo de una píldora, o al reemplazar una entrega, el archivo anterior se borra del almacenamiento.
+- Para probar subidas en tu PC, copia `BLOB_READ_WRITE_TOKEN` desde Vercel (Settings → Environment Variables) a tu `.env`.
+
+### 6.8 Respaldos
 
 Neon guarda historial para restaurar a un momento anterior (*Restore*, 6 horas en el plan gratuito y más en los
 pagos). Antes de cambios grandes crea una rama: **Branches → Create branch**. Es una copia instantánea a la que
@@ -353,6 +369,7 @@ sección.
 | Servicio | Plan gratuito | Cuándo pasar a pago |
 |---|---|---|
 | **Vercel Hobby** | Gratis, pensado para uso personal o no comercial | Para uso institucional formal, **Pro** (≈ USD 20/mes por miembro) entrega soporte, más límites y equipo |
+| **Vercel Blob** | Incluido en Hobby con una cuota mensual de almacenamiento y descarga | Si muchos estudiantes ven videos subidos al LMS, revisa **Storage → Usage**. YouTube (no listado) no consume esa cuota |
 | **Neon Free** | 0,5 GB de almacenamiento y la base se suspende tras 5 min sin uso | Con cientos de alumnos simultáneos o si necesitas más historial de respaldo, **Launch** (pago por uso) |
 
 Un módulo con 100 estudiantes ocupa unos pocos MB, así que el plan gratuito alcanza para pilotos y cursos completos.
