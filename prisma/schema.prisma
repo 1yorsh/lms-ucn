@@ -65,6 +65,8 @@ model Usuario {
   introVistas   IntroVista[]
   entregas      Entrega[]            @relation("EntregaEstudiante")
   correcciones  Entrega[]            @relation("EntregaCorrector")
+  preguntas     PreguntaPildora[]
+  respuestas    RespuestaPildora[]
 
   @@map("usuarios")
 }
@@ -104,6 +106,7 @@ model Curso {
   modulos       Modulo[]
   inscripciones Inscripcion[]
   introVistas   IntroVista[]
+  preguntas     PreguntaPildora[]
 
   @@index([estado, semestre])
   @@map("cursos")
@@ -196,6 +199,7 @@ model ItemContenido {
   leccion   Leccion              @relation(fields: [leccionId], references: [id], onDelete: Cascade)
   progresos ProgresoEstudiante[]
   entregas  Entrega[]
+  preguntas PreguntaPildora[]
 
   @@index([leccionId, orden])
   @@index([moduloId])
@@ -287,4 +291,43 @@ model Entrega {
   @@unique([usuarioId, itemId])
   @@index([itemId, estado])
   @@map("entregas")
+}
+
+/// 7. Preguntas de los estudiantes bajo cada píldora. Las ve todo el curso, para que las dudas
+/// y sus respuestas queden a la vista. cursoId se copia para listar rápido las pendientes del docente.
+model PreguntaPildora {
+  id         Int       @id @default(autoincrement())
+  cursoId    Int       @map("curso_id")
+  itemId     Int       @map("item_id")
+  usuarioId  String    @map("usuario_id")
+  texto      String    @db.Text
+  /// Fecha de la primera respuesta del docente; null = pendiente.
+  respondida DateTime? @map("respondida")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  curso      Curso              @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  item       ItemContenido      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  usuario    Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  respuestas RespuestaPildora[]
+
+  @@index([itemId, createdAt])
+  @@index([cursoId, respondida])
+  @@map("preguntas_pildora")
+}
+
+/// Respuestas a una pregunta. esDocente marca las del equipo docente (se destacan).
+model RespuestaPildora {
+  id         Int      @id @default(autoincrement())
+  preguntaId Int      @map("pregunta_id")
+  usuarioId  String   @map("usuario_id")
+  texto      String   @db.Text
+  esDocente  Boolean  @default(false) @map("es_docente")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  pregunta PreguntaPildora @relation(fields: [preguntaId], references: [id], onDelete: Cascade)
+  usuario  Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([preguntaId, createdAt])
+  @@map("respuestas_pildora")
 }

@@ -14,6 +14,8 @@ import { Seguimiento } from "@/components/docente/seguimiento";
 import { Constructor } from "@/components/docente/constructor";
 import { EditorIntro } from "@/components/docente/editor-intro";
 import { getIntroEditor } from "@/server/queries/intro";
+import { contarPendientes, getPreguntasCurso } from "@/server/queries/preguntas";
+import { PreguntasCurso } from "@/components/docente/preguntas-curso";
 import { hrefIntro } from "@/lib/intro";
 import { GestionInscritos } from "@/components/admin/gestion-inscritos";
 import { EstadoBadge } from "@/components/ui/badge";
@@ -27,7 +29,7 @@ export const metadata: Metadata = { title: "Panel Docente" };
 export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string; hito?: string }> }) {
   const user = await requireDocentePage();
   const params = await searchParams;
-  const tab: TabDocente = (["entregas", "constructor", "estudiantes", "introduccion"] as const).find((t) => t === params.tab) ?? "seguimiento";
+  const tab: TabDocente = (["entregas", "constructor", "estudiantes", "introduccion", "preguntas"] as const).find((t) => t === params.tab) ?? "seguimiento";
 
   const mios = await cursosGestionados(user);
   if (!params.curso) {
@@ -37,7 +39,17 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
 
   const curso = await prisma.curso.findUnique({ where: { slug: params.curso } });
   if (!curso || !gestiona(await accesoCurso(user, curso.id))) redirect("/docente");
-  const header = <DocenteHeader tab={tab} curso={curso} variosCursos={mios.length > 1} />;
+  const header = <DocenteHeader tab={tab} curso={curso} variosCursos={mios.length > 1} pendientes={await contarPendientes(curso.id)} />;
+
+  if (tab === "preguntas") {
+    const { pendientes, respondidas } = await getPreguntasCurso(curso.id, user.id);
+    return (
+      <div className="flex min-h-dvh flex-col">
+        {header}
+        <PreguntasCurso pendientes={pendientes} respondidas={respondidas} />
+      </div>
+    );
+  }
 
   if (tab === "constructor") {
     const arbol = await getArbolConstructor(curso.id);
