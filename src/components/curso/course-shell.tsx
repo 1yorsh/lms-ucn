@@ -8,6 +8,7 @@ import type { ItemCurso, ModuloCurso, ModuloResumen } from "@/server/types";
 import { CourseHeader, type UsuarioHeader } from "./course-header";
 import { Sidebar } from "./sidebar";
 import { ContentViewer } from "./content-viewer";
+import { PreguntasPildora } from "./preguntas-pildora";
 
 interface Props {
   modulo: ModuloCurso;
@@ -118,14 +119,17 @@ export function CourseShell({ modulo, modulos, progresosIniciales, recientesInic
         </aside>
         <main ref={mainRef} className="scrollbar-thin min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {activo ? (
-            <ContentViewer
-              key={activo.id}
-              item={activo}
-              progreso={progresos.find((p) => p.itemId === activo.id) ?? null}
-              haySiguiente={!!siguienteItem(estado, activo.id)}
-              onSiguiente={irAlSiguiente}
-              onProgreso={registrarProgreso}
-            />
+            <>
+              <ContentViewer
+                key={activo.id}
+                item={activo}
+                progreso={progresos.find((p) => p.itemId === activo.id) ?? null}
+                haySiguiente={!!siguienteItem(estado, activo.id)}
+                onSiguiente={irAlSiguiente}
+                onProgreso={registrarProgreso}
+              />
+              <PreguntasPildora key={`preguntas-${activo.id}`} itemId={activo.id} />
+            </>
           ) : (
             <p className="p-10 text-center text-muted">Este módulo aún no tiene píldoras.</p>
           )}

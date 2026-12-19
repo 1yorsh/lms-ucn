@@ -86,3 +86,30 @@ export interface ModuloConstructor extends ModuloResumen {
   progresos: number;
   lecciones: LeccionConstructor[];
 }
+
+// ---------- Preguntas bajo cada píldora ----------
+export interface AutorPregunta {
+  nombre: string;
+  avatarUrl: string | null;
+}
+export interface RespuestaVista {
+  id: number;
+  texto: string;
+  createdAt: string;
+  esDocente: boolean;
+  autor: AutorPregunta;
+  esMia: boolean;
+}
+export interface PreguntaVista {
+  id: number;
+  texto: string;
+  createdAt: string;
+  /** true cuando el docente ya respondió. */
+  respondida: boolean;
+  autor: AutorPregunta;
+  esMia: boolean;
+  respuestas: RespuestaVista[];
+}
+export interface PreguntaDocente extends PreguntaVista {
+  pildora: { id: number; title: string; moduloId: number; moduloCodigo: string; moduloOrden: number; leccion: string };
+}
