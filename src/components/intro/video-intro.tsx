@@ -1,17 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Clapperboard, ListVideo, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Clapperboard, Play, RotateCcw } from "lucide-react";
 import { resolverVideo } from "@/lib/video";
-import { formatTiempo, portadaAutomatica, urlConInicio, type CapituloIntro } from "@/lib/intro";
-import { cn } from "@/lib/utils";
+import { formatTiempo, portadaAutomatica, urlConInicio } from "@/lib/intro";
 
 interface Props {
   url: string | null;
   portada: string | null;
   titulo: string;
   duracionSeg: number | null;
-  capitulos: CapituloIntro[];
   /** Mensaje cuando aún no hay video (distinto para el docente y para el estudiante). */
   sinVideo: React.ReactNode;
   /** Avance en % (sólo .mp4, en saltos de 10 % y al terminar). */
@@ -26,18 +24,16 @@ interface Props {
  *  - capítulos clicables que saltan al minuto exacto (mp4, YouTube y Vimeo);
  *  - pantalla de cierre con la siguiente acción cuando el .mp4 termina.
  */
-export function VideoIntro({ url, portada, titulo, duracionSeg, capitulos, sinVideo, onAvance, siguiente }: Props) {
+export function VideoIntro({ url, portada, titulo, duracionSeg, sinVideo, onAvance, siguiente }: Props) {
   const fuente = resolverVideo(url);
   const [activo, setActivo] = useState(false);
   const [inicio, setInicio] = useState(0);
-  const [tiempo, setTiempo] = useState(0);
   const [duracion, setDuracion] = useState(duracionSeg ?? 0);
   const [terminado, setTerminado] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const reportado = useRef(0);
 
   const imagen = portada || portadaAutomatica(url);
-  const capituloActual = capitulos.reduce<number>((idx, c, i) => (tiempo >= c.seg ? i : idx), -1);
 
   const informar = useCallback(
     (pct: number) => {
@@ -52,7 +48,6 @@ export function VideoIntro({ url, portada, titulo, duracionSeg, capitulos, sinVi
 
   const irA = (seg: number) => {
     setTerminado(false);
-    setTiempo(seg);
     if (fuente.tipo === "archivo") {
       setActivo(true);
       const v = videoRef.current;
@@ -130,7 +125,6 @@ export function VideoIntro({ url, portada, titulo, duracionSeg, capitulos, sinVi
             onLoadedMetadata={(e) => setDuracion(Math.round(e.currentTarget.duration) || duracion)}
             onTimeUpdate={(e) => {
               const v = e.currentTarget;
-              setTiempo(v.currentTime);
               if (v.duration) informar((v.currentTime / v.duration) * 100);
             }}
             onPlay={() => setTerminado(false)}
@@ -170,35 +164,6 @@ export function VideoIntro({ url, portada, titulo, duracionSeg, capitulos, sinVi
           </div>
         )}
       </div>
-
-      {capitulos.length > 0 && (
-        <nav aria-label="Capítulos del video" className="rounded-xl bg-white/5 p-1.5 ring-1 ring-white/10">
-          <p className="flex items-center gap-1.5 px-2 pt-1 pb-1.5 text-[11px] font-semibold tracking-wider text-white/60 uppercase">
-            <ListVideo className="size-3.5" aria-hidden /> Capítulos
-          </p>
-          <ol className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-            {capitulos.map((c, i) => {
-              const actual = activo && i === capituloActual;
-              return (
-                <li key={c.seg} className="min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => irA(c.seg)}
-                    aria-current={actual ? "true" : undefined}
-                    className={cn(
-                      "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                      actual ? "bg-white text-ink" : "text-white/85 hover:bg-white/10",
-                    )}
-                  >
-                    <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums", actual ? "bg-brand text-white" : "bg-white/15")}>{formatTiempo(c.seg)}</span>
-                    <span className="truncate font-medium">{c.titulo}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )}
     </div>
   );
 }
