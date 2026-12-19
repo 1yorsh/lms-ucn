@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { sanitizarHtml } from "@/lib/sanitize";
 import { parseQuiz, toPublic } from "@/lib/quiz";
+import { parseAdjuntos, parseRubrica } from "@/lib/archivos";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import type { ModuloCurso, ModuloResumen } from "../types";
 
@@ -52,6 +53,8 @@ export async function getModuloCurso(
         urlVideo: i.urlVideo,
         contenidoHtml: sanitizarHtml(i.contenidoHtml),
         preguntas: i.tipoContenido === "ActividadHTML" ? toPublic(parseQuiz(i.datosJson)) : [],
+        adjuntos: parseAdjuntos(i.adjuntosJson),
+        entrega: i.pideEntrega ? { rubrica: parseRubrica(i.rubricaJson), fechaLimite: i.fechaLimite?.toISOString() ?? null } : null,
       })),
     })),
   };

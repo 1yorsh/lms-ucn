@@ -63,6 +63,8 @@ model Usuario {
   progresos     ProgresoEstudiante[]
   inscripciones Inscripcion[]
   introVistas   IntroVista[]
+  entregas      Entrega[]            @relation("EntregaEstudiante")
+  correcciones  Entrega[]            @relation("EntregaCorrector")
   preguntas     PreguntaPildora[]
   respuestas    RespuestaPildora[]
 
@@ -182,12 +184,21 @@ model ItemContenido {
   contenidoHtml String?       @map("contenido_html") @db.Text
   /// ActividadHTML: [{ num, preg, opA, opB, opC, ok: "A"|"B"|"C", fb }]
   datosJson     Json?         @map("datos_json") @db.JsonB
+  /// Archivos que el docente adjunta a la píldora: [{ nombre, url, bytes, tipo }]
+  adjuntosJson  Json?         @map("adjuntos_json") @db.JsonB
+  /// Si es true, el estudiante sube un archivo (hitos del trabajo aplicado) y el docente lo corrige.
+  pideEntrega   Boolean       @default(false) @map("pide_entrega")
+  /// Rúbrica de la entrega: [{ criterio, descripcion, puntos }]
+  rubricaJson   Json?         @map("rubrica_json") @db.JsonB
+  /// Fecha límite de la entrega (informativa: se puede entregar después, queda marcada como atrasada).
+  fechaLimite   DateTime?     @map("fecha_limite")
   createdAt     DateTime      @default(now()) @map("created_at")
   updatedAt     DateTime      @updatedAt @map("updated_at")
 
   modulo    Modulo               @relation(fields: [moduloId], references: [id], onDelete: Cascade)
   leccion   Leccion              @relation(fields: [leccionId], references: [id], onDelete: Cascade)
   progresos ProgresoEstudiante[]
+  entregas  Entrega[]
   preguntas PreguntaPildora[]
 
   @@index([leccionId, orden])
@@ -241,7 +252,48 @@ model IntroVista {
   @@map("intro_vistas")
 }
 
-/// 6. Preguntas de los estudiantes bajo cada píldora. Las ve todo el curso, para que las dudas
+enum EstadoEntrega {
+  Enviada
+  Corregida
+  /// El docente pidió una nueva versión: el estudiante puede volver a subir.
+  Reenvio
+}
+
+/// 6. Entregas de archivos (hitos del trabajo aplicado): una por (estudiante, píldora).
+model Entrega {
+  id                   Int           @id @default(autoincrement())
+  itemId               Int           @map("item_id")
+  usuarioId            String        @map("usuario_id")
+  estado               EstadoEntrega @default(Enviada)
+  archivoUrl           String        @map("archivo_url")
+  archivoNombre        String        @map("archivo_nombre")
+  archivoBytes         Int           @map("archivo_bytes")
+  archivoTipo          String?       @map("archivo_tipo")
+  /// Integrantes del equipo que entrega (texto libre).
+  equipo               String?
+  comentarioEstudiante String?       @map("comentario_estudiante") @db.Text
+  version              Int           @default(1)
+  enviadaAt            DateTime      @default(now()) @map("enviada_at")
+  /// Puntaje por criterio: [{ criterio, puntos, max }]
+  rubricaJson          Json?         @map("rubrica_json") @db.JsonB
+  /// Nota de 1,0 a 7,0.
+  nota                 Float?
+  comentarioDocente    String?       @map("comentario_docente") @db.Text
+  corregidaAt          DateTime?     @map("corregida_at")
+  correctorId          String?       @map("corrector_id")
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  item      ItemContenido @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  usuario   Usuario       @relation("EntregaEstudiante", fields: [usuarioId], references: [id], onDelete: Cascade)
+  corrector Usuario?      @relation("EntregaCorrector", fields: [correctorId], references: [id], onDelete: SetNull)
+
+  @@unique([usuarioId, itemId])
+  @@index([itemId, estado])
+  @@map("entregas")
+}
+
+/// 7. Preguntas de los estudiantes bajo cada píldora. Las ve todo el curso, para que las dudas
 /// y sus respuestas queden a la vista. cursoId se copia para listar rápido las pendientes del docente.
 model PreguntaPildora {
   id         Int       @id @default(autoincrement())

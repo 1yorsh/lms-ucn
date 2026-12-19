@@ -12,18 +12,21 @@ import { VideoPlayer } from "./video-player";
 import { QuizEngine } from "./quiz-engine";
 import { ActividadInteractiva } from "./actividad-interactiva";
 import { resolverActividad } from "@/lib/actividad";
+import { ListaAdjuntos } from "./adjuntos";
+import { EntregaHito } from "./entrega-hito";
 
 const ICONO = { Video: PlayCircle, Lectura: BookOpen, ActividadHTML: PenLine };
 
 interface Props {
   item: ItemCurso;
+  usuarioId: string;
   progreso: ProgresoLite | null;
   haySiguiente: boolean;
   onSiguiente: () => void;
   onProgreso: (p: ProgresoLite) => void;
 }
 
-export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onProgreso }: Props) {
+export function ContentViewer({ item, usuarioId, progreso, haySiguiente, onSiguiente, onProgreso }: Props) {
   const toast = useToast();
   const [pending, start] = useTransition();
   const completado = !!progreso?.completado;
@@ -32,6 +35,8 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
   const simulador = item.tipoContenido === "ActividadHTML" ? resolverActividad(item.urlVideo) : null;
   // Las actividades propias (/actividades/…) avisan solas al terminar; las externas se marcan a mano.
   const autoCompleta = !!simulador?.startsWith("/actividades/") && !esQuiz;
+  // Las píldoras con entrega se completan al enviar el archivo, o a mano si entregó otro integrante del equipo.
+  const conEntrega = !!item.entrega;
 
   const completar = (puntaje?: number) =>
     start(async () => {
@@ -41,7 +46,7 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
       toast(puntaje != null ? `¡Actividad completada! Nota: ${Math.round(puntaje)}%` : "¡Píldora completada!", "success");
     });
 
-  const textoBoton = item.tipoContenido === "Lectura" ? "Marcar lectura como completada" : item.tipoContenido === "Video" ? "Marcar como completado" : "Marcar actividad como completada";
+  const textoBoton = conEntrega ? "Marcar como leída (otro integrante entrega por el equipo)" : item.tipoContenido === "Lectura" ? "Marcar lectura como completada" : item.tipoContenido === "Video" ? "Marcar como completado" : "Marcar actividad como completada";
 
   return (
     <article className="mx-auto max-w-5xl animate-fade-in overflow-hidden rounded-[14px] border border-line bg-white shadow-sm">
@@ -79,6 +84,12 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
           </div>
         )}
 
+        <ListaAdjuntos adjuntos={item.adjuntos} />
+
+        {item.entrega && (
+          <EntregaHito itemId={item.id} usuarioId={usuarioId} rubrica={item.entrega.rubrica} fechaLimite={item.entrega.fechaLimite} onProgreso={onProgreso} />
+        )}
+
         {!completado && autoCompleta && (
           <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
             Esta actividad se marca como completada sola cuando la terminas, y tu nota queda guardada.
@@ -87,7 +98,7 @@ export function ContentViewer({ item, progreso, haySiguiente, onSiguiente, onPro
 
         {!completado && !esQuiz && !autoCompleta && (
           <div className="mt-8 flex justify-center border-t border-line pt-6">
-            <Button onClick={() => completar()} loading={pending} size="lg" variant="primary">
+            <Button onClick={() => completar()} loading={pending} size="lg" variant={conEntrega ? "secondary" : "primary"} className="h-auto min-h-12 py-2 text-center">
               <CheckCircle2 className="size-5" /> {textoBoton}
             </Button>
           </div>

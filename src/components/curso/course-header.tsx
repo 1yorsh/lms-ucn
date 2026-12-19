@@ -10,6 +10,8 @@ import { logoutAction } from "@/app/login/actions";
 import type { ModuloCurso } from "@/server/types";
 
 export interface UsuarioHeader {
+  /** Sólo lo necesita el visor del curso (carpeta de las entregas). */
+  id?: string;
   nombre: string;
   correo: string;
   imagen: string | null;

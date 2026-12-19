@@ -19,15 +19,17 @@ import { PreguntasCurso } from "@/components/docente/preguntas-curso";
 import { hrefIntro } from "@/lib/intro";
 import { GestionInscritos } from "@/components/admin/gestion-inscritos";
 import { EstadoBadge } from "@/components/ui/badge";
+import { PanelEntregas } from "@/components/docente/entregas";
+import { getEntregasHito, getHitosCurso } from "@/server/queries/entregas";
 import { Logo } from "@/components/ui/logo";
 import { cn, etiquetaModulo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Panel Docente" };
 
-export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string }> }) {
+export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string; hito?: string }> }) {
   const user = await requireDocentePage();
   const params = await searchParams;
-  const tab: TabDocente = (["constructor", "estudiantes", "introduccion", "preguntas"] as const).find((t) => t === params.tab) ?? "seguimiento";
+  const tab: TabDocente = (["entregas", "constructor", "estudiantes", "introduccion", "preguntas"] as const).find((t) => t === params.tab) ?? "seguimiento";
 
   const mios = await cursosGestionados(user);
   if (!params.curso) {
@@ -59,12 +61,24 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
     );
   }
 
+  if (tab === "entregas") {
+    const hitos = await getHitosCurso(curso.id);
+    const hito = hitos.find((h) => h.itemId === Number(params.hito)) ?? hitos[0] ?? null;
+    const filas = hito ? await getEntregasHito(curso.id, hito.itemId) : [];
+    return (
+      <div className="flex min-h-dvh flex-col">
+        {header}
+        <PanelEntregas key={hito?.itemId ?? 0} base={hrefPanelDocente(curso.slug)} hitos={hitos} hito={hito} filas={filas} />
+      </div>
+    );
+  }
+
   if (tab === "introduccion") {
     const datos = await getIntroEditor(curso.id);
     return (
       <div className="flex min-h-dvh flex-col">
         {header}
-        <EditorIntro datos={datos} curso={{ titulo: curso.titulo }} hrefVista={hrefIntro(curso.slug)} />
+        <EditorIntro datos={datos} curso={{ id: curso.id, titulo: curso.titulo }} hrefVista={hrefIntro(curso.slug)} />
       </div>
     );
   }

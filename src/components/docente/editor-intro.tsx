@@ -13,6 +13,8 @@ import type { IntroEditorDatos } from "@/server/queries/intro";
 import { Field, Input, Toggle } from "./form-fields";
 import { HtmlEditor } from "./html-editor";
 import { VideoIntro } from "@/components/intro/video-intro";
+import { BotonSubir } from "@/components/ui/subir-archivo";
+import { ACCEPT_VIDEO, MAX_VIDEO } from "@/lib/archivos";
 
 interface FilaCapitulo {
   key: number;
@@ -29,7 +31,7 @@ const FUENTE_LABEL = {
 
 let siguienteKey = 1;
 
-export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDatos; curso: { titulo: string }; hrefVista: string }) {
+export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDatos; curso: { id: number; titulo: string }; hrefVista: string }) {
   const toast = useToast();
   const [pending, start] = useTransition();
   const v = datos.valores;
@@ -123,6 +125,16 @@ export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDat
             <Field label="Enlace del video" hint="YouTube, Vimeo o un archivo .mp4 del sitio (por ejemplo /videos/intro-gch.mp4).">
               <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" />
             </Field>
+            <BotonSubir
+              destino={{ tipo: "contenido", cursoId: curso.id, video: true }}
+              accept={ACCEPT_VIDEO}
+              max={MAX_VIDEO}
+              size="sm"
+              onSubido={(a) => { setVideoUrl(a.url); toast("Video subido. Recuerda guardar la introducción.", "success"); }}
+              onError={(m) => toast(m, "error")}
+            >
+              Subir video desde mi computador
+            </BotonSubir>
             {fuente && (
               <p className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", FUENTE_LABEL[fuente.tipo].tono)}>
                 {fuente.tipo !== "invalido" && <Check className="size-3.5" aria-hidden />} {FUENTE_LABEL[fuente.tipo].texto}

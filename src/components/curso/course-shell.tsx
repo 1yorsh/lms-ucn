@@ -123,6 +123,7 @@ export function CourseShell({ modulo, modulos, progresosIniciales, recientesInic
               <ContentViewer
                 key={activo.id}
                 item={activo}
+                usuarioId={usuario.id ?? ""}
                 progreso={progresos.find((p) => p.itemId === activo.id) ?? null}
                 haySiguiente={!!siguienteItem(estado, activo.id)}
                 onSiguiente={irAlSiguiente}
