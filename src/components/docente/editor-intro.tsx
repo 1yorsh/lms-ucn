@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Check, CheckCircle2, Eye, ImageIcon, ListVideo, Plus, Save, Target, Trash2, Users, Video } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CheckCircle2, Eye, ImageIcon, Plus, Save, Target, Trash2, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { guardarIntro } from "@/server/actions/intro";
@@ -40,7 +40,7 @@ export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDat
   const [duracion, setDuracion] = useState(v.duracionSeg ? formatTiempo(v.duracionSeg) : "");
   const [mensaje, setMensaje] = useState(v.mensajeHtml);
   const [aprendizajes, setAprendizajes] = useState<{ key: number; texto: string }[]>(() => v.aprendizajes.map((texto) => ({ key: siguienteKey++, texto })));
-  const [capitulos, setCapitulos] = useState<FilaCapitulo[]>(() => v.capitulos.map((c) => ({ key: siguienteKey++, tiempo: formatTiempo(c.seg), titulo: c.titulo })));
+  const [capitulos] = useState<FilaCapitulo[]>(() => v.capitulos.map((c) => ({ key: siguienteKey++, tiempo: formatTiempo(c.seg), titulo: c.titulo })));
   const [obligatoria, setObligatoria] = useState(v.obligatoria);
   const [guardado, setGuardado] = useState(() =>
     JSON.stringify({
@@ -141,48 +141,6 @@ export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDat
             </div>
           </Tarjeta>
 
-          <Tarjeta titulo="Capítulos del video" icono={ListVideo} ayuda="Los estudiantes saltan directo a cada parte. Opcional, pero muy útil en videos de más de 2 minutos.">
-            {capitulos.length === 0 && <p className="text-sm text-muted">Aún no hay capítulos.</p>}
-            <ul className="space-y-2">
-              {capitulos.map((c, i) => {
-                const malo = !!c.tiempo.trim() && parseTiempo(c.tiempo) === null;
-                return (
-                  <li key={c.key} className="flex items-center gap-2">
-                    <div className="w-24 shrink-0">
-                      <Input
-                        value={c.tiempo}
-                        onChange={(e) => setCapitulos((p) => p.map((x) => (x.key === c.key ? { ...x, tiempo: e.target.value } : x)))}
-                        placeholder="0:45"
-                        aria-label={`Minuto del capítulo ${i + 1}`}
-                        className={cn("text-center tabular-nums", malo && "border-danger")}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <Input
-                        value={c.titulo}
-                        onChange={(e) => setCapitulos((p) => p.map((x) => (x.key === c.key ? { ...x, titulo: e.target.value } : x)))}
-                        placeholder="Cómo se evalúa el curso"
-                        aria-label={`Título del capítulo ${i + 1}`}
-                      />
-                    </div>
-                    <button type="button" onClick={() => setCapitulos((p) => p.filter((x) => x.key !== c.key))} className="rounded-lg p-2 text-muted hover:bg-danger-soft hover:text-danger" aria-label="Quitar capítulo">
-                      <Trash2 className="size-4" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <Button
-              variant="secondary"
-              size="sm"
-              type="button"
-              disabled={capitulos.length >= 30}
-              onClick={() => setCapitulos((p) => [...p, { key: siguienteKey++, tiempo: p.length ? "" : "0:00", titulo: p.length ? "" : "Bienvenida" }])}
-            >
-              <Plus className="size-4" /> Agregar capítulo
-            </Button>
-          </Tarjeta>
-
           <Tarjeta titulo="Lo que aprenderás" icono={Target} ayuda="Los resultados de aprendizaje del curso, en lenguaje del estudiante. Entre 4 y 6 funciona mejor.">
             <ul className="space-y-2">
               {aprendizajes.map((a, i) => (
@@ -255,7 +213,6 @@ export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDat
                 portada={portadaUrl.trim() || null}
                 titulo={titulo.trim() || `Bienvenida a ${curso.titulo}`}
                 duracionSeg={duracionSeg}
-                capitulos={capitulosValidos}
                 sinVideo={<p>Pega el enlace del video para verlo aquí.</p>}
               />
             </div>

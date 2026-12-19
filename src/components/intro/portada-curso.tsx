@@ -163,7 +163,6 @@ export function PortadaCurso({ data, usuario, gestor }: Props) {
                 portada={intro.portadaUrl}
                 titulo={titulo}
                 duracionSeg={intro.duracionSeg}
-                capitulos={intro.capitulos}
                 onAvance={onAvance}
                 siguiente={hrefContinuar && moduloContinuar ? { texto: `${textoCta}: ${etiquetaModulo(moduloContinuar.codigo, moduloContinuar.orden)}`, href: hrefContinuar } : null}
                 sinVideo={
