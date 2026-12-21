@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { upload } from "@vercel/blob/client";
 import { Button, type ButtonProps } from "./button";
+import { accesoEntregas } from "@/server/actions/entregas";
 import { nombreSeguro, formatoBytes, prefijoContenido, prefijoEntrega, type DestinoSubida } from "@/lib/archivos";
 
 export interface ArchivoSubido {
@@ -49,8 +50,10 @@ export function BotonSubir({
       : prefijoEntrega(destino.itemId, usuarioId ?? "");
     setAvance(0);
     try {
+      // Las entregas de estudiantes son privadas: sólo las abren su autor y el docente.
+      const access = destino.tipo === "entrega" ? await accesoEntregas() : "public";
       const blob = await upload(carpeta + nombreSeguro(file.name), file, {
-        access: "public",
+        access,
         handleUploadUrl: "/api/subir",
         clientPayload: JSON.stringify(destino),
         multipart: file.size > 20 * 1024 * 1024,

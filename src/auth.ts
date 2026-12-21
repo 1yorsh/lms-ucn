@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
+import { limpiarFallos, minutosBloqueado, registrarFallo } from "@/server/services/limite-login";
 
 const credencialesSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -16,6 +17,11 @@ class CredencialesInvalidas extends CredentialsSignin {
   code = "credenciales_invalidas";
 }
 
+/** Demasiados intentos fallidos con el mismo correo: se espera unos minutos. */
+class CorreoBloqueado extends CredentialsSignin {
+  code = "bloqueado";
+}
+
 const providers: Provider[] = [
   Credentials({
     name: "Correo institucional",
@@ -24,11 +30,16 @@ const providers: Provider[] = [
       const parsed = credencialesSchema.safeParse(raw);
       if (!parsed.success) throw new CredencialesInvalidas();
 
-      const usuario = await prisma.usuario.findUnique({ where: { correo: parsed.data.email } });
-      if (!usuario?.passwordHash) throw new CredencialesInvalidas();
+      const correo = parsed.data.email;
+      if ((await minutosBloqueado(correo)) > 0) throw new CorreoBloqueado();
 
-      const ok = await bcrypt.compare(parsed.data.password, usuario.passwordHash);
-      if (!ok) throw new CredencialesInvalidas();
+      const usuario = await prisma.usuario.findUnique({ where: { correo } });
+      // También se cuentan los correos que no existen, para no revelar cuáles son reales.
+      const ok = !!usuario?.passwordHash && (await bcrypt.compare(parsed.data.password, usuario.passwordHash));
+      if (!usuario || !ok) {
+        throw (await registrarFallo(correo)) ? new CorreoBloqueado() : new CredencialesInvalidas();
+      }
+      await limpiarFallos(correo);
 
       await prisma.usuario.update({ where: { id: usuario.id }, data: { ultimoAcceso: new Date() } });
       return { id: usuario.id, name: usuario.nombre, email: usuario.correo, image: usuario.avatarUrl, rol: usuario.rol };

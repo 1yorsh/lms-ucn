@@ -271,6 +271,17 @@ Sin ese paso, los botones «Subir» muestran «Falta conectar el almacenamiento 
 - Al quitar un archivo de una píldora, o al reemplazar una entrega, el archivo anterior se borra del almacenamiento.
 - Para probar subidas en tu PC, copia `BLOB_READ_WRITE_TOKEN` desde Vercel (Settings → Environment Variables) a tu `.env`.
 
+**Entregas privadas (recomendado).** Con un segundo almacén *privado*, las entregas de los estudiantes no se
+pueden abrir con el enlace: sólo las ven su autor y el docente, con la sesión iniciada.
+
+1. En Vercel: **Storage** → **Create** → **Blob**, nombre `lms-entregas`, acceso **Private**.
+2. Al conectarlo al proyecto, marca **Add a read-write token env var** y en **Custom Environment Variable Prefix** escribe `BLOB_PRIVADO`.
+   Así Vercel crea la variable `BLOB_PRIVADO_READ_WRITE_TOKEN`.
+3. Vuelve a publicar (**Deployments → ⋯ → Redeploy**).
+
+Sin ese almacén, las entregas siguen en el almacén público como antes. Las entregas ya subidas se quedan donde están.
+Además, el servidor revisa el contenido de cada entrega (un PDF debe ser de verdad un PDF) y rechaza los archivos disfrazados.
+
 ### 6.8 Respaldos
 
 Neon guarda historial para restaurar a un momento anterior (*Restore*, 6 horas en el plan gratuito y más en los
@@ -385,5 +396,10 @@ Un módulo con 100 estudiantes ocupa unos pocos MB, así que el plan gratuito al
 - [ ] `.env` y `.env.produccion` **no** están en GitHub (`git status` no debe mostrarlos).
 - [ ] No existen las cuentas demo en producción (`npm run prod:usuario -- listar`).
 - [ ] La contraseña del docente tiene 10 caracteres o más y no es la de ejemplo.
+- [ ] Almacén privado para entregas conectado (`BLOB_PRIVADO_READ_WRITE_TOKEN`, sección 6.7).
+
+El LMS ya trae: bloqueo de 15 minutos tras 5 contraseñas incorrectas con el mismo correo (sólo el login con
+contraseña; el de Microsoft lo protege Microsoft), y notas de los simuladores que sólo se aceptan si la actividad
+se abrió en el curso y duró al menos 30 segundos.
 - [ ] Videos y lecturas de ejemplo reemplazados por el material real.
 - [ ] Revisado con la universidad el tratamiento de datos personales de estudiantes (correo, nombre y progreso).

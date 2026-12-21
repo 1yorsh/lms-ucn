@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { exigirGestion } from "@/server/services/permisos";
 import { verificarAcceso } from "@/server/services/acceso";
+import { tokenPrivado } from "@/server/services/archivos";
 import {
   MAX_DOCUMENTO, MAX_ENTREGA, MAX_VIDEO, TIPOS_DOCUMENTO, TIPOS_ENTREGA, TIPOS_VIDEO,
   prefijoContenido, prefijoEntrega,
@@ -14,6 +15,14 @@ const destinoSchema = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("contenido"), cursoId: z.number().int().positive(), video: z.boolean().optional() }),
   z.object({ tipo: z.literal("entrega"), itemId: z.number().int().positive() }),
 ]);
+
+function tipoDestino(clientPayload: string | null | undefined) {
+  try {
+    return (JSON.parse(clientPayload ?? "null") as { tipo?: unknown } | null)?.tipo;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * Subida directa del navegador a Vercel Blob (sin pasar el archivo por el servidor,
@@ -28,10 +37,13 @@ export async function POST(request: Request) {
     );
   }
   const body = (await request.json()) as HandleUploadBody;
+  // Las entregas de estudiantes van al almacén privado (si está configurado).
+  const esEntrega = body.type === "blob.generate-client-token" && tipoDestino(body.payload.clientPayload) === "entrega";
   try {
     const res = await handleUpload({
       body,
       request,
+      token: esEntrega ? tokenPrivado() : undefined,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
         const session = await auth();
         const user = session?.user;
