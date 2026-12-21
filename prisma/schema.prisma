@@ -63,6 +63,7 @@ model Usuario {
   progresos     ProgresoEstudiante[]
   inscripciones Inscripcion[]
   introVistas   IntroVista[]
+  tutoriales    TutorialVisto[]
   entregas      Entrega[]            @relation("EntregaEstudiante")
   correcciones  Entrega[]            @relation("EntregaCorrector")
   preguntas     PreguntaPildora[]
@@ -341,4 +342,16 @@ model IntentoLogin {
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
   @@map("intentos_login")
+}
+
+/// Tutoriales de Desarrollo docente que cada docente ya vio (≥ 90 % del video). La lista vive en src/lib/tutoriales.ts.
+model TutorialVisto {
+  usuarioId String   @map("usuario_id")
+  slug      String
+  vistoAt   DateTime @default(now()) @map("visto_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, slug])
+  @@map("tutoriales_vistos")
 }
