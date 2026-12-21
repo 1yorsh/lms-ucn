@@ -106,11 +106,6 @@ export async function getIntroCurso(
   };
 }
 
-/** ¿El estudiante ya pasó por la introducción? (para mandarlo ahí la primera vez). */
-export async function vioIntro(usuarioId: string, cursoId: number) {
-  return !!(await prisma.introVista.findUnique({ where: { usuarioId_cursoId: { usuarioId, cursoId } }, select: { id: true } }));
-}
-
 /** Datos del editor del docente: lo guardado + cuántos estudiantes la abrieron y vieron el video. */
 export async function getIntroEditor(cursoId: number) {
   const curso = await prisma.curso.findUniqueOrThrow({ where: { id: cursoId } });

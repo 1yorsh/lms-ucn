@@ -195,7 +195,7 @@ export function EditorIntro({ datos, curso, hrefVista }: { datos: IntroEditorDat
             <Toggle
               checked={obligatoria}
               onChange={setObligatoria}
-              label="Mostrar la introducción la primera vez que el estudiante entra al curso"
+              label="Mostrar siempre la introducción primero al entrar al curso"
               hint="Si la apagas, sigue disponible desde el temario («Introducción del curso»)."
             />
           </Tarjeta>

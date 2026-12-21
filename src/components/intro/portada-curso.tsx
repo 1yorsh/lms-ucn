@@ -307,7 +307,7 @@ export function PortadaCurso({ data, usuario, gestor }: Props) {
                 </p>
                 <p className="mt-1 text-sm text-amber-900/80">
                   {intro.obligatoria
-                    ? "La verán automáticamente la primera vez que entren al curso."
+                    ? "Es lo primero que verán cada vez que entren al curso."
                     : "Está disponible desde el temario, pero no se muestra sola al entrar."}
                 </p>
                 {usuario.panelDocente && (
