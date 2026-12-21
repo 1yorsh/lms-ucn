@@ -5,6 +5,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { CirclePlay } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
+import { VideoTutorial } from "./video-tutorial";
 import { TUTORIALES, type Tutorial } from "@/lib/tutoriales";
 import type { TabDocente } from "@/components/docente/docente-header";
 
@@ -28,7 +29,7 @@ export function AyudaPestana({ tab }: { tab: TabDocente }) {
       </div>
       {abierto && createPortal(
         <Modal open onClose={() => setAbierto(null)} title={abierto.titulo} className="max-w-4xl!">
-          <video src={abierto.video} poster={abierto.portada} controls playsInline className="aspect-video w-full rounded-lg bg-slate-900" />
+          <VideoTutorial tutorial={abierto} className="rounded-lg" />
         </Modal>,
         document.body, // el encabezado usa backdrop-blur y atraparía el modal
       )}

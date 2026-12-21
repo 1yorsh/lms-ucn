@@ -25,7 +25,7 @@ export function HeaderPortafolio({ activo, user }: { activo: "cursos" | "desarro
         <nav className="ml-1 flex items-center gap-1 md:ml-4" aria-label="Principal">
           {enlaces.map((e) => (
             <Link key={e.id} href={e.href} aria-current={activo === e.id ? "page" : undefined}
-              className={cn("rounded-lg px-2 py-2 text-[13px] font-semibold whitespace-nowrap sm:px-3 sm:text-sm", activo === e.id ? "text-brand" : "text-slate-600 hover:bg-slate-50")}>
+              className={cn("rounded-lg px-2 py-2 text-[13px] font-semibold whitespace-nowrap sm:px-3 sm:text-sm", e.id === "cursos" && "hidden md:block", activo === e.id ? "text-brand" : "text-slate-600 hover:bg-slate-50")}>
               {e.texto}
             </Link>
           ))}

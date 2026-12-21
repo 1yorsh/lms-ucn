@@ -33,8 +33,8 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
 
   const mios = await cursosGestionados(user);
   if (!params.curso) {
-    if (mios.length === 1) redirect(hrefPanelDocente(mios[0].slug));
-    return <ElegirCurso cursos={mios} />;
+    if (mios.length === 1) redirect(`${hrefPanelDocente(mios[0].slug)}${params.tab ? `&tab=${tab}` : ""}`);
+    return <ElegirCurso cursos={mios} tab={params.tab ? tab : null} />;
   }
 
   const curso = await prisma.curso.findUnique({ where: { slug: params.curso } });
@@ -136,7 +136,7 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
   );
 }
 
-function ElegirCurso({ cursos }: { cursos: { id: number; slug: string; titulo: string; estado: keyof typeof ESTADO_CURSO_LABEL; semestre: number }[] }) {
+function ElegirCurso({ cursos, tab }: { tab: TabDocente | null; cursos: { id: number; slug: string; titulo: string; estado: keyof typeof ESTADO_CURSO_LABEL; semestre: number }[] }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line bg-white">
@@ -150,7 +150,7 @@ function ElegirCurso({ cursos }: { cursos: { id: number; slug: string; titulo: s
         <ul className="mt-4 divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
           {cursos.map((c) => (
             <li key={c.id}>
-              <Link href={hrefPanelDocente(c.slug)} className="flex items-center gap-3 px-5 py-4 hover:bg-slate-50">
+              <Link href={`${hrefPanelDocente(c.slug)}${tab ? `&tab=${tab}` : ""}`} className="flex items-center gap-3 px-5 py-4 hover:bg-slate-50">
                 <span className="flex-1">
                   <span className="block font-semibold">{c.titulo}</span>
                   <span className="text-xs text-muted">{c.semestre}.º semestre · {ESTADO_CURSO_LABEL[c.estado]}</span>
