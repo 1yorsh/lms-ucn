@@ -1,10 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import { ArrowRight, CheckCircle2, BookOpen, PlayCircle, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
-import { marcarCompletado } from "@/server/actions/progreso";
+import { iniciarActividad, marcarCompletado } from "@/server/actions/progreso";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import { formatFechaHora, TIPO_LABEL_LARGO } from "@/lib/utils";
 import type { ItemCurso } from "@/server/types";
@@ -38,9 +38,23 @@ export function ContentViewer({ item, usuarioId, progreso, haySiguiente, onSigui
   // Las píldoras con entrega se completan al enviar el archivo, o a mano si entregó otro integrante del equipo.
   const conEntrega = !!item.entrega;
 
+  // Al abrir un simulador propio, el servidor entrega un ticket firmado que acompaña a la nota.
+  const ticket = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    ticket.current = undefined;
+    if (!autoCompleta) return;
+    let vigente = true;
+    void iniciarActividad(item.id).then((r) => {
+      if (vigente && r.ok) ticket.current = r.data;
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [item.id, autoCompleta]);
+
   const completar = (puntaje?: number) =>
     start(async () => {
-      const r = await marcarCompletado(item.id, puntaje);
+      const r = await marcarCompletado(item.id, puntaje, puntaje != null ? ticket.current : undefined);
       if (!r.ok) return toast(r.error, "error");
       onProgreso(r.data);
       toast(puntaje != null ? `¡Actividad completada! Nota: ${Math.round(puntaje)}%` : "¡Píldora completada!", "success");

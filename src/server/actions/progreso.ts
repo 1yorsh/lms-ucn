@@ -7,12 +7,14 @@ import { sesionActual } from "@/lib/auth-guards";
 import { calificar, parseQuiz, type Opcion } from "@/lib/quiz";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import { verificarAcceso } from "../services/acceso";
+import { emitirTicket, verificarTicket } from "../services/ticket-actividad";
 import type { ActionResult } from "../types";
 
 const idSchema = z.coerce.number().int().positive();
 const opcionSchema = z.enum(["A", "B", "C"]);
 
 function errorMsg(e: unknown) {
+  if (e instanceof z.ZodError) return e.issues[0]?.message ?? "Datos inválidos.";
   return e instanceof Error ? e.message : "Ocurrió un error inesperado.";
 }
 
@@ -20,13 +22,30 @@ function aLite(p: { itemId: number; completado: boolean; puntajeActividad: numbe
   return { ...p, fechaCompletado: p.fechaCompletado?.toISOString() ?? null };
 }
 
-const puntajeSchema = z.coerce.number().min(0).max(100).transform((n) => Math.round(n));
+// El motor de actividades envía siempre un entero de 0 a 100: cualquier otra cosa se rechaza.
+const puntajeSchema = z.number({ message: "Puntaje inválido." }).int("Puntaje inválido.").min(0, "Puntaje inválido.").max(100, "Puntaje inválido.");
+
+/**
+ * Se llama al abrir un simulador: devuelve el ticket firmado que luego acompaña al puntaje.
+ * Sin ticket válido (o si la actividad "se terminó" en menos de 30 segundos), la nota no se guarda.
+ */
+export async function iniciarActividad(itemIdRaw: number): Promise<ActionResult<string>> {
+  try {
+    const usuario = await sesionActual();
+    const itemId = idSchema.parse(itemIdRaw);
+    const { item } = await verificarAcceso(usuario, itemId);
+    if (item.tipoContenido !== "ActividadHTML") throw new Error("Esta píldora no es una actividad.");
+    return { ok: true, data: emitirTicket(usuario.id, itemId) };
+  } catch (e) {
+    return { ok: false, error: errorMsg(e) };
+  }
+}
 
 /**
  * Marca un Video, Lectura o actividad interactiva como completado (idempotente gracias al índice único).
  * Las actividades interactivas (simuladores en /actividades) informan además su puntaje: se guarda el mejor.
  */
-export async function marcarCompletado(itemIdRaw: number, puntajeRaw?: number): Promise<ActionResult<ProgresoLite>> {
+export async function marcarCompletado(itemIdRaw: number, puntajeRaw?: number, ticket?: string): Promise<ActionResult<ProgresoLite>> {
   try {
     const usuario = await sesionActual();
     const itemId = idSchema.parse(itemIdRaw);
@@ -36,6 +55,7 @@ export async function marcarCompletado(itemIdRaw: number, puntajeRaw?: number): 
       return { ok: false, error: "Responde el quiz para completar esta actividad." };
     }
     const puntaje = item.tipoContenido === "ActividadHTML" && puntajeRaw != null ? puntajeSchema.parse(puntajeRaw) : null;
+    if (puntaje !== null) verificarTicket(ticket, usuario.id, itemId);
 
     if (puntaje !== null) {
       const mejor = Math.max(puntaje, previo?.puntajeActividad ?? 0);

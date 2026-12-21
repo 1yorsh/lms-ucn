@@ -1,7 +1,8 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn, signOut } from "@/auth";
+import { BLOQUEO_MIN, MAX_FALLOS } from "@/server/services/limite-login";
 
 export type LoginState = { error?: string; email?: string } | undefined;
 
@@ -25,8 +26,13 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     });
   } catch (e) {
     if (e instanceof AuthError) {
+      const bloqueado = e instanceof CredentialsSignin && e.code === "bloqueado";
       return {
-        error: e.type === "CredentialsSignin" ? "Correo o contraseña incorrectos." : "No se pudo iniciar sesión. Inténtalo de nuevo.",
+        error: bloqueado
+          ? `Hubo ${MAX_FALLOS} intentos fallidos con este correo. Por seguridad, espera ${BLOQUEO_MIN} minutos antes de volver a intentarlo.`
+          : e.type === "CredentialsSignin"
+            ? "Correo o contraseña incorrectos."
+            : "No se pudo iniciar sesión. Inténtalo de nuevo.",
         email: String(formData.get("email") ?? ""), // React 19 reinicia el formulario: conservamos el correo
       };
     }

@@ -331,3 +331,14 @@ model RespuestaPildora {
   @@index([preguntaId, createdAt])
   @@map("respuestas_pildora")
 }
+
+/// Intentos fallidos de inicio de sesión con contraseña (protección contra fuerza bruta).
+/// Sólo lo usa el login con correo y contraseña; el login con Microsoft lo protege Microsoft.
+model IntentoLogin {
+  correo         String    @id
+  fallos         Int       @default(0)
+  bloqueadoHasta DateTime? @map("bloqueado_hasta")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("intentos_login")
+}

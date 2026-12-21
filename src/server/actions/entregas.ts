@@ -8,7 +8,7 @@ import { sesionActual, sesionDocente } from "@/lib/auth-guards";
 import { parseRubrica, prefijoEntrega } from "@/lib/archivos";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import { verificarAcceso } from "../services/acceso";
-import { borrarBlobs, verificarBlob } from "../services/archivos";
+import { borrarBlobs, entregasPrivadas, verificarBlob } from "../services/archivos";
 import { cursoDeItem, exigirGestion } from "../services/permisos";
 import { aVista } from "../queries/entregas";
 import type { ActionResult, EntregaVista } from "../types";
@@ -20,6 +20,12 @@ function fallo(e: unknown): { ok: false; error: string } {
 }
 
 const idSchema = z.coerce.number().int().positive();
+
+/** Cómo debe subir el navegador las entregas: al almacén privado si está configurado. */
+export async function accesoEntregas(): Promise<"private" | "public"> {
+  await sesionActual();
+  return entregasPrivadas() ? "private" : "public";
+}
 
 /** La entrega del estudiante en sesión para una píldora (o null si aún no entrega). */
 export async function miEntrega(itemIdRaw: number): Promise<ActionResult<EntregaVista | null>> {
