@@ -9,12 +9,11 @@ import { getCompletadosRecientes, getModuloCurso, getModulos, getProgresoModulo 
 import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
 import { CourseShell } from "@/components/curso/course-shell";
 import { hrefIntro, introConContenido } from "@/lib/intro";
-import { vioIntro } from "@/server/queries/intro";
 
 export const metadata: Metadata = { title: "Mi curso" };
 
 /**
- * /curso?c=<slug>            → primer módulo publicado del curso
+ * /curso?c=<slug>            → entrada al curso: siempre pasa primero por la introducción (si está activada y tiene contenido)
  * /curso?modulo=<id>         → el curso se deduce del módulo (enlaces del temario y del constructor)
  */
 export default async function CursoPage({ searchParams }: { searchParams: Promise<{ c?: string; modulo?: string; item?: string }> }) {
@@ -45,9 +44,10 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
   const esGestor = gestiona(acceso);
   const panel = esGestor ? hrefPanelDocente(curso.slug) : null;
 
-  // Primera visita del estudiante: lo recibe la introducción del curso (si el docente la preparó).
+  // Toda entrada al curso (estudiantes y docentes, en cada visita) parte por la introducción.
+  // Los enlaces a un módulo concreto (?modulo=) van directo: son los que usa la propia portada para continuar.
   const hayIntro = introConContenido(curso);
-  if (!esGestor && !solicitado && hayIntro && curso.introObligatoria && !(await vioIntro(user.id, curso.id))) {
+  if (!solicitado && hayIntro && curso.introObligatoria) {
     redirect(hrefIntro(curso.slug));
   }
 

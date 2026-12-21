@@ -97,7 +97,7 @@ model Curso {
   introAprendizajes String[] @default([]) @map("intro_aprendizajes")
   /// Capítulos del video: [{ seg: 45, titulo: "Cómo se evalúa" }]
   introCapitulos    Json?    @map("intro_capitulos") @db.JsonB
-  /// Si es true, el estudiante ve la introducción la primera vez que entra al curso.
+  /// Si es true, la introducción aparece primero cada vez que se entra al curso.
   introObligatoria  Boolean  @default(true) @map("intro_obligatoria")
 
   createdAt DateTime @default(now()) @map("created_at")
