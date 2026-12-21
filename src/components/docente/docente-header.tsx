@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BarChart3, Blocks, Clapperboard, Inbox, MessagesSquare, Repeat, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefCurso, hrefPanelDocente } from "@/lib/catalogo";
+import { AyudaPestana } from "@/components/desarrollo/ayuda-pestana";
 import { Logo } from "@/components/ui/logo";
 
 export type TabDocente = "seguimiento" | "entregas" | "preguntas" | "introduccion" | "constructor" | "estudiantes";
@@ -72,6 +73,7 @@ export function DocenteHeader({
           ))}
         </nav>
       </div>
+      <AyudaPestana tab={tab} />
     </header>
   );
 }

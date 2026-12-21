@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { GraduationCap, ShieldCheck } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { requireUser } from "@/lib/auth-guards";
 import { getAvanceCursos } from "@/server/queries/curso";
 import { getPortafolio } from "@/server/queries/portafolio";
-import { Logo } from "@/components/ui/logo";
 import { LogoIngenieria, UCN } from "@/components/ui/marca-ucn";
-import { MenuUsuario } from "@/components/curso/course-header";
+import { HeaderPortafolio } from "@/components/portafolio/header-portafolio";
 import { CatalogoCursos } from "@/components/portafolio/catalogo-cursos";
 
 export const metadata: Metadata = { title: "Mis cursos" };
@@ -27,28 +25,7 @@ export default async function CursosPage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
-          <Link href="/cursos" className="flex shrink-0 items-center gap-3" title={UCN.nombre}>
-            <Logo />
-            <span className="hidden leading-tight sm:block">
-              <span className="block text-sm font-bold">LMS UCN</span>
-              <span className="block text-xs text-muted">Ingeniería Civil Industrial</span>
-            </span>
-          </Link>
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Principal">
-            <span className="rounded-lg px-3 py-2 text-sm font-semibold text-brand" aria-current="page">Explorar cursos</span>
-          </nav>
-          <div className="ml-auto flex items-center gap-3">
-            {esAdmin && (
-              <Link href="/admin" className="hidden h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-800 sm:inline-flex">
-                <ShieldCheck className="size-4" /> Administración
-              </Link>
-            )}
-            <MenuUsuario usuario={{ nombre, correo: user.email ?? "", imagen: user.image ?? null, panelDocente: null, esAdmin }} />
-          </div>
-        </div>
-      </header>
+      <HeaderPortafolio activo="cursos" user={user} />
 
       <main className="flex-1">
         <section className="bg-gradient-to-br from-brand to-[#002f75] text-white">
