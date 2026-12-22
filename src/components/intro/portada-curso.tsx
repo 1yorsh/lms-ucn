@@ -259,11 +259,11 @@ export function PortadaCurso({ data, usuario, gestor }: Props) {
                         >
                           {completo ? <Check className="size-5" strokeWidth={3} aria-label="Completado" /> : i + 1}
                         </span>
-                        <Link
-                          href={`/curso?modulo=${m.id}`}
+                        {/* La tarjeta es sólo de lectura: al módulo se entra con su botón. */}
+                        <div
                           className={cn(
-                            "group block min-w-0 flex-1 rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5",
-                            actual ? "border-brand/40 bg-brand-softer" : "border-line bg-white hover:border-brand/30",
+                            "min-w-0 flex-1 rounded-xl border p-4 sm:p-5",
+                            actual ? "border-brand/40 bg-brand-softer" : "border-line bg-white",
                           )}
                         >
                           <div className="flex flex-wrap items-center gap-2">
@@ -275,8 +275,8 @@ export function PortadaCurso({ data, usuario, gestor }: Props) {
                               </span>
                             )}
                           </div>
-                          <h3 className="mt-2 text-base font-bold leading-snug group-hover:text-brand sm:text-lg">{m.title}</h3>
-                          {m.descripcion && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.descripcion}</p>}
+                          <h3 className="mt-2 text-base font-bold leading-snug sm:text-lg">{m.title}</h3>
+                          {m.descripcion && <p className="mt-1 text-sm leading-relaxed text-muted">{m.descripcion}</p>}
                           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
                             <span className="inline-flex items-center gap-1"><BookOpen className="size-3.5" aria-hidden /> {m.lecciones} lecciones</span>
                             {m.videos > 0 && <span className="inline-flex items-center gap-1"><PlayCircle className="size-3.5" aria-hidden /> {m.videos} videos</span>}
@@ -289,7 +289,14 @@ export function PortadaCurso({ data, usuario, gestor }: Props) {
                               <span className="w-10 shrink-0 text-right text-xs font-semibold text-slate-600 tabular-nums">{p}%</span>
                             </div>
                           )}
-                        </Link>
+                          <Link
+                            href={`/curso?modulo=${m.id}`}
+                            aria-label={`Ir al módulo ${m.codigo}: ${m.title}`}
+                            className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-brand/30 bg-white px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand-soft"
+                          >
+                            Ir al módulo <ArrowRight className="size-4" aria-hidden />
+                          </Link>
+                        </div>
                       </li>
                     );
                   })}
