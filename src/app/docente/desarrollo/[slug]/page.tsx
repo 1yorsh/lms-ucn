@@ -6,23 +6,25 @@ import { requireDocentePage } from "@/lib/auth-guards";
 import { hrefPanelDocente } from "@/lib/catalogo";
 import { cursosGestionados } from "@/server/services/permisos";
 import { HeaderPortafolio } from "@/components/portafolio/header-portafolio";
-import { getTutorialesVistos } from "@/server/queries/tutoriales";
+import { getTutoriales, getTutorialesVistos } from "@/server/queries/tutoriales";
 import { VideoTutorial } from "@/components/desarrollo/video-tutorial";
 import { Miniatura } from "@/components/desarrollo/miniatura";
-import { TUTORIALES, hrefTutorial } from "@/lib/tutoriales";
+import { accionTutorial, hrefTutorial } from "@/lib/tutoriales";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: TUTORIALES.find((x) => x.slug === slug)?.titulo ?? "Desarrollo docente" };
+  const tutoriales = await getTutoriales();
+  return { title: tutoriales.find((x) => x.slug === slug)?.titulo ?? "Desarrollo docente" };
 }
 
 export default async function TutorialPage({ params }: { params: Promise<{ slug: string }> }) {
   const user = await requireDocentePage();
   const { slug } = await params;
-  const t = TUTORIALES.find((x) => x.slug === slug);
+  const tutoriales = await getTutoriales();
+  const t = tutoriales.find((x) => x.slug === slug);
   if (!t) notFound();
-  const siguiente = TUTORIALES.find((x) => x.numero === t.numero + 1);
+  const siguiente = tutoriales[tutoriales.indexOf(t) + 1];
   const [cursos, vistos] = await Promise.all([cursosGestionados(user), getTutorialesVistos(user.id)]);
   const practicar = cursos.length === 1 ? `${hrefPanelDocente(cursos[0].slug)}&tab=${t.tab}` : `/docente?tab=${t.tab}`;
 
@@ -38,7 +40,7 @@ export default async function TutorialPage({ params }: { params: Promise<{ slug:
               <h1 className="text-2xl font-bold">{t.titulo}</h1>
               <p className="mt-1 text-muted">{t.resumen}</p>
             </div>
-            <Link href={practicar} className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"><PencilRuler className="size-4" /> {t.accion}</Link>
+            <Link href={practicar} className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"><PencilRuler className="size-4" /> {accionTutorial(t)}</Link>
           </div>
           {t.nota && <p className="mt-5 rounded-xl bg-warning-soft px-4 py-3 text-sm text-amber-900">{t.nota}</p>}
           {t.pasos.length > 0 && (
@@ -53,10 +55,10 @@ export default async function TutorialPage({ params }: { params: Promise<{ slug:
         <aside>
           <h2 className="text-base font-bold">Tutoriales</h2>
           <ul className="mt-3 space-y-1.5">
-            {TUTORIALES.map((x) => {
-              const activo = x.numero === t.numero;
+            {tutoriales.map((x) => {
+              const activo = x.id === t.id;
               return (
-                <li key={x.numero}>
+                <li key={x.id}>
                   <Link href={hrefTutorial(x.slug)} aria-current={activo ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl border p-2", activo ? "border-brand bg-brand-softer" : "border-transparent hover:bg-white")}>
                     <Miniatura tutorial={x} className="w-32 shrink-0 rounded-lg!" />
                     <span className="min-w-0 text-sm">

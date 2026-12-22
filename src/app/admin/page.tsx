@@ -4,6 +4,8 @@ import { ChevronRight, Plus } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth-guards";
 import { ESTADO_CURSO_LABEL } from "@/lib/catalogo";
 import { getCursosAdmin, getUsuarios } from "@/server/queries/admin";
+import { getTutoriales } from "@/server/queries/tutoriales";
+import { ListaTutoriales } from "@/components/admin/lista-tutoriales";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { TablaUsuarios } from "@/components/admin/tabla-usuarios";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +16,31 @@ const TONO_ESTADO = { Abierto: "success", Proximamente: "neutral", Borrador: "wa
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const admin = await requireAdminPage();
-  const tab = (await searchParams).tab === "usuarios" ? "usuarios" : "cursos";
+  const pedido = (await searchParams).tab;
+  const tab = pedido === "usuarios" || pedido === "tutoriales" ? pedido : "cursos";
+
+  if (tab === "tutoriales") {
+    const tutoriales = await getTutoriales({ incluirEscondidos: true });
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <AdminHeader tab={tab} />
+        <main className="mx-auto w-full max-w-[1100px] flex-1 space-y-6 p-4 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold">Tutoriales para docentes</h2>
+              <p className="mt-1 text-sm text-muted">
+                Lo que cambies aquí se ve de inmediato en <Link href="/docente/desarrollo" className="font-semibold text-brand hover:underline">Desarrollo docente</Link>.
+              </p>
+            </div>
+            <Link href="/admin/tutoriales/nuevo" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
+              <Plus className="size-4" /> Nuevo tutorial
+            </Link>
+          </div>
+          <ListaTutoriales tutoriales={tutoriales} />
+        </main>
+      </div>
+    );
+  }
 
   if (tab === "usuarios") {
     const usuarios = await getUsuarios();

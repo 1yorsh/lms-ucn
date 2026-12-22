@@ -6,22 +6,21 @@ import { createPortal } from "react-dom";
 import { CirclePlay } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { VideoTutorial } from "./video-tutorial";
-import { TUTORIALES, type Tutorial } from "@/lib/tutoriales";
-import type { TabDocente } from "@/components/docente/docente-header";
+import { formatTiempo } from "@/lib/intro";
+import type { Tutorial } from "@/lib/tutoriales";
 
 /** Franja bajo el encabezado del panel con los tutoriales de la pestaña abierta. */
-export function AyudaPestana({ tab }: { tab: TabDocente }) {
+export function AyudaPestana({ tutoriales }: { tutoriales: Tutorial[] }) {
   const [abierto, setAbierto] = useState<Tutorial | null>(null);
-  const lista = TUTORIALES.filter((t) => t.tab === tab && t.grupo !== "inicio");
-  if (!lista.length) return null;
+  if (!tutoriales.length) return null;
   return (
     <>
       <div className="border-t border-line bg-brand-softer">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 text-sm sm:px-6">
           <span className="text-slate-600">¿Necesitas ayuda aquí?</span>
-          {lista.map((t) => (
-            <button key={t.numero} onClick={() => setAbierto(t)} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline">
-              <CirclePlay className="size-4" aria-hidden /> {t.titulo} <span className="font-normal text-slate-600 tabular-nums">{t.duracion}</span>
+          {tutoriales.map((t) => (
+            <button key={t.id} onClick={() => setAbierto(t)} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline">
+              <CirclePlay className="size-4" aria-hidden /> {t.titulo} <span className="font-normal text-slate-600 tabular-nums">{t.duracionSeg > 0 && formatTiempo(t.duracionSeg)}</span>
             </button>
           ))}
           <Link href="/docente/desarrollo" className="ml-auto font-semibold text-slate-600 hover:underline">Todos los tutoriales</Link>

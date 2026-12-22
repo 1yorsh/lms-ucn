@@ -16,6 +16,7 @@ import { EditorIntro } from "@/components/docente/editor-intro";
 import { getIntroEditor } from "@/server/queries/intro";
 import { contarPendientes, getPreguntasCurso } from "@/server/queries/preguntas";
 import { PreguntasCurso } from "@/components/docente/preguntas-curso";
+import { getTutoriales } from "@/server/queries/tutoriales";
 import { hrefIntro } from "@/lib/intro";
 import { GestionInscritos } from "@/components/admin/gestion-inscritos";
 import { EstadoBadge } from "@/components/ui/badge";
@@ -39,7 +40,16 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
 
   const curso = await prisma.curso.findUnique({ where: { slug: params.curso } });
   if (!curso || !gestiona(await accesoCurso(user, curso.id))) redirect("/docente");
-  const header = <DocenteHeader tab={tab} curso={curso} variosCursos={mios.length > 1} pendientes={await contarPendientes(curso.id)} />;
+  const [pendientes, tutoriales] = await Promise.all([contarPendientes(curso.id), getTutoriales()]);
+  const header = (
+    <DocenteHeader
+      tab={tab}
+      curso={curso}
+      variosCursos={mios.length > 1}
+      pendientes={pendientes}
+      tutoriales={tutoriales.filter((t) => t.tab === tab && t.grupo !== "inicio")}
+    />
+  );
 
   if (tab === "preguntas") {
     const { pendientes, respondidas } = await getPreguntasCurso(curso.id, user.id);

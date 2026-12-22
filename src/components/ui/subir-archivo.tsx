@@ -5,7 +5,7 @@ import { Upload } from "lucide-react";
 import { upload } from "@vercel/blob/client";
 import { Button, type ButtonProps } from "./button";
 import { accesoEntregas } from "@/server/actions/entregas";
-import { nombreSeguro, formatoBytes, prefijoContenido, prefijoEntrega, type DestinoSubida } from "@/lib/archivos";
+import { nombreSeguro, formatoBytes, prefijoContenido, prefijoEntrega, PREFIJO_TUTORIALES, type DestinoSubida } from "@/lib/archivos";
 
 export interface ArchivoSubido {
   url: string;
@@ -23,17 +23,25 @@ function mensajeError(e: unknown, max: number) {
   return m.replace(/^Vercel Blob:\s*/, "") || "No se pudo subir el archivo.";
 }
 
+export function carpetaDestino(destino: DestinoSubida, usuarioId?: string) {
+  if (destino.tipo === "contenido") return `${prefijoContenido(destino.cursoId)}${destino.video ? "videos" : "archivos"}/`;
+  if (destino.tipo === "tutorial") return PREFIJO_TUTORIALES;
+  return prefijoEntrega(destino.itemId, usuarioId ?? "");
+}
+
 /**
  * Botón que abre el selector de archivos y sube directo a Vercel Blob mostrando el avance.
  * `usuarioId` sólo se usa en las entregas (carpeta propia del estudiante).
  */
 export function BotonSubir({
-  destino, usuarioId, accept, max, onSubido, onError, children = "Subir archivo", ...boton
+  destino, usuarioId, accept, max, onElegido, onSubido, onError, children = "Subir archivo", ...boton
 }: {
   destino: DestinoSubida;
   usuarioId?: string;
   accept: string;
   max: number;
+  /** Se llama con el archivo elegido, justo antes de subirlo. */
+  onElegido?: (f: File) => void;
   onSubido: (a: ArchivoSubido) => void | Promise<void>;
   onError: (msg: string) => void;
   children?: React.ReactNode;
@@ -45,9 +53,9 @@ export function BotonSubir({
     if (input.current) input.current.value = "";
     if (!file) return;
     if (file.size > max) return onError(`El archivo pesa ${formatoBytes(file.size)} y el máximo es ${formatoBytes(max)}.`);
-    const carpeta = destino.tipo === "contenido"
-      ? `${prefijoContenido(destino.cursoId)}${destino.video ? "videos" : "archivos"}/`
-      : prefijoEntrega(destino.itemId, usuarioId ?? "");
+    onElegido?.(file);
+    const carpeta = carpetaDestino(destino, usuarioId);
+    let activa = true; // el último aviso de avance puede llegar cuando la subida ya terminó
     setAvance(0);
     try {
       // Las entregas de estudiantes son privadas: sólo las abren su autor y el docente.
@@ -57,12 +65,13 @@ export function BotonSubir({
         handleUploadUrl: "/api/subir",
         clientPayload: JSON.stringify(destino),
         multipart: file.size > 20 * 1024 * 1024,
-        onUploadProgress: (p) => setAvance(Math.round(p.percentage)),
+        onUploadProgress: (p) => activa && setAvance(Math.round(p.percentage)),
       });
       await onSubido({ url: blob.url, nombre: file.name, bytes: file.size, tipo: file.type || null });
     } catch (e) {
       onError(mensajeError(e, max));
     } finally {
+      activa = false;
       setAvance(null);
     }
   };
