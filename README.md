@@ -23,8 +23,8 @@ La asignación docente/estudiante por curso vive en la tabla `inscripciones`. Es
 | `/docente?curso=<slug>&tab=seguimiento` | docente del curso, admin | KPIs, buscador de estudiantes y desglose por píldora |
 | `/docente?curso=<slug>&tab=constructor` | docente del curso, admin | Autoría no-code en 3 columnas + constructor visual de quizzes |
 | `/docente?curso=<slug>&tab=estudiantes` | docente del curso, admin | Inscribir o quitar estudiantes (pegando correos) |
-| `/docente/desarrollo` | docentes, admin | Desarrollo docente: 6 videos tutoriales, pasos escritos y avance de cada docente (lista en `src/lib/tutoriales.ts`) |
-| `/admin` | sólo ADMIN | Cursos (crear, editar, asignar docentes) y Usuarios y roles |
+| `/docente/desarrollo` | docentes, admin | Desarrollo docente: 6 videos tutoriales, pasos escritos y avance de cada docente (tabla `tutoriales`) |
+| `/admin` | sólo ADMIN | Cursos (crear, editar, asignar docentes), Usuarios y roles, y Tutoriales (subir, reemplazar, esconder y ordenar) |
 
 ## Stack
 

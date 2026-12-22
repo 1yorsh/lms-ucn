@@ -3,10 +3,11 @@ import { z } from "zod";
 /**
  * Archivos del LMS (Vercel Blob).
  *  - contenido: videos y documentos que el docente sube desde el Panel Docente.
+ *  - tutorial:  video o portada de Desarrollo docente (sólo ADMIN).
  *  - entrega:   archivo que el estudiante sube en un hito del trabajo aplicado.
  * Las rutas dentro del almacén siempre empiezan con un prefijo que el servidor valida.
  */
-export type DestinoSubida = { tipo: "contenido"; cursoId: number; video?: boolean } | { tipo: "entrega"; itemId: number };
+export type DestinoSubida = { tipo: "contenido"; cursoId: number; video?: boolean } | { tipo: "tutorial"; video?: boolean } | { tipo: "entrega"; itemId: number };
 
 export const MB = 1024 * 1024;
 export const MAX_VIDEO = 500 * MB;
@@ -33,11 +34,17 @@ const DOCUMENTOS = [
   "image/webp",
 ];
 export const TIPOS_VIDEO = ["video/mp4", "video/webm", "video/quicktime"];
+/** Los tutoriales se ven en cualquier navegador: sin .mov, que Chrome y Edge no siempre reproducen. */
+export const TIPOS_VIDEO_TUTORIAL = ["video/mp4", "video/webm"];
+export const TIPOS_IMAGEN = ["image/png", "image/jpeg", "image/webp"];
 export const TIPOS_DOCUMENTO = DOCUMENTOS;
 export const TIPOS_ENTREGA = DOCUMENTOS;
 
 /** Atributo accept de los <input type="file">. */
 export const ACCEPT_VIDEO = ".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime";
+export const ACCEPT_VIDEO_TUTORIAL = ".mp4,.webm,video/mp4,video/webm";
+export const ACCEPT_IMAGEN = ".png,.jpg,.jpeg,.webp";
+export const MAX_IMAGEN = 5 * MB;
 export const ACCEPT_DOCUMENTO = ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.ods,.zip,.txt,.csv,.png,.jpg,.jpeg,.webp";
 
 /** Nombre seguro para la ruta del archivo (sin tildes, espacios ni caracteres raros). */
@@ -53,6 +60,7 @@ export function nombreSeguro(nombre: string) {
 }
 
 export const prefijoContenido = (cursoId: number) => `cursos/${cursoId}/`;
+export const PREFIJO_TUTORIALES = "tutoriales/";
 export const prefijoEntrega = (itemId: number, usuarioId: string) => `entregas/${itemId}/${usuarioId}/`;
 
 export function formatoBytes(n: number) {

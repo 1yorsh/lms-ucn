@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, CirclePlay, ShieldCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
 
-export function AdminHeader({ tab }: { tab: "cursos" | "usuarios" }) {
+export function AdminHeader({ tab }: { tab: "cursos" | "usuarios" | "tutoriales" }) {
   const tabs = [
     { id: "cursos", label: "Cursos", icon: BookOpen, href: "/admin" },
     { id: "usuarios", label: "Usuarios y roles", icon: Users, href: "/admin?tab=usuarios" },
+    { id: "tutoriales", label: "Tutoriales", icon: CirclePlay, href: "/admin?tab=tutoriales" },
   ] as const;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
@@ -32,7 +33,7 @@ export function AdminHeader({ tab }: { tab: "cursos" | "usuarios" }) {
                 tab === t.id ? "bg-brand text-white shadow-sm" : "border border-line bg-white text-slate-600 hover:bg-slate-50",
               )}
             >
-              <t.icon className="size-4" /> <span className="hidden sm:inline">{t.label}</span>
+              <t.icon className="size-4" /> <span className="hidden md:inline">{t.label}</span>
             </Link>
           ))}
         </nav>

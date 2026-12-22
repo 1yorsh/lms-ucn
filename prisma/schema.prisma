@@ -344,7 +344,28 @@ model IntentoLogin {
   @@map("intentos_login")
 }
 
-/// Tutoriales de Desarrollo docente que cada docente ya vio (≥ 90 % del video). La lista vive en src/lib/tutoriales.ts.
+/// Videos de Desarrollo docente. Los administra el ADMIN en /admin?tab=tutoriales.
+model Tutorial {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique /// no cambia al editar: lo usan los enlaces y tutoriales_vistos
+  titulo      String
+  resumen     String   @default("")
+  grupo       String /// inicio | crear | acompanar (GRUPOS en src/lib/tutoriales.ts)
+  tab         String /// pestaña del Panel Docente donde se practica
+  videoUrl    String   @map("video_url")
+  portadaUrl  String?  @map("portada_url")
+  duracionSeg Int      @default(0) @map("duracion_seg")
+  pasos       String[] @default([])
+  nota        String? /// aviso amarillo bajo el video
+  orden       Int      @default(0) /// posición dentro de su grupo
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("tutoriales")
+}
+
+/// Tutoriales de Desarrollo docente que cada docente ya vio (≥ 90 % del video).
 model TutorialVisto {
   usuarioId String   @map("usuario_id")
   slug      String

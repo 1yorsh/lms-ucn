@@ -3,16 +3,18 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { esAdmin } from "@/lib/auth-guards";
 import { exigirGestion } from "@/server/services/permisos";
 import { verificarAcceso } from "@/server/services/acceso";
 import { tokenPrivado } from "@/server/services/archivos";
 import {
-  MAX_DOCUMENTO, MAX_ENTREGA, MAX_VIDEO, TIPOS_DOCUMENTO, TIPOS_ENTREGA, TIPOS_VIDEO,
-  prefijoContenido, prefijoEntrega,
+  MAX_DOCUMENTO, MAX_ENTREGA, MAX_IMAGEN, MAX_VIDEO, PREFIJO_TUTORIALES, TIPOS_DOCUMENTO, TIPOS_ENTREGA, TIPOS_IMAGEN,
+  TIPOS_VIDEO, TIPOS_VIDEO_TUTORIAL, prefijoContenido, prefijoEntrega,
 } from "@/lib/archivos";
 
 const destinoSchema = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("contenido"), cursoId: z.number().int().positive(), video: z.boolean().optional() }),
+  z.object({ tipo: z.literal("tutorial"), video: z.boolean().optional() }),
   z.object({ tipo: z.literal("entrega"), itemId: z.number().int().positive() }),
 ]);
 
@@ -56,6 +58,16 @@ export async function POST(request: Request) {
           return {
             allowedContentTypes: destino.video ? TIPOS_VIDEO : TIPOS_DOCUMENTO,
             maximumSizeInBytes: destino.video ? MAX_VIDEO : MAX_DOCUMENTO,
+            addRandomSuffix: true,
+          };
+        }
+
+        if (destino.tipo === "tutorial") {
+          if (!esAdmin(user.rol)) throw new Error("Sólo un administrador puede subir tutoriales.");
+          if (!pathname.startsWith(PREFIJO_TUTORIALES)) throw new Error("Ruta de archivo no permitida.");
+          return {
+            allowedContentTypes: destino.video ? TIPOS_VIDEO_TUTORIAL : TIPOS_IMAGEN,
+            maximumSizeInBytes: destino.video ? MAX_VIDEO : MAX_IMAGEN,
             addRandomSuffix: true,
           };
         }

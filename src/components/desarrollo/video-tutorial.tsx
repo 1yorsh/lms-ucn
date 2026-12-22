@@ -10,8 +10,8 @@ export function VideoTutorial({ tutorial, className }: { tutorial: Tutorial; cla
   const marcado = useRef(false);
   return (
     <video
-      src={tutorial.video}
-      poster={tutorial.portada}
+      src={tutorial.videoUrl}
+      poster={tutorial.portadaUrl ?? undefined}
       controls
       playsInline
       preload="metadata"

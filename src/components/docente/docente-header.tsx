@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BarChart3, Blocks, Clapperboard, Inbox, MessagesSquare, Repeat, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefCurso, hrefPanelDocente } from "@/lib/catalogo";
+import type { Tutorial } from "@/lib/tutoriales";
 import { AyudaPestana } from "@/components/desarrollo/ayuda-pestana";
 import { Logo } from "@/components/ui/logo";
 
@@ -12,12 +13,15 @@ export function DocenteHeader({
   curso,
   variosCursos,
   pendientes = 0,
+  tutoriales,
 }: {
   tab: TabDocente;
   curso: { slug: string; titulo: string };
   variosCursos: boolean;
   /** Preguntas de estudiantes sin respuesta del docente. */
   pendientes?: number;
+  /** Tutoriales de esta pestaña, para la franja de ayuda. */
+  tutoriales: Tutorial[];
 }) {
   const base = hrefPanelDocente(curso.slug);
   const tabs = [
@@ -73,7 +77,7 @@ export function DocenteHeader({
           ))}
         </nav>
       </div>
-      <AyudaPestana tab={tab} />
+      <AyudaPestana tutoriales={tutoriales} />
     </header>
   );
 }
