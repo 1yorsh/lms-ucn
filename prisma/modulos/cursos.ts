@@ -76,16 +76,16 @@ export async function cursoGCH(prisma: PrismaClient) {
 export const INTRO_GCH = {
   introVideoUrl: "/videos/introduccion-gch.mp4",
   introPortadaUrl: "/videos/introduccion-gch.jpg",
-  introDuracionSeg: 95,
+  introDuracionSeg: 93,
   introCapitulos: [
     { seg: 0, titulo: "Bienvenida" },
     { seg: 12, titulo: "Lo que ya saben" },
-    { seg: 22, titulo: "Lo fundamental: personas" },
-    { seg: 32, titulo: "Tu rol como gestor" },
-    { seg: 43, titulo: "Tu primer desafío" },
-    { seg: 53, titulo: "Autonomía" },
-    { seg: 67, titulo: "Retroalimentación y gran desafío" },
-    { seg: 85, titulo: "Aprender a dirigir tu aprendizaje" },
+    { seg: 21, titulo: "Lo fundamental: personas" },
+    { seg: 31, titulo: "Tu rol como gestor" },
+    { seg: 42, titulo: "Tu primer desafío" },
+    { seg: 51, titulo: "Autonomía" },
+    { seg: 66, titulo: "Retroalimentación y gran desafío" },
+    { seg: 84, titulo: "Aprender a dirigir tu aprendizaje" },
   ],
   introTitulo: "Bienvenida a Gestión de Capital Humano",
   introAprendizajes: [
