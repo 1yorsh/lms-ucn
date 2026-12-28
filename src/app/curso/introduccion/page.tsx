@@ -6,8 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { hrefPanelDocente } from "@/lib/catalogo";
 import { getIntroCurso } from "@/server/queries/intro";
 import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
-import { hrefSemana } from "@/lib/semanas";
-import { haySemanas } from "@/server/queries/semanas";
+import { fechaLarga, hrefSemana } from "@/lib/semanas";
+import { getSemanas, haySemanas } from "@/server/queries/semanas";
 import { PortadaCurso } from "@/components/intro/portada-curso";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ c?: string }> }): Promise<Metadata> {
@@ -39,11 +39,13 @@ export default async function IntroduccionPage({ searchParams }: { searchParams:
   const gestor = gestiona(acceso);
   const [data, conSemanas] = await Promise.all([getIntroCurso(curso.id, user.id, { incluirBorradores: gestor }), haySemanas(curso, gestor)]);
   if (!data) notFound();
+  const clase = conSemanas ? (await getSemanas(curso.id)).flatMap((s) => s.eventos).find((e) => e.tipo === "clase") : null;
 
   return (
     <PortadaCurso
       data={data}
       gestor={gestor}
+      diaClase={clase ? fechaLarga(clase.fecha).split(" ")[0] : null}
       hrefSemana={conSemanas ? hrefSemana(curso.slug) : null}
       usuario={{
         nombre: user.name ?? user.email ?? "Usuario",

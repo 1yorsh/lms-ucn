@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { calcularEstado, type ItemLite } from "@/lib/progress-engine";
-import { parseEventos, type EventoSemana } from "@/lib/semanas";
+import { parseEventos, parseRegistro, type EventoSemana, type TipoRegistro } from "@/lib/semanas";
 
 export interface SemanaVista {
   id: number;
@@ -98,3 +98,30 @@ export async function getCalendarioEditor(cursoId: number) {
   return { visible: curso.semanasVisibles, semanas, modulos };
 }
 export type CalendarioEditorDatos = Awaited<ReturnType<typeof getCalendarioEditor>>;
+
+/** Lo que el estudiante ya escribió en una semana (campos vacíos si aún nada). */
+export async function getRegistro(semanaId: number, usuarioId: string, tipo: TipoRegistro) {
+  const r = await prisma.registroSemana.findUnique({ where: { semanaId_usuarioId_tipo: { semanaId, usuarioId, tipo } }, select: { datos: true } });
+  return parseRegistro(tipo, r?.datos);
+}
+
+export interface RegistrosSemana {
+  id: number;
+  numero: number;
+  tema: string;
+  dudas: { id: number; nombre: string; datos: Record<string, string> }[];
+  autoanalisis: { id: number; nombre: string; datos: Record<string, string> }[];
+}
+
+/** Dudas y autoanálisis del curso para el equipo docente, de la semana más nueva a la más antigua. */
+export async function getRegistrosCurso(cursoId: number): Promise<RegistrosSemana[]> {
+  const semanas = await prisma.semanaCurso.findMany({
+    where: { cursoId, registros: { some: {} } },
+    orderBy: { numero: "desc" },
+    select: { id: true, numero: true, tema: true, registros: { orderBy: { updatedAt: "asc" }, select: { id: true, tipo: true, datos: true, usuario: { select: { nombre: true } } } } },
+  });
+  return semanas.map(({ registros, ...s }) => {
+    const de = (tipo: TipoRegistro) => registros.filter((r) => r.tipo === tipo).map((r) => ({ id: r.id, nombre: r.usuario.nombre, datos: parseRegistro(tipo, r.datos) }));
+    return { ...s, dudas: de("Duda"), autoanalisis: de("Autoanalisis") };
+  });
+}

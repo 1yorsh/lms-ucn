@@ -114,6 +114,8 @@ export async function validarRespuesta(
     const { item } = await verificarAcceso(usuario, itemId);
     const pregunta = parseQuiz(item.datosJson).find((p) => p.num === num);
     if (!pregunta) return { ok: false, error: "La pregunta no existe." };
+    // Sólo cuenta el primer intento: los siguientes ya conocen la respuesta.
+    await prisma.respuestaQuiz.createMany({ data: [{ usuarioId: usuario.id, itemId, num, opcion, correcta: pregunta.ok === opcion }], skipDuplicates: true });
     return { ok: true, data: { correcta: pregunta.ok === opcion, respuestaCorrecta: pregunta.ok, fb: pregunta.fb } };
   } catch (e) {
     return { ok: false, error: errorMsg(e) };

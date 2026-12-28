@@ -32,7 +32,7 @@ export async function getIntroCurso(
           orden: true,
           leccionesReqDesafio: true,
           _count: { select: { lecciones: true } },
-          items: { select: { id: true, tipoContenido: true, duracionMin: true } },
+          items: { select: { id: true, tipoContenido: true, duracionMin: true, pideEntrega: true } },
         },
       },
     },
@@ -57,13 +57,15 @@ export async function getIntroCurso(
     title: m.title,
     descripcion: m.descripcion,
     orden: m.orden,
-    lecciones: m._count.lecciones,
+    // El desafío final se cuenta aparte.
+    lecciones: m._count.lecciones - (m.leccionesReqDesafio > 0 && m._count.lecciones > 1 ? 1 : 0),
     items: m.items.length,
     minutos: m.items.reduce((s, i) => s + i.duracionMin, 0),
     videos: m.items.filter((i) => i.tipoContenido === "Video").length,
     actividades: m.items.filter((i) => i.tipoContenido === "ActividadHTML").length,
+    trabajos: m.items.filter((i) => i.pideEntrega).length,
     completados: hechos.get(m.id) ?? 0,
-    tieneDesafio: m.leccionesReqDesafio > 0,
+    tieneDesafio: m.leccionesReqDesafio > 0 && m._count.lecciones > 1,
   }));
 
   const sum = (f: (m: ModuloRuta) => number) => ruta.reduce((s, m) => s + f(m), 0);

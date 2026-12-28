@@ -187,6 +187,7 @@ export const SUBSISTEMAS: ModuloDef = {
             p(7, "¿Cuál es el orden correcto de las etapas de la entrevista de selección?", "Preparación, ambiente, desarrollo, cierre y evaluación", "Evaluación, preparación, cierre, desarrollo y ambiente", "Cierre, desarrollo, preparación, ambiente y evaluación", "A", "La entrevista se prepara, se crea un ambiente adecuado, se desarrolla, se cierra y luego se evalúa al candidato."),
           ],
         },
+        M3.l3.miniCaso,
       ],
     },
     // ---------------------------------------------------------------- Lección 4

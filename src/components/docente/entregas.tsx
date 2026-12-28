@@ -82,7 +82,7 @@ export function PanelEntregas({ base, hitos, hito, filas }: { base: string; hito
                       <span className="block truncate text-xs text-muted">{f.correo}</span>
                     </span>
                     {f.entrega?.nota != null && f.entrega.estado !== "Enviada" && <span className="text-sm font-bold">{formatoNota(f.entrega.nota)}</span>}
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold", est.cls)}>{est.label}</span>
+                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold", f.enEquipoDe ? "bg-brand-soft text-brand" : est.cls)}>{f.enEquipoDe ? `Con ${f.enEquipoDe}` : est.label}</span>
                   </button>
                 </li>
               );
@@ -205,7 +205,7 @@ function Correccion({ fila, entrega, hito }: { fila: FilaEntregaDocente; entrega
       </div>
 
       <Field label="Comentario para el estudiante">
-        <Textarea rows={5} value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder="Qué hicieron bien y qué deben mejorar para el próximo hito…" />
+        <Textarea rows={5} value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder="Qué hicieron bien y qué deben mejorar para el próximo trabajo…" />
       </Field>
 
       <div className="flex flex-wrap gap-2">

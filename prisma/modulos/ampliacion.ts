@@ -25,7 +25,54 @@ const senge = (capitulo: string, foco: string, preguntasGuia: string[]) => `<h3>
 <p>Mientras lees, responde:</p>
 <ul>${preguntasGuia.map((p) => `<li>${p}</li>`).join("")}</ul>`;
 
-const lectura = (title: string, html: string, duracion = 8): ItemDef => ({ title, tipo: "Lectura", duracion, html, nueva: true });
+/** Guía para las lecturas de autor de la planificación 2027. El texto lo entrega el equipo docente. */
+const guia = (autor: string, foco: string, preguntasGuia: string[]) => `
+<h3>📖 Lectura de la semana: ${autor}</h3>
+<p>${foco} El texto y las páginas los entrega el equipo docente.</p>
+<p>Mientras lees, responde:</p>
+<ul>${preguntasGuia.map((x) => `<li>${x}</li>`).join("")}</ul>
+<p>Lo que no te quede claro, anótalo en «Tu semana» y llévalo a la clase.</p>`;
+
+const GUIAS: Record<string, string> = {
+  "2.3 Lectura complementaria: Un día en la vida del gestor": guia("Ulrich (1995), los roles de recursos humanos", "Fíjate en qué entrega cada rol a la organización, más que en las tareas que hace.", [
+    "¿Qué diferencia a un rol operativo de uno estratégico?",
+    "¿Qué rol está más débil en el caso Frutícola Valle del Elqui? ¿Qué dato lo muestra?",
+  ]),
+  "3.5 Lectura complementaria: Las cinco disciplinas de Senge": guia("Ulrich (1995), propuesta de valor", "Busca qué reciben de la gestión de personas los clientes, la organización y los trabajadores.", [
+    "¿Para quién crea valor el área de personas?",
+    "¿Qué dejaría de funcionar si esa área sólo hiciera trámites?",
+  ]),
+  "Lectura complementaria: Planificar el levantamiento de información": guia("Rodríguez (2004), diagnóstico organizacional", "Lee pensando en qué hace que un diagnóstico sea confiable.", [
+    "¿Qué diferencia hay entre describir una organización y diagnosticarla?",
+    "¿Qué cambia cuando el diagnóstico lo hace alguien de adentro o alguien de afuera?",
+  ]),
+  "Lectura complementaria: Errores frecuentes al construir la Matriz de Vester": guia("Rodríguez (2004), análisis causal", "Concéntrate en cómo se pasa de un síntoma visible a la causa que lo produce.", [
+    "¿Cómo distingues una causa de un síntoma?",
+    "En el caso Centro de Distribución Pacífico, ¿qué problema produce a otros?",
+  ]),
+  "Lectura complementaria: Del árbol de problemas al de objetivos": guia("Rodríguez (2004), del problema al objetivo", "Observa cómo un problema bien planteado orienta la solución.", [
+    "¿Qué le falta a un objetivo que sólo dice «mejorar la comunicación»?",
+    "¿Qué objetivo se desprende del problema central que elegiste?",
+  ]),
+  "2.4 Lectura complementaria: Los subsistemas como un ciclo de vida": guia("Chiavenato (2011), funciones y subsistemas", "Sigue cómo una decisión en un subsistema afecta a los demás.", [
+    "¿Qué subsistema se resiente primero cuando la selección es mala?",
+    "¿En qué subsistema se origina el problema de Producciones Sigma?",
+  ]),
+  "3.2 Lectura complementaria: La entrevista por competencias": guia("Le Boterf (2001), competencias", "Atiende a la diferencia entre tener conocimientos y actuar con competencia en una situación real.", [
+    "¿Por qué saber algo no basta para ser competente?",
+    "¿Qué evidencia le pedirías a un postulante para creer que tiene una competencia?",
+  ]),
+  "1.4 Lectura complementaria: Diseñar trabajos que motiven": guia("Robbins (2009), motivación, cultura y clima", "Relaciona cada concepto con algo que se pueda observar en un equipo.", [
+    "¿En qué se diferencian el clima y la cultura?",
+    "¿Qué explica mejor la rotación en Producciones Sigma: la motivación, el clima o la cultura?",
+  ]),
+  "3.4 Lectura complementaria: El campo de fuerzas en la práctica": guia("Robbins (2009), cambio organizacional", "Busca por qué las personas se resisten y qué puede hacer quien lidera el cambio.", [
+    "¿Qué resistencias nacen de la persona y cuáles de la organización?",
+    "¿Qué harías primero con los mandos medios de Producciones Sigma?",
+  ]),
+};
+
+const lectura = (title: string, html: string, duracion = 8): ItemDef => ({ title, tipo: "Lectura", duracion, html: html + (GUIAS[title] ?? ""), nueva: true });
 const actividad = (title: string, archivo: string, intro: string, duracion = 10): ItemDef => ({
   title,
   tipo: "ActividadHTML",
@@ -628,6 +675,22 @@ ${ia(
   "revisen que las preguntas pidan hechos pasados y no hipótesis («¿qué harías si…?»).",
 )}`),
     actividad: actividad("3.3 Actividad interactiva: Calculadora de brechas de competencias", "m4-brecha-competencias", "Calcula las brechas de tres postulantes a Coordinador(a) de Turno, decide a quién contratar y arma su plan de capacitación.", 12),
+    miniCaso: lectura("3.5 Mini caso: Dos postulantes, una vacante", `<h2>Dos postulantes, una vacante</h2>
+<p><em>Caso ficticio. Se resuelve por tu cuenta; las dudas se ven en clase.</em></p>
+<p>En <strong>Frigorífico Puerto Claro</strong> renunciaron 5 de 18 personas de un turno. Dijeron que la supervisión las trataba mal. Hoy buscan a alguien para supervisar ese turno.</p>
+<table>
+<thead><tr><th>Competencia (niveles de 1 a 5)</th><th>Pide el cargo</th><th>Carla</th><th>Andrés</th></tr></thead>
+<tbody>
+<tr><td>Comunicación con el equipo</td><td>4</td><td>4</td><td>2</td></tr>
+<tr><td>Organización de turnos</td><td>4</td><td>3</td><td>4</td></tr>
+<tr><td>Conocimiento del proceso</td><td>3</td><td>2</td><td>5</td></tr>
+<tr><td>Uso de planillas</td><td>3</td><td>3</td><td>4</td></tr>
+</tbody>
+</table>
+<blockquote><strong>Tu decisión:</strong> calcula la brecha de cada postulante. ¿A quién eliges y qué harías en su primer mes? Escríbelo antes de seguir leyendo.</blockquote>
+<h3>Cuando ya hayas decidido</h3>
+<p><strong>Dato nuevo:</strong> la capacitación en el proceso dura 2 semanas. La empresa no tiene un programa de comunicación para jefaturas. ¿Cambia tu decisión?</p>
+<p>Anota tus dudas en «Tu semana» para conversarlas en clase.</p>`, 15),
   },
   l4: {
     lectura: lectura("4.3 Lectura complementaria: Redactar un buen descriptor de cargo", `<h2>Redactar un buen descriptor de cargo</h2>

@@ -39,6 +39,26 @@ export function Seguimiento({ data }: { data: AnaliticaModulo }) {
         <Kpi icon={AlertTriangle} label="Alerta de rezago (<30%)" value={String(kpis.rezagados)} tone="danger" hint="Estudiantes bajo el umbral mínimo" />
       </div>
 
+      {data.errores.length > 0 && (
+        <section className="rounded-[14px] border border-line bg-white p-5">
+          <h2 className="font-bold">Preguntas con más errores</h2>
+          <p className="text-xs text-muted">Primer intento de cada estudiante en los quizzes y desafíos del módulo.</p>
+          <ol className="mt-4 grid gap-5 lg:grid-cols-3">
+            {data.errores.map((e) => (
+              <li key={`${e.itemId}-${e.num}`} className="min-w-0">
+                <p className="text-2xl font-bold text-danger tabular-nums">
+                  {Math.round((e.fallos / e.total) * 100)}% <span className="text-xs font-normal text-muted">falló ({e.fallos} de {e.total})</span>
+                </p>
+                <p className="mt-1 text-sm font-semibold leading-snug">{e.preg}</p>
+                <p className="mt-2 text-xs leading-relaxed text-slate-600"><strong>Correcta:</strong> {e.correcta}</p>
+                <p className="text-xs leading-relaxed text-slate-600"><strong>Error más común:</strong> {e.confusion}</p>
+                <p className="mt-1 text-xs text-muted">{e.pildora}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {/* Maestro-detalle */}
       <div className="grid gap-5 lg:grid-cols-[400px_1fr]">
         <section className="flex max-h-[calc(100dvh-180px)] min-h-[420px] flex-col rounded-[14px] border border-line bg-white">

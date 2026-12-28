@@ -59,6 +59,19 @@ export interface AnaliticaModulo {
   items: FilaItemAnalitica[];
   estudiantes: EstudianteAnalitica[];
   kpis: { activos: number; avancePromedio: number; quizPromedio: number | null; rezagados: number };
+  /** Las preguntas de quiz con más errores en el primer intento. */
+  errores: PreguntaConErrores[];
+}
+export interface PreguntaConErrores {
+  itemId: number;
+  num: number;
+  pildora: string;
+  preg: string;
+  correcta: string;
+  /** Alternativa incorrecta más elegida. */
+  confusion: string;
+  fallos: number;
+  total: number;
 }
 
 export interface ItemConstructor {
@@ -114,6 +127,10 @@ export interface EntregaVista {
   version: number;
   enviadaAt: string;
   atrasada: boolean;
+  /** Quien subió la entrega, si fue un compañero de equipo; null si es propia. */
+  subidaPor: string | null;
+  /** Compañeros de equipo elegidos al entregar (ids de usuario). */
+  integrantes: string[];
   /** Corrección: sólo se envía al estudiante cuando la entrega está Corregida o Reenvio. */
   puntajes: PuntajeCriterio[] | null;
   nota: number | null;
@@ -125,6 +142,8 @@ export interface FilaEntregaDocente {
   nombre: string;
   correo: string;
   entrega: EntregaVista | null;
+  /** Nombre del compañero que entregó por su equipo (la corrección se hace en esa entrega). */
+  enEquipoDe: string | null;
 }
 export interface HitoDocente {
   itemId: number;

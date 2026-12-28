@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { sesionDocente } from "@/lib/auth-guards";
-import { eventoSchema, fechaSchema } from "@/lib/semanas";
-import { exigirGestion } from "../services/permisos";
+import { sesionActual, sesionDocente } from "@/lib/auth-guards";
+import { REGISTROS, eventoSchema, fechaSchema, parseRegistro } from "@/lib/semanas";
+import { accesoCurso, exigirGestion, gestiona, puedeVer } from "../services/permisos";
 import type { ActionResult } from "../types";
 
 const id = z.number().int().positive();
@@ -72,6 +72,7 @@ export async function eliminarUltimaSemana(input: { cursoId: number; semanaId: n
     await exigirGestion(usuario, cursoId);
     const ultima = await prisma.semanaCurso.findFirst({ where: { cursoId }, orderBy: { numero: "desc" }, select: { id: true } });
     if (ultima?.id !== semanaId) return { ok: false, error: "Sólo se puede eliminar la última semana." };
+    if (await prisma.registroSemana.count({ where: { semanaId } })) return { ok: false, error: "Hay estudiantes que ya escribieron en esta semana: si la eliminas, se pierde." };
     await prisma.semanaCurso.delete({ where: { id: semanaId } });
     refrescar();
     return { ok: true, data: undefined };
@@ -91,5 +92,33 @@ export async function publicarSemanas(input: { cursoId: number; visible: boolean
     return { ok: true, data: undefined };
   } catch (e) {
     return fallo(e, "No se pudo cambiar la visibilidad.");
+  }
+}
+
+const registroSchema = z.object({
+  semanaId: id,
+  tipo: z.enum(["Duda", "Autoanalisis"]),
+  datos: z.record(z.string(), z.string().trim().max(2000, "Cada respuesta tiene un máximo de 2000 caracteres.")),
+});
+
+/** Guarda las dudas o el autoanálisis del estudiante. Si deja todo en blanco, se borra. */
+export async function guardarRegistro(input: z.input<typeof registroSchema>): Promise<ActionResult> {
+  try {
+    const usuario = await sesionActual();
+    const v = registroSchema.parse(input);
+    const semana = await prisma.semanaCurso.findUnique({ where: { id: v.semanaId }, select: { curso: { select: { id: true, estado: true, semanasVisibles: true } } } });
+    if (!semana) return { ok: false, error: "Esa semana ya no existe. Recarga la página." };
+    const acceso = await accesoCurso(usuario, semana.curso.id);
+    if (gestiona(acceso)) return { ok: false, error: "Sólo los estudiantes escriben aquí." };
+    if (!puedeVer(acceso, semana.curso.estado) || !semana.curso.semanasVisibles) return { ok: false, error: "No tienes acceso a este calendario." };
+
+    const datos = parseRegistro(v.tipo, v.datos);
+    const clave = { semanaId: v.semanaId, usuarioId: usuario.id, tipo: v.tipo };
+    if (REGISTROS[v.tipo].every((c) => !datos[c.id])) await prisma.registroSemana.deleteMany({ where: clave });
+    else await prisma.registroSemana.upsert({ where: { semanaId_usuarioId_tipo: clave }, create: { ...clave, datos }, update: { datos } });
+    revalidatePath("/docente");
+    return { ok: true, data: undefined };
+  } catch (e) {
+    return fallo(e, "No se pudo guardar.");
   }
 }

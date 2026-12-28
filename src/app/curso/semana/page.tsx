@@ -3,8 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { hrefCurso, hrefPanelDocente } from "@/lib/catalogo";
-import { hoyEnChile, semanaVigente } from "@/lib/semanas";
-import { getLeccionesSemana, getSemanas, haySemanas } from "@/server/queries/semanas";
+import { bootcampPorAnalizar, hoyEnChile, semanaVigente } from "@/lib/semanas";
+import { getLeccionesSemana, getRegistro, getSemanas, haySemanas } from "@/server/queries/semanas";
 import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
 import { TuSemana } from "@/components/semana/tu-semana";
 
@@ -27,7 +27,13 @@ export default async function SemanaPage({ searchParams }: { searchParams: Promi
   const hoy = hoyEnChile();
   const vigente = semanaVigente(semanas, hoy)!;
   const semana = semanas.find((x) => x.numero === Number(s)) ?? vigente;
-  const lecciones = await getLeccionesSemana(curso.id, user.id, semana.leccionIds, { incluirBorradores: gestor });
+  // El docente ve el formulario aunque el bootcamp todavía no ocurra (vista previa).
+  const bootcamp = bootcampPorAnalizar(semanas, semana, gestor ? "9999-12-31" : hoy);
+  const [lecciones, duda, datosAuto] = await Promise.all([
+    getLeccionesSemana(curso.id, user.id, semana.leccionIds, { incluirBorradores: gestor }),
+    getRegistro(semana.id, user.id, "Duda"),
+    bootcamp && getRegistro(bootcamp.semana.id, user.id, "Autoanalisis"),
+  ]);
 
   return (
     <TuSemana
@@ -37,6 +43,8 @@ export default async function SemanaPage({ searchParams }: { searchParams: Promi
       vigente={vigente.numero}
       hoy={hoy}
       lecciones={lecciones}
+      duda={duda}
+      autoanalisis={bootcamp && datosAuto && { semanaId: bootcamp.semana.id, titulo: bootcamp.titulo, datos: datosAuto }}
       gestor={gestor}
       usuario={{
         nombre: user.name ?? user.email ?? "Usuario",

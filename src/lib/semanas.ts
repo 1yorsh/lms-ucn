@@ -85,3 +85,38 @@ export function semanaVigente<T extends { inicio: string }>(semanas: T[], hoy: s
 }
 
 export const hrefSemana = (slug: string, numero?: number) => `/curso/semana?c=${encodeURIComponent(slug)}${numero ? `&s=${numero}` : ""}`;
+
+// ---------- Lo que escribe cada estudiante ----------
+export type TipoRegistro = "Duda" | "Autoanalisis";
+
+export const REGISTROS: Record<TipoRegistro, { id: string; label: string; ayuda?: string }[]> = {
+  Duda: [{ id: "duda", label: "¿Qué no te quedó claro esta semana?" }],
+  Autoanalisis: [
+    { id: "decidi", label: "¿Qué decidí y por qué?" },
+    { id: "aporte", label: "¿Qué aporté al equipo?" },
+    { id: "ia", label: "¿Qué tomé o descarté de la IA?" },
+    { id: "mejora", label: "¿Qué voy a mejorar para el próximo desafío?", ayuda: "Un solo compromiso, concreto." },
+  ],
+};
+
+/** Respuestas guardadas: sólo los campos conocidos, como texto. */
+export function parseRegistro(tipo: TipoRegistro, json: unknown): Record<string, string> {
+  const o = json && typeof json === "object" ? (json as Record<string, unknown>) : {};
+  return Object.fromEntries(REGISTROS[tipo].map((c) => [c.id, typeof o[c.id] === "string" ? (o[c.id] as string) : ""]));
+}
+
+type SemanaBootcamp = { inicio: string; tareas: string[]; leccionIds: number[]; eventos: EventoSemana[] };
+
+/**
+ * Bootcamp sobre el que toca reflexionar en una semana: el de esa misma semana (cuando ya ocurrió)
+ * o el último anterior, hasta la primera semana con trabajo por cuenta propia después de él.
+ */
+export function bootcampPorAnalizar<T extends SemanaBootcamp>(semanas: T[], semana: T, hoy: string): { semana: T; titulo: string } | null {
+  for (let i = semanas.indexOf(semana); i >= 0; i--) {
+    const s = semanas[i];
+    const b = s.eventos.find((e) => e.tipo === "bootcamp");
+    if (b) return b.fecha <= hoy ? { semana: s, titulo: b.titulo } : null;
+    if (s !== semana && (s.leccionIds.length > 0 || s.tareas.length > 0)) return null;
+  }
+  return null;
+}
