@@ -13,7 +13,7 @@ function parsePuntajes(json: unknown): PuntajeCriterio[] | null {
 }
 
 /** Convierte una fila de la BD en lo que ve la pantalla. `conCorreccion` = false oculta la nota a medio corregir. */
-export function aVista(e: Entrega, fechaLimite: Date | null, conCorreccion = true): EntregaVista {
+export function aVista(e: Entrega, fechaLimite: Date | null, conCorreccion = true, subidaPor: string | null = null): EntregaVista {
   const mostrar = conCorreccion || e.estado !== "Enviada";
   return {
     id: e.id,
@@ -22,6 +22,8 @@ export function aVista(e: Entrega, fechaLimite: Date | null, conCorreccion = tru
     archivoBytes: e.archivoBytes,
     href: `/api/entregas/${e.id}/archivo`,
     equipo: e.equipo,
+    subidaPor,
+    integrantes: e.integrantes,
     comentarioEstudiante: e.comentarioEstudiante,
     version: e.version,
     enviadaAt: e.enviadaAt.toISOString(),
@@ -59,7 +61,7 @@ export async function getHitosCurso(cursoId: number): Promise<HitoDocente[]> {
 /** Estudiantes inscritos del curso con su entrega (o null) para una píldora. */
 export async function getEntregasHito(cursoId: number, itemId: number): Promise<FilaEntregaDocente[]> {
   const [item, inscritos] = await Promise.all([
-    prisma.itemContenido.findFirst({ where: { id: itemId, modulo: { cursoId } }, include: { entregas: true } }),
+    prisma.itemContenido.findFirst({ where: { id: itemId, modulo: { cursoId } }, include: { entregas: { include: { usuario: { select: { nombre: true } } } } } }),
     prisma.inscripcion.findMany({
       where: { cursoId, rol: "ESTUDIANTE" },
       select: { usuario: { select: { id: true, nombre: true, correo: true } } },
@@ -70,12 +72,13 @@ export async function getEntregasHito(cursoId: number, itemId: number): Promise<
   const filas: FilaEntregaDocente[] = inscritos.map(({ usuario: u }) => {
     const e = porUsuario.get(u.id);
     porUsuario.delete(u.id);
-    return { usuarioId: u.id, nombre: u.nombre, correo: u.correo, entrega: e ? aVista(e, item.fechaLimite) : null };
+    const autor = e ? undefined : item.entregas.find((x) => x.integrantes.includes(u.id))?.usuario.nombre;
+    return { usuarioId: u.id, nombre: u.nombre, correo: u.correo, entrega: e ? aVista(e, item.fechaLimite) : null, enEquipoDe: autor ?? null };
   });
   // Entregas de personas que ya no están inscritas (p. ej. docentes probando): se muestran igual.
   if (porUsuario.size) {
     const otros = await prisma.usuario.findMany({ where: { id: { in: [...porUsuario.keys()] } }, select: { id: true, nombre: true, correo: true } });
-    for (const u of otros) filas.push({ usuarioId: u.id, nombre: u.nombre, correo: u.correo, entrega: aVista(porUsuario.get(u.id)!, item.fechaLimite) });
+    for (const u of otros) filas.push({ usuarioId: u.id, nombre: u.nombre, correo: u.correo, entrega: aVista(porUsuario.get(u.id)!, item.fechaLimite), enEquipoDe: null });
   }
   const orden = (f: FilaEntregaDocente) => (f.entrega?.estado === "Enviada" ? 0 : f.entrega ? 1 : 2);
   return filas.sort((a, b) => orden(a) - orden(b) || a.nombre.localeCompare(b.nombre, "es"));

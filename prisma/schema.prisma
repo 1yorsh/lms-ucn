@@ -60,14 +60,16 @@ model Usuario {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
-  progresos     ProgresoEstudiante[]
-  inscripciones Inscripcion[]
-  introVistas   IntroVista[]
-  tutoriales    TutorialVisto[]
-  entregas      Entrega[]            @relation("EntregaEstudiante")
-  correcciones  Entrega[]            @relation("EntregaCorrector")
-  preguntas     PreguntaPildora[]
-  respuestas    RespuestaPildora[]
+  progresos      ProgresoEstudiante[]
+  inscripciones  Inscripcion[]
+  introVistas    IntroVista[]
+  tutoriales     TutorialVisto[]
+  entregas       Entrega[]            @relation("EntregaEstudiante")
+  correcciones   Entrega[]            @relation("EntregaCorrector")
+  preguntas      PreguntaPildora[]
+  respuestas     RespuestaPildora[]
+  registros      RegistroSemana[]
+  respuestasQuiz RespuestaQuiz[]
 
   @@map("usuarios")
 }
@@ -102,7 +104,7 @@ model Curso {
   introObligatoria  Boolean  @default(true) @map("intro_obligatoria")
 
   /// Si es true, los estudiantes ven «Tu semana» (calendario). Los docentes la ven siempre.
-  semanasVisibles   Boolean  @default(false) @map("semanas_visibles")
+  semanasVisibles Boolean @default(false) @map("semanas_visibles")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -152,7 +154,8 @@ model SemanaCurso {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  curso Curso @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  curso     Curso            @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  registros RegistroSemana[]
 
   @@unique([cursoId, numero])
   @@map("semanas_curso")
@@ -225,11 +228,12 @@ model ItemContenido {
   createdAt     DateTime      @default(now()) @map("created_at")
   updatedAt     DateTime      @updatedAt @map("updated_at")
 
-  modulo    Modulo               @relation(fields: [moduloId], references: [id], onDelete: Cascade)
-  leccion   Leccion              @relation(fields: [leccionId], references: [id], onDelete: Cascade)
-  progresos ProgresoEstudiante[]
-  entregas  Entrega[]
-  preguntas PreguntaPildora[]
+  modulo         Modulo               @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  leccion        Leccion              @relation(fields: [leccionId], references: [id], onDelete: Cascade)
+  progresos      ProgresoEstudiante[]
+  entregas       Entrega[]
+  preguntas      PreguntaPildora[]
+  respuestasQuiz RespuestaQuiz[]
 
   @@index([leccionId, orden])
   @@index([moduloId])
@@ -299,8 +303,10 @@ model Entrega {
   archivoNombre        String        @map("archivo_nombre")
   archivoBytes         Int           @map("archivo_bytes")
   archivoTipo          String?       @map("archivo_tipo")
-  /// Integrantes del equipo que entrega (texto libre).
+  /// Nombres del equipo, para mostrar.
   equipo               String?
+  /// Compañeros de equipo (ids de usuario, sin quien entrega): comparten la entrega, la nota y el avance.
+  integrantes          String[]      @default([])
   comentarioEstudiante String?       @map("comentario_estudiante") @db.Text
   version              Int           @default(1)
   enviadaAt            DateTime      @default(now()) @map("enviada_at")
@@ -404,4 +410,47 @@ model TutorialVisto {
 
   @@id([usuarioId, slug])
   @@map("tutoriales_vistos")
+}
+
+enum TipoRegistro {
+  /// Dudas que el estudiante anota antes de la clase.
+  Duda
+  /// Autoanálisis después de un bootcamp (se guarda en la semana del bootcamp).
+  Autoanalisis
+}
+
+/// Lo que cada estudiante escribe en «Tu semana». Sólo lo ven él y el equipo docente.
+model RegistroSemana {
+  id        Int          @id @default(autoincrement())
+  semanaId  Int          @map("semana_id")
+  usuarioId String       @map("usuario_id")
+  tipo      TipoRegistro
+  /// Respuestas por campo (ver REGISTROS en src/lib/semanas.ts).
+  datos     Json         @db.JsonB
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  semana  SemanaCurso @relation(fields: [semanaId], references: [id], onDelete: Cascade)
+  usuario Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([semanaId, usuarioId, tipo])
+  @@map("registros_semana")
+}
+
+/// Primera respuesta de cada estudiante a cada pregunta de un quiz: muestra qué cuesta más.
+model RespuestaQuiz {
+  id        Int      @id @default(autoincrement())
+  itemId    Int      @map("item_id")
+  usuarioId String   @map("usuario_id")
+  num       Int /// número de la pregunta en datos_json
+  opcion    String /// "A" | "B" | "C"
+  correcta  Boolean
+  createdAt DateTime @default(now()) @map("created_at")
+
+  item    ItemContenido @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  usuario Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, itemId, num])
+  @@index([itemId, num])
+  @@map("respuestas_quiz")
 }

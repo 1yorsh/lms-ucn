@@ -81,6 +81,8 @@ export interface ModuloRuta {
   minutos: number;
   videos: number;
   actividades: number;
+  /** Trabajos aplicados (píldoras que piden entrega). */
+  trabajos: number;
   completados: number;
   tieneDesafio: boolean;
 }

@@ -8,6 +8,7 @@ import { formatDuracion } from "@/lib/intro";
 import { EVENTO_LABEL, fechaCorta, fechaLarga, hrefSemana, rangoFechas, sumarDias, type EventoSemana, type TipoEvento } from "@/lib/semanas";
 import { cn, etiquetaModulo, pct } from "@/lib/utils";
 import type { LeccionSemana, SemanaVista } from "@/server/queries/semanas";
+import { Registro } from "./registro";
 
 const TONO: Record<TipoEvento, string> = {
   clase: "bg-brand-soft text-brand",
@@ -28,11 +29,15 @@ interface Props {
   vigente: number;
   hoy: string;
   lecciones: LeccionSemana[];
+  /** Dudas ya anotadas para el próximo encuentro. */
+  duda: Record<string, string>;
+  /** Bootcamp sobre el que toca reflexionar, con lo ya escrito. */
+  autoanalisis: { semanaId: number; titulo: string; datos: Record<string, string> } | null;
   gestor: boolean;
   usuario: UsuarioHeader;
 }
 
-export function TuSemana({ curso, semanas, semana, vigente, hoy, lecciones, gestor, usuario }: Props) {
+export function TuSemana({ curso, semanas, semana, vigente, hoy, lecciones, duda, autoanalisis, gestor, usuario }: Props) {
   const i = semanas.indexOf(semana);
   const anterior = semanas[i - 1];
   const siguiente = semanas[i + 1];
@@ -138,10 +143,24 @@ export function TuSemana({ curso, semanas, semana, vigente, hoy, lecciones, gest
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-5 border-t border-white/15 pt-1">
+                    <Registro key={`duda-${semana.id}`} semanaId={semana.id} tipo="Duda" inicial={duda} soloLectura={gestor} oscuro />
+                    <p className="mt-3 text-xs text-white/75">Sólo la lee tu equipo docente, para preparar la clase.</p>
+                  </div>
                 </section>
               )}
             </div>
           </div>
+        )}
+
+        {autoanalisis && (
+          <section aria-labelledby="autoanalisis" className="mt-6 rounded-2xl border border-line bg-white p-5 sm:p-6">
+            <h2 id="autoanalisis" className="text-lg font-bold">Tu autoanálisis</h2>
+            <p className="text-sm text-muted">{autoanalisis.titulo}. Escribe tu propia mirada; sólo la lee tu equipo docente.</p>
+            <div className="max-w-3xl">
+              <Registro key={`auto-${autoanalisis.semanaId}`} semanaId={autoanalisis.semanaId} tipo="Autoanalisis" inicial={autoanalisis.datos} soloLectura={gestor} />
+            </div>
+          </section>
         )}
 
         {/* ===== Semestre completo ===== */}

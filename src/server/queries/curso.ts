@@ -50,6 +50,7 @@ export async function getModuloCurso(
         tipoContenido: i.tipoContenido,
         duracionMin: i.duracionMin,
         orden: i.orden,
+        pideEntrega: i.pideEntrega,
         urlVideo: i.urlVideo,
         contenidoHtml: sanitizarHtml(i.contenidoHtml),
         preguntas: i.tipoContenido === "ActividadHTML" ? toPublic(parseQuiz(i.datosJson)) : [],

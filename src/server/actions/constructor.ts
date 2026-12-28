@@ -8,7 +8,7 @@ import { sesionDocente } from "@/lib/auth-guards";
 import { cursoDeItem, cursoDeLeccion, cursoDeModulo, exigirGestion } from "../services/permisos";
 import { sanitizarHtml } from "@/lib/sanitize";
 import { resolverActividad } from "@/lib/actividad";
-import { quizSchema } from "@/lib/quiz";
+import { parseQuiz, quizSchema } from "@/lib/quiz";
 import { esRutaLocal } from "@/lib/video";
 import { adjuntoSchema, parseAdjuntos, prefijoContenido, rubricaSchema } from "@/lib/archivos";
 import { borrarBlobs } from "../services/archivos";
@@ -141,7 +141,7 @@ export async function guardarItem(input: z.input<typeof itemSchema>) {
     const cursoId = id ? await cursoDeItem(id) : await cursoDeLeccion(leccionId);
     await exigirGestion(usuario, cursoId);
     if (adjuntos.some((a) => !esArchivoDelCurso(a.url, cursoId))) throw new Error("Hay un archivo adjunto que no pertenece a este curso.");
-    const previo = id ? await prisma.itemContenido.findUnique({ where: { id }, select: { urlVideo: true, adjuntosJson: true } }) : null;
+    const previo = id ? await prisma.itemContenido.findUnique({ where: { id }, select: { urlVideo: true, adjuntosJson: true, datosJson: true } }) : null;
     const leccion = await prisma.leccion.findUniqueOrThrow({ where: { id: leccionId }, select: { moduloId: true } });
 
     // Renumerar preguntas P1..Pn al serializar a datos_json
@@ -162,6 +162,10 @@ export async function guardarItem(input: z.input<typeof itemSchema>) {
     let res;
     if (id) {
       res = await prisma.itemContenido.update({ where: { id }, data });
+      // Las estadísticas de errores de una pregunta que cambió ya no sirven.
+      const nuevas = new Map((datos ?? []).map((p) => [p.num, JSON.stringify([p.preg, p.opA, p.opB, p.opC, p.ok])]));
+      const cambiadas = parseQuiz(previo?.datosJson).filter((p) => nuevas.get(p.num) !== JSON.stringify([p.preg, p.opA, p.opB, p.opC, p.ok])).map((p) => p.num);
+      if (cambiadas.length) await prisma.respuestaQuiz.deleteMany({ where: { itemId: id, num: { in: cambiadas } } });
       // Archivos que el docente quitó o reemplazó: se borran del almacenamiento.
       const siguen = new Set<string | null | undefined>([data.urlVideo, ...adjuntos.map((a) => a.url)]);
       await borrarBlobs([previo?.urlVideo, ...parseAdjuntos(previo?.adjuntosJson).map((a) => a.url)].filter((u) => !siguen.has(u)));

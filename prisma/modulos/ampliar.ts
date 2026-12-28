@@ -14,6 +14,7 @@ export const datosItem = (it: ItemDef) => ({
   urlVideo: it.tipo === "Video" ? it.video! : it.tipo === "ActividadHTML" ? it.actividad ?? null : null,
   contenidoHtml: it.html ?? null,
   datosJson: it.tipo === "ActividadHTML" ? ((it.quiz ?? []) as Prisma.InputJsonValue) : undefined,
+  ...(it.entrega ? { pideEntrega: true, rubricaJson: it.entrega.rubrica as Prisma.InputJsonValue, fechaLimite: new Date(it.entrega.fechaLimite) } : {}),
 });
 
 /** ¿La píldora de la base corresponde a esta definición? */

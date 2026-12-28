@@ -2,6 +2,7 @@
  * Definición declarativa de los módulos del curso. Se carga con
  * prisma/modulos/cargar.ts (seed local y `npm run prod:modulos`).
  */
+import type { Criterio } from "../../src/lib/archivos";
 import type { Pregunta } from "../../src/lib/quiz";
 
 export type TipoItem = "Video" | "Lectura" | "ActividadHTML";
@@ -21,6 +22,8 @@ export interface ItemDef {
    * en bases existentes las píldoras marcadas así; las demás sólo se renumeran.
    */
   nueva?: boolean;
+  /** Trabajo aplicado: la píldora pide subir un archivo, con esta rúbrica y fecha límite (ISO, UTC). */
+  entrega?: { rubrica: Criterio[]; fechaLimite: string };
 }
 
 export interface LeccionDef {

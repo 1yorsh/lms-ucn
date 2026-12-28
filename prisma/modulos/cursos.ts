@@ -19,7 +19,7 @@ export const CURSOS_INICIALES: {
   {
     slug: SLUG_GCH,
     titulo: "Gestión de Capital Humano",
-    descripcion: "Diagnóstico organizacional, motivación, clima, gestión del cambio y descriptores de cargo aplicados a una organización real.",
+    descripcion: "Diagnóstico organizacional, motivación, clima, gestión del cambio y descriptores de cargo, con casos prácticos y bootcamps con empresas.",
     semestre: 8,
     tipo: "Obligatorio",
     tema: "gch",
@@ -96,8 +96,8 @@ export const INTRO_GCH = {
     "Diseñar un plan de gestión del cambio usando el campo de fuerzas de Lewin.",
     "Construir un descriptor de cargo basado en competencias.",
   ],
-  introMensajeHtml: `<p>Te damos la bienvenida a <strong>Gestión de Capital Humano</strong>. Durante el semestre vas a mirar una organización real con ojos de ingeniero: diagnosticar cómo funciona, entender a las personas que la mueven y proponer un cambio que se pueda llevar a la práctica.</p>
-<p>El curso avanza <strong>semana a semana</strong>. Cada lección combina una cápsula de video, lecturas breves, una actividad interactiva y un mini quiz. Al cierre de cada módulo te espera un <strong>desafío en cascada</strong> y un hito del trabajo aplicado en equipo.</p>
+  introMensajeHtml: `<p>Te damos la bienvenida a <strong>Gestión de Capital Humano</strong>. Durante el semestre vas a mirar las organizaciones con ojos de ingeniero: diagnosticar cómo funciona, entender a las personas que la mueven y proponer un cambio que se pueda llevar a la práctica.</p>
+<p>El curso avanza <strong>semana a semana</strong>. Cada lección combina una cápsula de video, lecturas breves, una actividad interactiva y un mini quiz. Al cierre de cada módulo te espera un <strong>desafío en cascada</strong> y un trabajo aplicado en equipo sobre un caso. En los bootcamps pondrás todo en práctica con empresas.</p>
 <blockquote>Puedes usar inteligencia artificial como apoyo, siempre que expliques cómo la usaste y qué aportó a tu trabajo.</blockquote>
 <p>Si algo no se entiende, pregunta pronto: estamos para acompañarte. ¡Que sea un gran semestre!</p>`,
 };

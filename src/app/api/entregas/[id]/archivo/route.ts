@@ -8,7 +8,7 @@ import { esBlobPrivado, tokenPrivado } from "@/server/services/archivos";
 /** Tipos que el navegador puede mostrar sin riesgo; el resto se descarga. */
 const SE_MUESTRAN = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"]);
 
-/** Abre el archivo de una entrega: sólo su autor y los docentes del curso. */
+/** Abre el archivo de una entrega: sólo su equipo y los docentes del curso. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, res } = await usuarioApi();
   if (res) return res;
@@ -16,10 +16,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!id) return error(400, "Id inválido");
   const e = await prisma.entrega.findUnique({
     where: { id },
-    select: { usuarioId: true, archivoUrl: true, archivoNombre: true, item: { select: { modulo: { select: { cursoId: true } } } } },
+    select: { usuarioId: true, integrantes: true, archivoUrl: true, archivoNombre: true, item: { select: { modulo: { select: { cursoId: true } } } } },
   });
   if (!e) return error(404, "La entrega no existe");
-  if (e.usuarioId !== user.id && !gestiona(await accesoCurso(user, e.item.modulo.cursoId))) return error(403, "No puedes ver esta entrega");
+  if (e.usuarioId !== user.id && !e.integrantes.includes(user.id) && !gestiona(await accesoCurso(user, e.item.modulo.cursoId))) return error(403, "No puedes ver esta entrega");
 
   // Entregas antiguas (almacén público): se redirige como antes.
   if (!esBlobPrivado(e.archivoUrl)) {

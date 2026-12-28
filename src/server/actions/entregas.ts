@@ -9,6 +9,7 @@ import { parseRubrica, prefijoEntrega } from "@/lib/archivos";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import { verificarAcceso } from "../services/acceso";
 import { borrarBlobs, entregasPrivadas, verificarBlob } from "../services/archivos";
+import { estudiantesDelCurso, validarEquipo } from "../services/equipos";
 import { cursoDeItem, exigirGestion } from "../services/permisos";
 import { aVista } from "../queries/entregas";
 import type { ActionResult, EntregaVista } from "../types";
@@ -32,8 +33,24 @@ export async function miEntrega(itemIdRaw: number): Promise<ActionResult<Entrega
   try {
     const usuario = await sesionActual();
     const itemId = idSchema.parse(itemIdRaw);
-    const e = await prisma.entrega.findUnique({ where: { usuarioId_itemId: { usuarioId: usuario.id, itemId } }, include: { item: { select: { fechaLimite: true } } } });
-    return { ok: true, data: e ? aVista(e, e.item.fechaLimite, false) : null };
+    const include = { item: { select: { fechaLimite: true } }, usuario: { select: { nombre: true } } };
+    const e =
+      (await prisma.entrega.findUnique({ where: { usuarioId_itemId: { usuarioId: usuario.id, itemId } }, include })) ??
+      (await prisma.entrega.findFirst({ where: { itemId, integrantes: { has: usuario.id } }, include }));
+    return { ok: true, data: e ? aVista(e, e.item.fechaLimite, false, e.usuarioId === usuario.id ? null : e.usuario.nombre) : null };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+/** Estudiantes del curso que se pueden anotar como compañeros de equipo. */
+export async function companerosDeEquipo(itemIdRaw: number): Promise<ActionResult<{ id: string; nombre: string }[]>> {
+  try {
+    const usuario = await sesionActual();
+    const { item } = await verificarAcceso(usuario, idSchema.parse(itemIdRaw));
+    if (!item.pideEntrega) throw new Error("Esta píldora no recibe entregas.");
+    const lista = await estudiantesDelCurso(item.modulo.curso.id, usuario.id);
+    return { ok: true, data: lista.map(({ id, nombre }) => ({ id, nombre })) };
   } catch (e) {
     return fallo(e);
   }
@@ -43,7 +60,8 @@ const envioSchema = z.object({
   itemId: idSchema,
   url: z.string().url().max(1000),
   nombre: z.string().trim().min(1).max(200),
-  equipo: z.string().trim().max(500).optional().nullable(),
+  /** Compañeros de equipo (sin quien entrega). */
+  integrantes: z.array(z.string().max(100)).max(15, "Máximo 15 compañeros por equipo.").default([]),
   comentario: z.string().trim().max(2000).optional().nullable(),
 });
 
@@ -59,6 +77,7 @@ export async function enviarEntrega(input: z.input<typeof envioSchema>): Promise
     if (!item.pideEntrega) throw new Error("Esta píldora no recibe entregas.");
     const anterior = await prisma.entrega.findUnique({ where: { usuarioId_itemId: { usuarioId: usuario.id, itemId: item.id } } });
     if (anterior?.estado === "Corregida") throw new Error("Tu entrega ya fue corregida. Si necesitas cambiarla, habla con tu docente.");
+    const equipo = await validarEquipo(item.id, item.modulo.curso.id, usuario.id, v.integrantes);
     const archivo = await verificarBlob(v.url, prefijoEntrega(item.id, usuario.id));
 
     const datos = {
@@ -67,7 +86,8 @@ export async function enviarEntrega(input: z.input<typeof envioSchema>): Promise
       archivoNombre: v.nombre,
       archivoBytes: archivo.bytes,
       archivoTipo: archivo.tipo,
-      equipo: v.equipo || null,
+      equipo: equipo.length ? [usuario.name ?? usuario.email, ...equipo.map((c) => c.nombre)].join(", ") : null,
+      integrantes: equipo.map((c) => c.id),
       comentarioEstudiante: v.comentario || null,
       enviadaAt: new Date(),
     };
@@ -92,6 +112,11 @@ export async function enviarEntrega(input: z.input<typeof envioSchema>): Promise
         fechaCompletado: fecha,
       },
       update: { completado: true, fechaCompletado: fecha },
+    });
+    // La entrega también cuenta como avance para el resto del equipo.
+    await prisma.progresoEstudiante.createMany({
+      data: equipo.map((c) => ({ usuarioId: c.id, correoEstudiante: c.correo.toLowerCase(), moduloId: item.moduloId, leccionId: item.leccionId, itemId: item.id, completado: true, fechaCompletado: new Date() })),
+      skipDuplicates: true,
     });
     revalidatePath("/docente");
     return {

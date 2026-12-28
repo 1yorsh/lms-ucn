@@ -100,7 +100,7 @@ export const SEMANAS_GCH: SemanaDef[] = [
   },
   {
     numero: 10, inicio: "2027-05-10", ciclo: C3, tema: "Subsistemas: dónde se origina el problema",
-    lecciones: [["MOD-04", "Lección 1:"], ["MOD-04", "Lección 2:"]],
+    lecciones: [["MOD-03", "Lección 1:"], ["MOD-03", "Lección 2:"]],
     tareas: ["Lectura: Chiavenato (2011), funciones y subsistemas", "Anotar tus dudas para la clase", `Avanzar en el ${TA3}`, "Autoanálisis y revisión del Bootcamp 2, con un compromiso de mejora"],
     eventos: [
       e("clase", "05-11", "¿Cuál era el problema central del Bootcamp 2?", "Comentarios del Bootcamp 2."),
@@ -109,7 +109,7 @@ export const SEMANAS_GCH: SemanaDef[] = [
   },
   {
     numero: 11, inicio: "2027-05-17", ciclo: C3, tema: "Perfil de cargo y brechas",
-    lecciones: [["MOD-04", "Lección 3:"], ["MOD-04", "Lección 4:"]],
+    lecciones: [["MOD-03", "Lección 3:"], ["MOD-03", "Lección 4:"]],
     tareas: ["Resolver por tu cuenta el mini caso Dos postulantes, una vacante (hasta el 31 de mayo)", `Subir a la plataforma el ${TA3} (hasta el 31 de mayo)`, "Lectura: Le Boterf (2001), competencias", "Preparar el Bootcamp 3: estudiar los antecedentes de tu cliente"],
     eventos: [
       e("clase", "05-18", "¿En qué subsistema se origina un problema?", "Dudas y retroalimentación de las lecciones 1 y 2 de Subsistemas."),
@@ -120,7 +120,7 @@ export const SEMANAS_GCH: SemanaDef[] = [
   { numero: 12, inicio: "2027-05-24", ciclo: null, tema: `Semana de autocuidado: ${SIN_ACTIVIDADES}`, lecciones: [], tareas: [], eventos: [e("entrega", "05-31", TA3, "Último día para subirlo a la plataforma.")] },
   {
     numero: 13, inicio: "2027-05-31", ciclo: C3, tema: "Cierre del ciclo 3",
-    lecciones: [["MOD-04", "Desafío final"]],
+    lecciones: [["MOD-03", "Desafío final"]],
     tareas: ["Preparar el Bootcamp 3: antecedentes, roles y herramientas", "Mejorar el Trabajo aplicado 3 con los comentarios"],
     eventos: [
       e("simulacion", "06-01", "Simulación 3: primera reunión con un cliente", "Clase y ayudantía juntas (180 min). También se ven las dudas del caso Dos postulantes. No lleva nota."),
@@ -129,7 +129,7 @@ export const SEMANAS_GCH: SemanaDef[] = [
   },
   {
     numero: 14, inicio: "2027-06-07", ciclo: C4, tema: "Motivación, clima y resistencia",
-    lecciones: [["MOD-03", "Lección 1:"], ["MOD-03", "Lección 2:"]],
+    lecciones: [["MOD-04", "Lección 1:"], ["MOD-04", "Lección 2:"]],
     tareas: ["Lectura: Robbins (2009), motivación, cultura y clima", "Anotar tus dudas para la clase", `Avanzar en el ${TA4}`, "Autoanálisis y revisión del Bootcamp 3, con un compromiso de mejora"],
     eventos: [
       e("clase", "06-08", "¿Qué propuesta respondió mejor a su cliente?", "Comentarios del Bootcamp 3."),
@@ -139,7 +139,7 @@ export const SEMANAS_GCH: SemanaDef[] = [
   { numero: 15, inicio: "2027-06-14", ciclo: null, tema: `Semana de evaluaciones: ${SIN_ACTIVIDADES}`, lecciones: [], tareas: [], eventos: [e("feriado", "06-21", "Pueblos Indígenas")] },
   {
     numero: 16, inicio: "2027-06-21", ciclo: C4, tema: "Plan de cambio centrado en las personas",
-    lecciones: [["MOD-03", "Lección 3:"], ["MOD-03", "Lección 4:"]],
+    lecciones: [["MOD-04", "Lección 3:"], ["MOD-04", "Lección 4:"]],
     tareas: ["Lectura: Robbins (2009), cambio organizacional", "Preparar el Bootcamp 4: estudiar los antecedentes de la organización"],
     eventos: [
       e("clase", "06-22", "¿Por qué las personas se resisten a un cambio?", "Dudas y retroalimentación de las lecciones 1 y 2 de Motivación y cambio."),
@@ -150,7 +150,7 @@ export const SEMANAS_GCH: SemanaDef[] = [
   },
   {
     numero: 17, inicio: "2027-06-28", ciclo: C4, tema: "Cierre del ciclo 4 y del curso",
-    lecciones: [["MOD-03", "Desafío final"]],
+    lecciones: [["MOD-04", "Desafío final"]],
     tareas: ["Preparar el Bootcamp 4", "Mejorar el Trabajo aplicado 4 con los comentarios"],
     eventos: [
       e("simulacion", "06-29", "Simulación 4: comunicar una mala noticia", "Clase y ayudantía juntas (180 min). No lleva nota."),

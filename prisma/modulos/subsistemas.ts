@@ -1,17 +1,17 @@
 /**
- * MÓDULO 4 · Áreas Funcionales: Subsistemas, Cargos y Competencias
+ * MÓDULO 3 · Áreas Funcionales: Subsistemas, Cargos y Competencias
  * Fuente: Clase 9 (Subsistemas de administración) y Clase 11 (Descriptor de cargo y diccionario de competencias).
  * Resultados de aprendizaje 2, 3 y 4 del programa.
  */
 import { p, VIDEOS, type ModuloDef } from "./tipos";
-import { M4 } from "./ampliacion";
+import { M3 } from "./ampliacion";
 
-export const MOD04: ModuloDef = {
-  codigo: "MOD-04",
+export const SUBSISTEMAS: ModuloDef = {
+  codigo: "MOD-03",
   title: "Áreas Funcionales: Subsistemas, Cargos y Competencias",
   descripcion:
     "Reconocer las áreas funcionales de la Gestión de Capital Humano, construir un análisis y descriptor de cargos como herramienta de diseño estructural y evaluar las brechas de competencias de los postulantes a un cargo.",
-  orden: 4,
+  orden: 3,
   leccionesReqDesafio: 4,
   modo: "completo",
   lecciones: [
@@ -52,8 +52,8 @@ export const MOD04: ModuloDef = {
 <li><strong>Sistemas de Likert:</strong> 1 autoritario-coercitivo · 2 autoritario-benévolo · 3 consultivo · 4 participativo de grupo. Cuanto más cerca del <strong>sistema 4</strong>, mayor probabilidad de productividad alta.</li>
 </ul>`,
         },
-        M4.l1.lectura,
-        M4.l1.actividad,
+        M3.l1.lectura,
+        M3.l1.actividad,
         {
           title: "1.5 Actividad: Funciones y estilos",
           tipo: "ActividadHTML",
@@ -105,13 +105,13 @@ export const MOD04: ModuloDef = {
 <li><strong>Relaciones sindicales:</strong> políticas <em>paternalista</em> (acepta rápido las reivindicaciones), <em>autocrática</em> (rígida e impositiva), <em>de reciprocidad</em> (se resuelve entre dirección y sindicato) y <em>participativa</em> (consenso, estrictamente preventiva).</li>
 </ul>
 <h3>Desarrollo</h3>
-<p><strong>Capacitación</strong> y <strong>desarrollo organizacional</strong> (DO, visto en el Módulo 3): aumentar la confianza, enfrentar los problemas en vez de ocultarlos, abrir las comunicaciones y buscar soluciones sinérgicas.</p>
+<p><strong>Capacitación</strong> y <strong>desarrollo organizacional</strong> (DO, que verás en el Módulo 4): aumentar la confianza, enfrentar los problemas en vez de ocultarlos, abrir las comunicaciones y buscar soluciones sinérgicas.</p>
 <h3>Auditoría</h3>
 <p>Un <strong>sistema de información</strong> reúne, procesa, almacena y difunde datos del personal para tomar mejores decisiones. El <strong>control de personal</strong> analiza las políticas y prácticas de personas, evalúa su funcionamiento y sugiere mejoras.</p>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, caps. 4 al 17.</p>`,
         },
-        M4.l2.lectura,
-        M4.l2.actividad,
+        M3.l2.lectura,
+        M3.l2.actividad,
         {
           title: "2.6 Actividad: ¿Qué subsistema es?",
           tipo: "ActividadHTML",
@@ -170,8 +170,8 @@ export const MOD04: ModuloDef = {
 </table>
 <blockquote>Una buena decisión de contratación no busca a «la persona perfecta», sino la de menor brecha en las competencias <strong>críticas</strong> del cargo y con potencial para cerrar el resto.</blockquote>`,
         },
-        M4.l3.lectura,
-        M4.l3.actividad,
+        M3.l3.lectura,
+        M3.l3.actividad,
         {
           title: "3.4 Actividad: Evalúa a los postulantes",
           tipo: "ActividadHTML",
@@ -187,6 +187,7 @@ export const MOD04: ModuloDef = {
             p(7, "¿Cuál es el orden correcto de las etapas de la entrevista de selección?", "Preparación, ambiente, desarrollo, cierre y evaluación", "Evaluación, preparación, cierre, desarrollo y ambiente", "Cierre, desarrollo, preparación, ambiente y evaluación", "A", "La entrevista se prepara, se crea un ambiente adecuado, se desarrolla, se cierra y luego se evalúa al candidato."),
           ],
         },
+        M3.l3.miniCaso,
       ],
     },
     // ---------------------------------------------------------------- Lección 4
@@ -237,8 +238,8 @@ export const MOD04: ModuloDef = {
 </ol>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Administración de Recursos Humanos</em>, caps. 4 y 5.</p>`,
         },
-        M4.l4.lectura,
-        M4.l4.actividad,
+        M3.l4.lectura,
+        M3.l4.actividad,
         {
           title: "4.5 Actividad: Arma el descriptor",
           tipo: "ActividadHTML",
@@ -255,29 +256,29 @@ export const MOD04: ModuloDef = {
             p(8, "Los tres tipos de competencias son…", "Duras, blandas y digitales", "Básicas, técnicas (específicas) y genéricas (transversales)", "Individuales, grupales y organizacionales", "B", "Es la clasificación vista en la clase de diccionario de competencias."),
           ],
         },
-        M4.l4.hito,
+        M3.l4.trabajo,
       ],
     },
     // ---------------------------------------------------------------- Desafío final
     {
       subgrupo: "Desafío final del módulo",
-      title: "Desafío final integrador: Un nuevo cargo para Sigma",
+      title: "Desafío final: Un nuevo cargo para Sigma",
       objetivo:
-        "Integrar los cuatro módulos: diseñar y cubrir un cargo clave para el plan de cambio de Producciones Sigma, evaluando brechas de competencias y conectando el rol del gestor, el diagnóstico, la gestión del cambio y los subsistemas.",
+        "Integrar los Módulos 1, 2 y 3: diseñar y cubrir un cargo clave para Producciones Sigma, evaluando brechas de competencias y conectando el rol del gestor, el diagnóstico y los subsistemas.",
       items: [
         {
           title: "5.1 Caso: Supervisor(a) de Mejora Continua",
           tipo: "Lectura",
           duracion: 7,
-          html: `<h2>Caso integrador: un nuevo cargo para Producciones Sigma</h2>
-<p><em>Continúa el caso del Módulo 3. Los datos de los candidatos son ficticios.</em></p>
-<p>Tras el diagnóstico, el árbol de problemas identificó como causa clave a los <strong>mandos medios con baja disposición a capacitar a sus equipos</strong>, y la gerencia aprobó un plan de cambio para <strong>digitalizar el control de producción</strong>. Para liderarlo en planta, el área de personas propone crear el cargo de <strong>Supervisor(a) de Mejora Continua</strong>.</p>
+          html: `<h2>Caso: un nuevo cargo para Producciones Sigma</h2>
+<p><em>Continúa el caso Producciones Sigma, que conociste en el Trabajo aplicado 3. Los datos de los candidatos son ficticios.</em></p>
+<p>Tras el diagnóstico, el árbol de problemas identificó como causa clave a los <strong>mandos medios con baja disposición a capacitar a sus equipos</strong>, y la gerencia decidió <strong>digitalizar el control de producción</strong>. Para liderarlo en planta, el área de personas propone crear el cargo de <strong>Supervisor(a) de Mejora Continua</strong>.</p>
 <h3>Borrador del descriptor de cargo</h3>
 <table>
 <tbody>
 <tr><td><strong>Nombre del cargo</strong></td><td>Supervisor(a) de Mejora Continua</td></tr>
 <tr><td><strong>Posición</strong></td><td>Reporta al Jefe de Planta. Supervisa a 12 operarios. Se coordina con Calidad y TI.</td></tr>
-<tr><td><strong>Contenido del cargo</strong></td><td>Diario: revisar indicadores de producción en el nuevo software. Semanal: talleres de mejora con los equipos. Mensual: informe de avance del plan de cambio.</td></tr>
+<tr><td><strong>Contenido del cargo</strong></td><td>Diario: revisar indicadores de producción en el nuevo software. Semanal: talleres de mejora con los equipos. Mensual: informe de avance de la digitalización.</td></tr>
 <tr><td><strong>Requisitos</strong></td><td>Ingeniería o técnico en producción; 3 años de experiencia en planta.</td></tr>
 <tr><td><strong>Condiciones de trabajo</strong></td><td>Planta con ruido y turnos rotativos; riesgos mecánicos.</td></tr>
 </tbody>
@@ -293,7 +294,7 @@ export const MOD04: ModuloDef = {
 </tbody>
 </table>
 <p>La candidata A lleva 10 años en Sigma y conoce a todos los operarios. El candidato B viene de otra empresa automotriz donde lideró una digitalización.</p>
-<blockquote><strong>Instrucciones:</strong> este desafío integra los cuatro módulos. La parte 1 se centra en el cargo y la selección; la parte 2 conecta con los módulos anteriores.</blockquote>`,
+<blockquote><strong>Instrucciones:</strong> la parte 1 se centra en el cargo y la selección; la parte 2 conecta con los Módulos 1 y 2.</blockquote>`,
         },
         {
           title: "5.2 Desafío parte 1: El cargo y la selección",
@@ -310,18 +311,18 @@ export const MOD04: ModuloDef = {
           ],
         },
         {
-          title: "5.3 Desafío parte 2: Todo el curso en un cargo",
+          title: "5.3 Desafío parte 2: Del diagnóstico al cargo",
           tipo: "ActividadHTML",
           duracion: 8,
           html: `<p>Conecta el nuevo cargo con lo aprendido en los Módulos 1, 2 y 3.</p>`,
           quiz: [
             p(1, "(Módulo 1) Al proponer este cargo para sostener la estrategia de digitalización, el área de personas actúa como…", "Socio estratégico", "Experto en administración y gestión", "Socio de los trabajadores", "A", "Alinea la dotación de personas con la estrategia de la empresa."),
             p(2, "(Módulo 2) El cargo apunta a una causa del árbol de problemas. En la Matriz de Vester, ¿sobre qué problemas conviene actuar para cambiar el sistema?", "Pasivos (dependientes), porque son efectos", "Activos o críticos, porque tienen alta influencia", "Indiferentes, porque son fáciles", "B", "Actuar sobre problemas de alta influencia produce cambios en el resto del sistema."),
-            p(3, "(Módulo 3) El nuevo supervisor deberá asegurar que los equipos no vuelvan a los métodos antiguos. ¿En qué etapa de Lewin trabaja?", "Descongelamiento", "Cambio", "Recongelamiento", "C", "Consolidar y sostener las nuevas prácticas es recongelar."),
-            p(4, "(Módulo 3) Para que los operarios se motiven con la digitalización, según Herzberg conviene reforzar…", "Solo el salario", "Factores motivadores, como el desarrollo profesional y el reconocimiento", "Un control más estricto (teoría X)", "B", "El salario evita la insatisfacción; los motivadores generan motivación."),
-            p(5, "(Módulo 4) Ofrecer al nuevo supervisor un plan de incentivos y beneficios para que se quede corresponde al subsistema de…", "Retención", "Integración", "Auditoría", "A", "Remuneración y prestaciones son parte de la retención."),
-            p(6, "(Módulo 4) Revisar a los seis meses si el supervisor cumple los objetivos del cargo corresponde a…", "La capacitación (desarrollo)", "La investigación de mercado (integración)", "La evaluación de desempeño (organización)", "C", "La evaluación de desempeño es parte del subsistema de organización y debe comunicarse al evaluado."),
-            p(7, "(Módulos 1 y 4) Si se elige a la candidata A, con 10 años en la empresa, y se le da un plan de desarrollo para cerrar sus brechas, la empresa demuestra una visión de…", "Recurso humano", "Capital humano", "Relaciones industriales", "B", "Invertir en el desarrollo de una persona para aumentar su valor es la visión de capital humano."),
+            p(3, "(Módulo 1) Los mandos medios repiten que «los operarios antiguos no quieren aprender». ¿Qué disciplina de Senge conviene trabajar primero?", "Dominio personal", "Visión compartida", "Modelos mentales", "C", "Es un supuesto que condiciona lo que hacen: hay que hacerlo visible y contrastarlo con datos."),
+            p(4, "(Módulo 3) Los talleres semanales que el supervisor hará para que los operarios aprendan a usar el software corresponden al subsistema de…", "Integración", "Desarrollo", "Auditoría", "B", "La capacitación es parte del subsistema de desarrollo."),
+            p(5, "(Módulo 3) Ofrecer al nuevo supervisor un plan de incentivos y beneficios para que se quede corresponde al subsistema de…", "Retención", "Integración", "Auditoría", "A", "Remuneración y prestaciones son parte de la retención."),
+            p(6, "(Módulo 3) Revisar a los seis meses si el supervisor cumple los objetivos del cargo corresponde a…", "La capacitación (desarrollo)", "La investigación de mercado (integración)", "La evaluación de desempeño (organización)", "C", "La evaluación de desempeño es parte del subsistema de organización y debe comunicarse al evaluado."),
+            p(7, "(Módulos 1 y 3) Si se elige a la candidata A, con 10 años en la empresa, y se le da un plan de desarrollo para cerrar sus brechas, la empresa demuestra una visión de…", "Recurso humano", "Capital humano", "Relaciones industriales", "B", "Invertir en el desarrollo de una persona para aumentar su valor es la visión de capital humano."),
           ],
         },
       ],

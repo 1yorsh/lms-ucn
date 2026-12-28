@@ -40,9 +40,11 @@ interface Props {
   gestor: boolean;
   /** Enlace a «Tu semana» (null si el curso no tiene calendario visible). */
   hrefSemana: string | null;
+  /** Día de la clase según el calendario ("martes"), si está a la vista. */
+  diaClase: string | null;
 }
 
-export function PortadaCurso({ data, usuario, gestor, hrefSemana }: Props) {
+export function PortadaCurso({ data, usuario, gestor, hrefSemana, diaClase }: Props) {
   const { curso, intro, ruta, totales, docentes, vista } = data;
   const tema = TEMAS[esTema(curso.tema) ? curso.tema : "general"];
   const avance = pct(totales.completados, totales.items);
@@ -65,6 +67,7 @@ export function PortadaCurso({ data, usuario, gestor, hrefSemana }: Props) {
   const lecturas = ruta.reduce((s, m) => s + m.items - m.videos - m.actividades, 0);
   const videos = ruta.reduce((s, m) => s + m.videos, 0);
   const actividades = ruta.reduce((s, m) => s + m.actividades, 0);
+  const trabajos = ruta.reduce((s, m) => s + m.trabajos, 0);
   const desafios = ruta.filter((m) => m.tieneDesafio).length;
 
   return (
@@ -204,6 +207,8 @@ export function PortadaCurso({ data, usuario, gestor, hrefSemana }: Props) {
         {/* ===== Cuerpo ===== */}
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-8">
+            {desafios > 0 && trabajos > 0 && <ComoEstudiar totales={totales} diaClase={diaClase} />}
+
             {intro.aprendizajes.length > 0 && (
               <section aria-labelledby="aprenderas" className="rounded-2xl border border-line bg-white p-6 sm:p-8">
                 <h2 id="aprenderas" className="flex items-center gap-2 text-xl font-bold">
@@ -385,6 +390,55 @@ export function PortadaCurso({ data, usuario, gestor, hrefSemana }: Props) {
         </div>
       )}
     </div>
+  );
+}
+
+const PASOS = [
+  ["Mira", "Píldoras breves con lo esencial"],
+  ["Responde", "Quizzes que te muestran qué falta entender"],
+  ["Resuelve", "Un desafío final con un caso en cada módulo"],
+  ["Aplica", "Un trabajo en equipo por módulo"],
+];
+
+/** Cómo se estudia en el curso: los cuatro pasos de la plataforma y la clase. */
+function ComoEstudiar({ totales, diaClase }: { totales: IntroCursoVista["totales"]; diaClase: string | null }) {
+  const cifras = [
+    [totales.modulos, "módulos"],
+    [totales.lecciones, "lecciones"],
+    [totales.items, "píldoras"],
+    [`${Math.round(totales.minutos / 60)} h`, "de contenido"],
+  ];
+  return (
+    <section aria-labelledby="como-estudiar" className="overflow-hidden rounded-2xl bg-slate-900 text-white">
+      <div className="p-6 sm:p-8">
+        <h2 id="como-estudiar" className="text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">Estudia a tu ritmo y llega a clase con dudas</h2>
+        <ol className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          {PASOS.map(([paso, detalle], i) => (
+            <li key={paso} className="flex items-center gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-300 text-lg font-bold text-slate-900">{i + 1}</span>
+              <span>
+                <span className="block text-lg font-bold leading-tight">{paso}</span>
+                <span className="text-[15px] text-white/80">{detalle}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        {diaClase && (
+          <p className="mt-6 rounded-xl bg-amber-300 px-5 py-4 text-slate-900">
+            <strong className="block text-lg leading-tight first-letter:uppercase">{diaClase}: resuelves tus dudas en clase</strong>
+            <span className="text-[15px]">Y practicas con un mini caso para llegar listo al bootcamp</span>
+          </p>
+        )}
+      </div>
+      <dl className="grid grid-cols-2 gap-4 bg-teal-700 px-6 py-5 text-center sm:grid-cols-4">
+        {cifras.map(([n, que]) => (
+          <div key={que} className="flex flex-col-reverse">
+            <dt className="text-sm text-white/90">{que}</dt>
+            <dd className="text-2xl font-extrabold tabular-nums">{n}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

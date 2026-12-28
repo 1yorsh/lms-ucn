@@ -1,10 +1,10 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { parseQuiz } from "@/lib/quiz";
-import { parseAdjuntos, parseRubrica } from "@/lib/archivos";
+import { notaChilena, parseAdjuntos, parseRubrica } from "@/lib/archivos";
 import { claveOrden } from "@/lib/progress-engine";
 import { pct } from "@/lib/utils";
-import type { AnaliticaModulo, EstudianteAnalitica, ModuloConstructor } from "../types";
+import type { AnaliticaModulo, EstudianteAnalitica, ModuloConstructor, PreguntaConErrores } from "../types";
 
 const UMBRAL_REZAGO = 30;
 
@@ -65,6 +65,23 @@ export async function getAnaliticaModulo(moduloId: number): Promise<AnaliticaMod
     if (!e.ultimaActividad || ultima > e.ultimaActividad) e.ultimaActividad = ultima;
   }
 
+  // Preguntas con más errores (primer intento de cada estudiante inscrito).
+  const respuestas = await prisma.respuestaQuiz.findMany({ where: { item: { moduloId }, usuarioId: { in: [...inscritos] } }, select: { itemId: true, num: true, opcion: true, correcta: true } });
+  const errores = modulo.lecciones
+    .flatMap((l) => l.items)
+    .flatMap((i) =>
+      parseQuiz(i.datosJson).flatMap((p): PreguntaConErrores[] => {
+        const suyas = respuestas.filter((r) => r.itemId === i.id && r.num === p.num);
+        const malas = suyas.filter((r) => !r.correcta).map((r) => r.opcion);
+        if (!malas.length) return [];
+        const texto = (o: string) => (o === "A" ? p.opA : o === "B" ? p.opB : p.opC);
+        const comun = [...new Set(malas)].sort((a, b) => malas.filter((x) => x === b).length - malas.filter((x) => x === a).length)[0];
+        return [{ itemId: i.id, num: p.num, pildora: i.title, preg: p.preg, correcta: texto(p.ok), confusion: texto(comun), fallos: malas.length, total: suyas.length }];
+      }),
+    )
+    .sort((a, b) => b.fallos / b.total - a.fallos / a.total || b.total - a.total)
+    .slice(0, 3);
+
   const notasQuiz: number[] = [];
   for (const e of porUsuario.values()) {
     e.completados = e.progresos.filter((p) => p.completado).length;
@@ -83,6 +100,7 @@ export async function getAnaliticaModulo(moduloId: number): Promise<AnaliticaMod
     modulo: { id: modulo.id, codigo: modulo.codigo, title: modulo.title, orden: modulo.orden, estado: modulo.estado },
     items,
     estudiantes,
+    errores,
     kpis: {
       activos,
       avancePromedio: activos ? Math.round(estudiantes.reduce((a, e) => a + e.avance, 0) / activos) : 0,
@@ -146,4 +164,57 @@ export async function getArbolConstructor(cursoId: number): Promise<ModuloConstr
       })),
     })),
   }));
+}
+
+/**
+ * Nota de la plataforma: mitad quizzes y desafíos finales, mitad trabajos aplicados.
+ * `alDia` promedia sólo lo ya realizado; `final` cuenta lo pendiente como no hecho.
+ */
+export async function getNotasPlataforma(cursoId: number): Promise<NotasPlataforma> {
+  const [items, inscritos] = await Promise.all([
+    prisma.itemContenido.findMany({
+      where: { modulo: { cursoId, estado: "Publicado" }, OR: [{ tipoContenido: "ActividadHTML" }, { pideEntrega: true }] },
+      select: {
+        id: true,
+        pideEntrega: true,
+        datosJson: true,
+        progresos: { where: { puntajeActividad: { not: null } }, select: { usuarioId: true, puntajeActividad: true } },
+        entregas: { where: { nota: { not: null } }, select: { usuarioId: true, integrantes: true, nota: true } },
+      },
+    }),
+    prisma.inscripcion.findMany({ where: { cursoId, rol: "ESTUDIANTE", usuario: { rol: "ESTUDIANTE" } }, select: { usuario: { select: { id: true, nombre: true, correo: true } } } }),
+  ]);
+  const trabajos = items.filter((i) => i.pideEntrega);
+  const quizzes = items.filter((i) => !i.pideEntrega && parseQuiz(i.datosJson).length > 0);
+  const prom = (n: number[]) => n.reduce((a, b) => a + b, 0) / n.length;
+  const redondear = (n: number) => Math.round(n * 10) / 10;
+
+  const filas = inscritos.map(({ usuario: u }) => {
+    const pq = quizzes.flatMap((q) => q.progresos.find((p) => p.usuarioId === u.id)?.puntajeActividad ?? []);
+    const nt = trabajos.flatMap((t) => (t.entregas.find((e) => e.usuarioId === u.id) ?? t.entregas.find((e) => e.integrantes.includes(u.id)))?.nota ?? []);
+    const quiz = pq.length ? notaChilena(prom(pq), 100) : null;
+    const trabajo = nt.length ? redondear(prom(nt)) : null;
+    const hechas = [quiz, trabajo].filter((n) => n !== null);
+    const finales = [
+      ...(quizzes.length ? [notaChilena(pq.reduce((a, b) => a + b, 0), quizzes.length * 100)] : []),
+      ...(trabajos.length ? [(nt.reduce((a, b) => a + b, 0) + (trabajos.length - nt.length)) / trabajos.length] : []),
+    ];
+    return {
+      usuarioId: u.id, nombre: u.nombre, correo: u.correo,
+      quiz, quizzesHechos: pq.length, trabajo, trabajosCorregidos: nt.length,
+      alDia: hechas.length ? redondear(prom(hechas)) : null,
+      final: finales.length ? redondear(prom(finales)) : null,
+    };
+  });
+  return { quizzes: quizzes.length, trabajos: trabajos.length, filas: filas.sort((a, b) => a.nombre.localeCompare(b.nombre, "es")) };
+}
+export interface NotasPlataforma {
+  quizzes: number;
+  trabajos: number;
+  filas: {
+    usuarioId: string; nombre: string; correo: string;
+    quiz: number | null; quizzesHechos: number;
+    trabajo: number | null; trabajosCorregidos: number;
+    alDia: number | null; final: number | null;
+  }[];
 }

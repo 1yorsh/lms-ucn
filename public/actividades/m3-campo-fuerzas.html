@@ -103,7 +103,7 @@ function paso2(){
 }
 function libre(){
   var c=el('div','card fade lib');
-  c.innerHTML='<div class="tg">Herramienta para tu trabajo aplicado</div><h3>Arma el campo de fuerzas de tu organización</h3><p class="mu">Escribe el cambio que proponen y sus fuerzas. Luego imprímelo o guárdalo como PDF para tu entrega.</p><label class="l">Cambio deseado</label><input type="text" id="cd" placeholder="Ej.: implementar reuniones semanales de coordinación entre turnos">';
+  c.innerHTML='<div class="tg">Herramienta para tu trabajo aplicado</div><h3>Arma el campo de fuerzas de tu plan de cambio</h3><p class="mu">Escribe el cambio que proponen y sus fuerzas. Luego imprímelo o guárdalo como PDF para tu entrega.</p><label class="l">Cambio deseado</label><input type="text" id="cd" placeholder="Ej.: implementar reuniones semanales de coordinación entre turnos">';
   var fl=el('div');c.appendChild(fl);
   var out=el('div');
   function fila(tipo){var d=el('div','fl');d.innerHTML='<input type="text" placeholder="'+(tipo==='i'?'Fuerza impulsora':'Fuerza restrictiva')+'"><select><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select><button class="btn o s" type="button" aria-label="Quitar">✕</button>';d.dataset.tipo=tipo;d.querySelector('button').onclick=function(){d.remove();act();};d.querySelectorAll('input,select').forEach(function(x){x.oninput=act});fl.appendChild(d);}

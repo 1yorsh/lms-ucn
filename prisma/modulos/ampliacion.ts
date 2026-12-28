@@ -2,11 +2,12 @@
  * Ampliación semanal del curso (diciembre 2026).
  * Cada lección de los módulos equivale a una semana del semestre y suma:
  *  - una lectura complementaria (con guía de La Quinta Disciplina cuando corresponde,
- *    preguntas para la organización del trabajo aplicado y un «prompt de la semana» para usar IA con criterio);
+ *    preguntas para mirar una organización conocida y un «prompt de la semana» para usar IA con criterio);
  *  - una actividad interactiva en /public/actividades (se completa sola y guarda la nota);
- *  - en la última lección de cada módulo, el hito del trabajo aplicado en equipo.
+ *  - en la última lección de cada módulo, el trabajo aplicado en equipo, sobre un caso ficticio.
  * Los videos no se tocan.
  */
+import { CASO_FRUTICOLA, CASO_PACIFICO, CASO_SIGMA } from "./casos";
 import type { ItemDef } from "./tipos";
 
 /** Recuadro de uso guiado de IA (lo pidió la mayoría de los estudiantes en la encuesta). */
@@ -15,7 +16,8 @@ const ia = (prompt: string, verificar: string) => `<h3>🤖 Prompt de la semana<
 <blockquote>${prompt}</blockquote>
 <p><strong>Antes de confiar en la respuesta:</strong> ${verificar} Si la usas en una entrega, decláralo en la sección «Uso de IA».</p>`;
 
-const preguntas = (lista: string[]) => `<h3>Para tu organización (trabajo aplicado)</h3>
+const preguntas = (lista: string[]) => `<h3>Para conversar en equipo</h3>
+<p>Piensen en una organización que conozcan o en el caso del trabajo aplicado. No se entrega: les sirve de práctica para los bootcamps.</p>
 <ol>${lista.map((p) => `<li>${p}</li>`).join("")}</ol>`;
 
 const senge = (capitulo: string, foco: string, preguntasGuia: string[]) => `<h3>📖 Lectura guiada: <em>La Quinta Disciplina</em> (Senge)</h3>
@@ -23,7 +25,54 @@ const senge = (capitulo: string, foco: string, preguntasGuia: string[]) => `<h3>
 <p>Mientras lees, responde:</p>
 <ul>${preguntasGuia.map((p) => `<li>${p}</li>`).join("")}</ul>`;
 
-const lectura = (title: string, html: string, duracion = 8): ItemDef => ({ title, tipo: "Lectura", duracion, html, nueva: true });
+/** Guía para las lecturas de autor de la planificación 2027. El texto lo entrega el equipo docente. */
+const guia = (autor: string, foco: string, preguntasGuia: string[]) => `
+<h3>📖 Lectura de la semana: ${autor}</h3>
+<p>${foco} El texto y las páginas los entrega el equipo docente.</p>
+<p>Mientras lees, responde:</p>
+<ul>${preguntasGuia.map((x) => `<li>${x}</li>`).join("")}</ul>
+<p>Lo que no te quede claro, anótalo en «Tu semana» y llévalo a la clase.</p>`;
+
+const GUIAS: Record<string, string> = {
+  "2.3 Lectura complementaria: Un día en la vida del gestor": guia("Ulrich (1995), los roles de recursos humanos", "Fíjate en qué entrega cada rol a la organización, más que en las tareas que hace.", [
+    "¿Qué diferencia a un rol operativo de uno estratégico?",
+    "¿Qué rol está más débil en el caso Frutícola Valle del Elqui? ¿Qué dato lo muestra?",
+  ]),
+  "3.5 Lectura complementaria: Las cinco disciplinas de Senge": guia("Ulrich (1995), propuesta de valor", "Busca qué reciben de la gestión de personas los clientes, la organización y los trabajadores.", [
+    "¿Para quién crea valor el área de personas?",
+    "¿Qué dejaría de funcionar si esa área sólo hiciera trámites?",
+  ]),
+  "Lectura complementaria: Planificar el levantamiento de información": guia("Rodríguez (2004), diagnóstico organizacional", "Lee pensando en qué hace que un diagnóstico sea confiable.", [
+    "¿Qué diferencia hay entre describir una organización y diagnosticarla?",
+    "¿Qué cambia cuando el diagnóstico lo hace alguien de adentro o alguien de afuera?",
+  ]),
+  "Lectura complementaria: Errores frecuentes al construir la Matriz de Vester": guia("Rodríguez (2004), análisis causal", "Concéntrate en cómo se pasa de un síntoma visible a la causa que lo produce.", [
+    "¿Cómo distingues una causa de un síntoma?",
+    "En el caso Centro de Distribución Pacífico, ¿qué problema produce a otros?",
+  ]),
+  "Lectura complementaria: Del árbol de problemas al de objetivos": guia("Rodríguez (2004), del problema al objetivo", "Observa cómo un problema bien planteado orienta la solución.", [
+    "¿Qué le falta a un objetivo que sólo dice «mejorar la comunicación»?",
+    "¿Qué objetivo se desprende del problema central que elegiste?",
+  ]),
+  "2.4 Lectura complementaria: Los subsistemas como un ciclo de vida": guia("Chiavenato (2011), funciones y subsistemas", "Sigue cómo una decisión en un subsistema afecta a los demás.", [
+    "¿Qué subsistema se resiente primero cuando la selección es mala?",
+    "¿En qué subsistema se origina el problema de Producciones Sigma?",
+  ]),
+  "3.2 Lectura complementaria: La entrevista por competencias": guia("Le Boterf (2001), competencias", "Atiende a la diferencia entre tener conocimientos y actuar con competencia en una situación real.", [
+    "¿Por qué saber algo no basta para ser competente?",
+    "¿Qué evidencia le pedirías a un postulante para creer que tiene una competencia?",
+  ]),
+  "1.4 Lectura complementaria: Diseñar trabajos que motiven": guia("Robbins (2009), motivación, cultura y clima", "Relaciona cada concepto con algo que se pueda observar en un equipo.", [
+    "¿En qué se diferencian el clima y la cultura?",
+    "¿Qué explica mejor la rotación en Producciones Sigma: la motivación, el clima o la cultura?",
+  ]),
+  "3.4 Lectura complementaria: El campo de fuerzas en la práctica": guia("Robbins (2009), cambio organizacional", "Busca por qué las personas se resisten y qué puede hacer quien lidera el cambio.", [
+    "¿Qué resistencias nacen de la persona y cuáles de la organización?",
+    "¿Qué harías primero con los mandos medios de Producciones Sigma?",
+  ]),
+};
+
+const lectura = (title: string, html: string, duracion = 8): ItemDef => ({ title, tipo: "Lectura", duracion, html: html + (GUIAS[title] ?? ""), nueva: true });
 const actividad = (title: string, archivo: string, intro: string, duracion = 10): ItemDef => ({
   title,
   tipo: "ActividadHTML",
@@ -33,22 +82,48 @@ const actividad = (title: string, archivo: string, intro: string, duracion = 10)
   nueva: true,
 });
 
-/** Hito del trabajo aplicado: qué entregar, cómo se evalúa y cómo declarar el uso de IA. */
-const hito = (num: number, titulo: string, entregables: string[], criterios: [string, string][], consejo: string): string => `<h2>Hito ${num} del trabajo aplicado: ${titulo}</h2>
-<p>El trabajo en equipo se realiza durante todo el semestre sobre una <strong>organización real de 6 a 30 personas</strong>. Cada módulo cierra con un hito que construye sobre el anterior, hasta llegar al informe final.</p>
-<h3>Qué entregar</h3>
-<ol>${entregables.map((e) => `<li>${e}</li>`).join("")}</ol>
-<h3>Cómo se evalúa</h3>
+/** Rúbrica única de los 4 trabajos aplicados (planificación 2027 de la profesora). */
+const RUBRICA_TA = [
+  { criterio: "Análisis", puntos: 40, descripcion: "Llega a la causa y la respalda con datos del caso.", medio: "Llega a una causa, con poco respaldo.", bajo: "Describe síntomas." },
+  { criterio: "Personas", puntos: 20, descripcion: "Dice a quiénes afecta y qué les pasa.", medio: "Nombra a los afectados sin explicar cómo.", bajo: "No considera a las personas." },
+  { criterio: "Uso de la herramienta", puntos: 20, descripcion: "La aplica bien y la usa para decidir.", medio: "La aplica con errores menores.", bajo: "La presenta sin usarla." },
+  { criterio: "Uso de IA declarado", puntos: 20, descripcion: "Dice qué usó, qué verificó y qué descartó.", medio: "Dice qué usó, sin mostrar qué revisó.", bajo: "No lo declara." },
+];
+
+/** Trabajo aplicado en equipo sobre un caso ficticio: pregunta, caso, pasos, entrega y rúbrica. */
+const trabajo = (t: {
+  prefijo?: string;
+  num: number;
+  titulo: string;
+  pregunta: string;
+  /** Fecha límite (UTC): las 23:59 de Chile del día indicado en `hasta`. */
+  limite: string;
+  hasta: string;
+  caso: string;
+  nombreCaso: string;
+  extra?: string;
+  pasos: string[];
+  subir: string;
+  bootcamp: string;
+}): ItemDef => ({
+  ...lectura(`${t.prefijo ? `${t.prefijo} ` : ""}Trabajo aplicado ${t.num}: ${t.titulo}`, `<h2>Trabajo aplicado ${t.num}: ${t.titulo}</h2>
+<p>Se hace <strong>en equipo</strong> y se sube hasta el <strong>${t.hasta}</strong>. Está abierto desde el inicio del módulo: avancen a medida que completan las lecciones.</p>
+<blockquote><strong>Pregunta que deben responder:</strong> ${t.pregunta}</blockquote>
+<h3>El caso: ${t.nombreCaso}</h3>
+<p><em>Caso ficticio con fines formativos.</em></p>
+${t.caso}
+${t.extra ? `${t.extra}\n` : ""}<h3>Qué hacer</h3>
+<ol>${t.pasos.map((x) => `<li>${x}</li>`).join("")}</ol>
+<h3>Qué subir</h3>
+<p>${t.subir} Agreguen al final la sección «Uso de IA»: qué herramienta usaron, qué verificaron y qué descartaron. Usar IA está permitido; ocultarlo no.</p>
+<h3>Cómo se evalúa (100 puntos)</h3>
 <table>
-<thead><tr><th>Criterio</th><th>Logrado cuando…</th></tr></thead>
-<tbody>${criterios.map(([c, d]) => `<tr><td><strong>${c}</strong></td><td>${d}</td></tr>`).join("")}
-<tr><td><strong>Uso de IA declarado</strong></td><td>Indican qué herramienta usaron, para qué, qué prompt y qué corrigieron o descartaron de su respuesta.</td></tr>
-</tbody>
+<thead><tr><th>Criterio</th><th>Logrado</th><th>Medianamente logrado</th><th>No logrado</th></tr></thead>
+<tbody>${RUBRICA_TA.map((c) => `<tr><td><strong>${c.criterio}</strong> (${c.puntos})</td><td>${c.descripcion}</td><td>${c.medio}</td><td>${c.bajo}</td></tr>`).join("")}</tbody>
 </table>
-<h3>Sección «Uso de IA» (obligatoria)</h3>
-<p>Agreguen al final de la entrega un párrafo breve: <em>«Usamos [herramienta] para [tarea]. Le pedimos [prompt]. Verificamos [qué] con [fuente o dato de la organización] y cambiamos [qué]»</em>. Usar IA está permitido; ocultarlo no.</p>
-<blockquote>${consejo}</blockquote>
-<p class="mu">Formato sugerido: documento de 3 a 5 páginas. La fecha y el canal de entrega los indica el docente.</p>`;
+<p><strong>Para qué te prepara:</strong> ${t.bootcamp}</p>`, 10),
+  entrega: { rubrica: RUBRICA_TA.map(({ criterio, descripcion, puntos }) => ({ criterio, descripcion, puntos })), fechaLimite: t.limite },
+});
 
 // =====================================================================  MÓDULO 1
 export const M1 = {
@@ -125,7 +200,7 @@ ${senge("Capítulos 1 y 2", "Lee el capítulo 1 (las cinco disciplinas) y el cap
   "¿Qué relación hay entre la rana hervida y los cambios lentos, como el deterioro del clima laboral?",
 ])}
 ${preguntas([
-  "¿Qué discapacidad para el aprendizaje reconocen en la organización que estudian? Den un ejemplo concreto.",
+  "¿Qué discapacidad para el aprendizaje reconocen en esa organización? Den un ejemplo concreto.",
   "¿Existe una visión compartida o sólo una misión escrita en la pared?",
 ])}
 ${ia(
@@ -163,16 +238,23 @@ ${ia(
   "las hipótesis de la IA son sólo eso: hipótesis. Confírmalas conversando con personas de la organización.",
 )}`),
     actividad: actividad("4.5 Actividad interactiva: El entorno de trabajo según Porras", "m1-entorno-porras", "Clasifica 10 síntomas de una empresa según el componente del entorno de trabajo que los origina."),
-    hito: lectura("4.7 Hito 1 del trabajo aplicado: Conocer la organización", hito(1, "Conocer la organización", [
-      "<strong>Ficha de la organización:</strong> nombre, rubro, número de personas, contacto y por qué la eligieron.",
-      "<strong>Organigrama</strong> y mapa de procesos (estratégicos, operativos y de soporte).",
-      "<strong>Rol del gestor:</strong> quién gestiona a las personas y qué roles de Ulrich cumple o le faltan.",
-      "<strong>Primeros síntomas</strong> clasificados según el entorno de Porras (al menos 6).",
-    ], [
-      ["Organización pertinente", "Tiene entre 6 y 30 personas y el equipo cuenta con un contacto comprometido."],
-      ["Uso de conceptos", "Usan con precisión capital humano, procesos y los roles de Ulrich."],
-      ["Evidencia", "Cada síntoma viene de una fuente identificable (conversación, observación o documento)."],
-    ], "Consejo de Ucenin: elijan una organización a la que puedan visitar al menos tres veces durante el semestre. Sin acceso no hay diagnóstico."), 10),
+    trabajo: trabajo({
+      prefijo: "4.7",
+      num: 1,
+      titulo: "Rol del gestor y primer diagnóstico",
+      pregunta: "¿Qué está pasando y qué debería hacer el gestor?",
+      limite: "2027-03-30T02:59:00.000Z",
+      hasta: "lunes 29 de marzo",
+      nombreCaso: "Frutícola Valle del Elqui",
+      caso: CASO_FRUTICOLA,
+      pasos: [
+        "<strong>Separen hechos, síntomas y causas.</strong> Un hecho está en el caso; un síntoma es lo que se nota; una causa explica por qué ocurre.",
+        "<strong>Ubiquen qué rol del gestor está débil</strong>, según los 4 roles de Ulrich.",
+        "<strong>Propongan por dónde partir</strong> y expliquen por qué.",
+      ],
+      subir: "<strong>1 página</strong> con el mapa de hechos, síntomas y causas.",
+      bootcamp: "el Bootcamp 1, donde analizarán rápido un caso.",
+    }),
   },
 };
 
@@ -202,7 +284,7 @@ export const M2_AMPLIACIONES: { leccion: string; items: ItemDef[] }[] = [
 <li>Registrar todo: fecha, fuente y lo que se observó.</li>
 </ol>
 ${preguntas([
-  "Escriban las 3 preguntas de diagnóstico de su trabajo aplicado.",
+  "Escriban 3 preguntas de diagnóstico para esa organización.",
   "¿Qué dos herramientas usarán y a quiénes aplicarán cada una?",
   "¿Cómo garantizarán la confidencialidad de lo que les cuenten?",
 ])}
@@ -235,7 +317,7 @@ ${senge("Capítulo 4: las leyes de la quinta disciplina", "Senge enumera once le
 ])}
 ${preguntas([
   "¿Qué modelo usarán para el panorama general de su organización y por qué?",
-  "Hagan una primera lista de 8 a 12 problemas a partir del levantamiento.",
+  "Hagan una primera lista de problemas del caso Centro de Distribución Pacífico (Trabajo aplicado 2).",
 ])}
 ${ia(
   "«Con esta información de una organización [pega un resumen anónimo], propón un FODA preliminar. Marca con (?) lo que sea una suposición tuya y no un dato que yo te di.»",
@@ -272,7 +354,7 @@ ${preguntas([
 ])}
 ${ia(
   "«Revisa esta lista de problemas para una Matriz de Vester y dime cuáles están mal formulados (esconden una solución, son muy amplios o están repetidos). Propón una redacción mejor: [pega la lista].»",
-  "la IA puede ayudar con la redacción, pero los puntajes de influencia los decide el equipo con lo que observó en la organización.",
+  "la IA puede ayudar con la redacción, pero los puntajes de influencia los decide el equipo con los datos del caso.",
 )}`),
       actividad("Actividad interactiva: Simulador de la Matriz de Vester", "simulador-vester", "Practica la Matriz de Vester paso a paso con el simulador.", 15),
     ],
@@ -302,30 +384,37 @@ ${senge("Capítulo 5: un cambio de enfoque", "Senge propone ver «círculos de c
   "¿Qué se gana y qué se pierde al dibujar el problema como árbol en vez de como círculo?",
 ])}
 ${preguntas([
-  "Construyan el árbol de problemas de su organización con el problema central que eligieron en Vester.",
-  "Transfórmenlo en árbol de objetivos y elijan 2 medios en los que intervendrán en el Módulo 3.",
+  "Construyan el árbol del Trabajo aplicado 2 con el problema central que eligieron en Vester.",
+  "Transfórmenlo en árbol de objetivos y elijan 2 medios por los que partirían.",
 ])}
 ${ia(
   "«Convierte este árbol de problemas en un árbol de objetivos, manteniendo la misma estructura y redactando cada objetivo como situación positiva alcanzada: [pega el árbol].»",
   "comprueben que cada objetivo sea realista para una organización de su tamaño. La IA tiende a proponer objetivos demasiado ambiciosos.",
 )}`),
       actividad("Actividad interactiva: Arma el Árbol de Problemas", "m2-arbol-problemas", "Ubica 10 enunciados en las raíces, el tronco o las ramas del árbol, y detecta los mal formulados."),
-      lectura("Hito 2 del trabajo aplicado: Diagnóstico de la situación actual", hito(2, "Diagnóstico de la situación actual", [
-        "<strong>Plan y evidencia del levantamiento:</strong> herramientas usadas, a quiénes y cuándo (sin datos que identifiquen a las personas).",
-        "<strong>Análisis general</strong> con FODA o 7S.",
-        "<strong>Matriz de Vester</strong> completa (8 a 12 problemas), con el gráfico de cuadrantes.",
-        "<strong>Árbol de problemas</strong> y su árbol de objetivos.",
-      ], [
-        ["Levantamiento", "Usaron al menos dos herramientas y escucharon a distintos niveles de la organización."],
-        ["Matriz de Vester", "Los problemas están bien redactados y los cuadrantes están correctamente interpretados."],
-        ["Árbol", "El problema central es coherente con Vester y causas y efectos están bien ubicados."],
-      ], "Consejo de Ucenin: devuelvan un resumen del diagnóstico a la organización. Es parte del principio de «resultados» y les abre la puerta para el Módulo 3."), 10),
+      trabajo({
+        num: 2,
+        titulo: "Análisis del caso",
+        pregunta: "¿Cuál es el problema central y a quiénes afecta?",
+        limite: "2027-05-01T03:59:00.000Z",
+        hasta: "viernes 30 de abril",
+        nombreCaso: "Centro de Distribución Pacífico",
+        caso: CASO_PACIFICO,
+        pasos: [
+          "<strong>Listen los problemas</strong> del caso, redactados como situaciones negativas.",
+          "<strong>Construyan la matriz de Vester</strong> y ubiquen cada problema en su cuadrante.",
+          "<strong>Armen el árbol de problemas</strong> a partir del problema central.",
+          "<strong>Identifiquen a las personas afectadas</strong> y qué le pasa a cada grupo.",
+        ],
+        subir: "La <strong>matriz</strong>, el <strong>árbol</strong> y <strong>media página</strong> que explica el problema central.",
+        bootcamp: "el Bootcamp 2, donde defenderán un diagnóstico y lo corregirán.",
+      }),
     ],
   },
 ];
 
-// =====================================================================  MÓDULO 3
-export const M3 = {
+// =====================================================================  MÓDULO 4
+export const M4 = {
   l1: {
     lectura: lectura("1.4 Lectura complementaria: Diseñar trabajos que motiven", `<h2>Diseñar trabajos que motiven</h2>
 <p>Las teorías de la motivación no son sólo para el examen: sirven para <strong>diagnosticar</strong> por qué un equipo está desmotivado y para <strong>diseñar</strong> mejores puestos de trabajo.</p>
@@ -353,7 +442,7 @@ ${preguntas([
 ])}
 ${ia(
   "«Te describo una situación de desmotivación en un equipo: [describe la situación sin nombres]. Analízala con la teoría de Herzberg y con la de Vroom, y dime qué información adicional necesitaría para confirmar cada explicación.»",
-  "fíjense especialmente en la información adicional que la IA pide: son buenas preguntas para su próxima visita a la organización.",
+  "fíjense especialmente en la información adicional que la IA pide: son buenas preguntas para una entrevista real.",
 )}`),
     actividad: actividad("1.5 Actividad interactiva: Higiénicos o motivadores (Herzberg)", "m3-herzberg", "Clasifica 10 factores del trabajo según la teoría de los dos factores de Herzberg."),
   },
@@ -419,12 +508,12 @@ ${senge("Capítulo 4: «cuanto más se presiona, más presiona el sistema»", "S
   "¿Qué fuerza restrictiva sería el «punto de apalancamiento» en el cambio que propone tu equipo?",
 ])}
 ${preguntas([
-  "Escriban el cambio deseado que se desprende de su árbol de objetivos (Módulo 2).",
+  "Escriban el cambio que necesita Producciones Sigma (Trabajo aplicado 4).",
   "Construyan su diagrama de campo de fuerzas con al menos 4 fuerzas de cada tipo.",
 ])}
 ${ia(
   "«Para este cambio en una organización [describe el cambio], propón fuerzas impulsoras y restrictivas posibles. Luego hazme preguntas para que yo decida cuáles existen realmente en mi caso.»",
-  "sólo dejen en el diagrama las fuerzas que puedan respaldar con lo que vieron o escucharon en la organización.",
+  "sólo dejen en el diagrama las fuerzas que puedan respaldar con datos del caso.",
 )}`),
     actividad: actividad("3.5 Actividad interactiva: Campo de fuerzas de Lewin", "m3-campo-fuerzas", "Arma el campo de fuerzas de un Cesfam que digitaliza su agenda y elige la estrategia para desbloquear el cambio. Al final podrás armar el de tu organización.", 15),
   },
@@ -454,28 +543,49 @@ ${senge("Capítulo 1: aprendizaje en equipo", "Senge distingue el «diálogo», 
 ])}
 ${preguntas([
   "Armen la matriz de comunicación de su plan de cambio.",
-  "¿Qué es lo que NO cambiará para las personas de su organización? Escríbanlo.",
+  "¿Qué es lo que NO cambiará para las personas de Producciones Sigma? Escríbanlo.",
 ])}
 ${ia(
   "«Redacta un mensaje de 150 palabras que una jefatura pueda decir en voz alta a su equipo para anunciar este cambio: [describe el cambio]. Debe explicar el porqué, qué cambia, qué no cambia y cómo hacer preguntas.»",
   "léanlo en voz alta: si suena a comunicado corporativo, reescríbanlo con las palabras que usa la organización.",
 )}`),
     actividad: actividad("4.4 Actividad interactiva: Ordena el plan de gestión del cambio", "m3-plan-cambio", "Ordena las 10 fases del plan de gestión del cambio según las etapas de Lewin."),
-    hito: lectura("4.6 Hito 3 del trabajo aplicado: Plan de gestión del cambio", hito(3, "Plan de gestión del cambio", [
-      "<strong>Diagnóstico de motivación y clima:</strong> resultados de una encuesta breve y análisis con al menos dos teorías de motivación.",
-      "<strong>Diagrama de campo de fuerzas</strong> del cambio propuesto (puedes armarlo en la actividad 3.5 y guardarlo como PDF).",
-      "<strong>Plan de gestión del cambio</strong> con sus fases de descongelamiento, cambio y recongelamiento.",
-      "<strong>Matriz de comunicación</strong> y estrategia para las principales resistencias.",
-    ], [
-      ["Coherencia", "El cambio propuesto nace del árbol de objetivos del Hito 2."],
-      ["Campo de fuerzas", "Las fuerzas están respaldadas por evidencia y las acciones atacan las restrictivas."],
-      ["Plan de cambio", "Cada fase tiene responsables, plazos e indicadores realistas para la organización."],
-    ], "Consejo de Ucenin: presenten el plan a su contacto en la organización antes de entregarlo. Sus comentarios valen oro."), 10),
+    trabajo: trabajo({
+      prefijo: "4.6",
+      num: 4,
+      titulo: "Plan de cambio centrado en las personas",
+      pregunta: "¿Cómo hacemos el cambio cuidando a las personas?",
+      limite: "2027-06-27T03:59:00.000Z",
+      hasta: "sábado 26 de junio",
+      nombreCaso: "Producciones Sigma (continúa)",
+      caso: CASO_SIGMA,
+      extra: `<h3>Las 8 partes del plan</h3>
+<table>
+<thead><tr><th>Parte</th><th>Pregunta que responde</th></tr></thead>
+<tbody>
+<tr><td>1. Problema</td><td>¿Qué pasa y qué lo demuestra?</td></tr>
+<tr><td>2. Objetivo</td><td>¿Qué queremos lograr y para cuándo?</td></tr>
+<tr><td>3. Personas</td><td>¿A quién afecta y quién se puede resistir?</td></tr>
+<tr><td>4. Acciones</td><td>¿Qué se hace, quién y cuándo, con el equipo que ya existe?</td></tr>
+<tr><td>5. Comunicación</td><td>¿Qué se dice, a quién y cómo?</td></tr>
+<tr><td>6. Riesgos</td><td>¿Qué puede fallar y qué haremos?</td></tr>
+<tr><td>7. Indicadores</td><td>¿Cómo sabremos que funciona?</td></tr>
+<tr><td>8. Primeros 30 días</td><td>¿Qué puede empezar el lunes?</td></tr>
+</tbody>
+</table>`,
+      pasos: [
+        "<strong>Anticipen quién se puede resistir</strong> y por qué.",
+        "<strong>Armen el campo de fuerzas</strong> del cambio (pueden usar la actividad 3.5 y guardarlo como PDF).",
+        "<strong>Definan acciones, responsables, plazos e indicadores.</strong>",
+      ],
+      subir: "El <strong>plan de cambio en 2 páginas</strong>, con las 8 partes.",
+      bootcamp: "el Bootcamp 4, donde entregarán un plan completo en 6 horas.",
+    }),
   },
 };
 
-// =====================================================================  MÓDULO 4
-export const M4 = {
+// =====================================================================  MÓDULO 3
+export const M3 = {
   l1: {
     lectura: lectura("1.3 Lectura complementaria: El estilo de administración se nota en los detalles", `<h2>El estilo de administración se nota en los detalles</h2>
 <p>Ninguna empresa escribe «somos teoría X» en su página web. El estilo de administración se descubre en <strong>las prácticas cotidianas</strong>.</p>
@@ -495,7 +605,7 @@ export const M4 = {
 <p>No hay un estilo único para todo, pero el estilo debe ser <strong>coherente</strong> con el tipo de trabajo y con lo que la organización quiere lograr. Pedir innovación con un estilo X es una contradicción que el equipo nota de inmediato.</p>
 ${preguntas([
   "Usen la tabla para ubicar a su organización. ¿Qué estilo predomina y en qué prácticas se nota?",
-  "¿Ese estilo es coherente con el cambio que propusieron en el Hito 3?",
+  "¿Ese estilo ayuda o frena a las personas? Den un ejemplo.",
 ])}
 ${ia(
   "«Te describo 5 prácticas de gestión de una empresa [descríbelas]. ¿Qué estilo de administración reflejan según McGregor, Ouchi y Likert? Justifica cada clasificación y dime cuál es más dudosa.»",
@@ -565,6 +675,22 @@ ${ia(
   "revisen que las preguntas pidan hechos pasados y no hipótesis («¿qué harías si…?»).",
 )}`),
     actividad: actividad("3.3 Actividad interactiva: Calculadora de brechas de competencias", "m4-brecha-competencias", "Calcula las brechas de tres postulantes a Coordinador(a) de Turno, decide a quién contratar y arma su plan de capacitación.", 12),
+    miniCaso: lectura("3.5 Mini caso: Dos postulantes, una vacante", `<h2>Dos postulantes, una vacante</h2>
+<p><em>Caso ficticio. Se resuelve por tu cuenta; las dudas se ven en clase.</em></p>
+<p>En <strong>Frigorífico Puerto Claro</strong> renunciaron 5 de 18 personas de un turno. Dijeron que la supervisión las trataba mal. Hoy buscan a alguien para supervisar ese turno.</p>
+<table>
+<thead><tr><th>Competencia (niveles de 1 a 5)</th><th>Pide el cargo</th><th>Carla</th><th>Andrés</th></tr></thead>
+<tbody>
+<tr><td>Comunicación con el equipo</td><td>4</td><td>4</td><td>2</td></tr>
+<tr><td>Organización de turnos</td><td>4</td><td>3</td><td>4</td></tr>
+<tr><td>Conocimiento del proceso</td><td>3</td><td>2</td><td>5</td></tr>
+<tr><td>Uso de planillas</td><td>3</td><td>3</td><td>4</td></tr>
+</tbody>
+</table>
+<blockquote><strong>Tu decisión:</strong> calcula la brecha de cada postulante. ¿A quién eliges y qué harías en su primer mes? Escríbelo antes de seguir leyendo.</blockquote>
+<h3>Cuando ya hayas decidido</h3>
+<p><strong>Dato nuevo:</strong> la capacitación en el proceso dura 2 semanas. La empresa no tiene un programa de comunicación para jefaturas. ¿Cambia tu decisión?</p>
+<p>Anota tus dudas en «Tu semana» para conversarlas en clase.</p>`, 15),
   },
   l4: {
     lectura: lectura("4.3 Lectura complementaria: Redactar un buen descriptor de cargo", `<h2>Redactar un buen descriptor de cargo</h2>
@@ -591,23 +717,42 @@ ${senge("Capítulo 2: «yo soy mi puesto»", "Senge advierte que cuando las pers
   "¿Qué sección del descriptor muestra cómo el cargo se conecta con el resto de la organización?",
 ])}
 ${preguntas([
-  "Redacten el descriptor del cargo que eligieron en la semana anterior (pueden usar el armador de la actividad 4.4 y guardarlo como PDF).",
-  "Pídanle a quien ocupa el cargo que lo revise. ¿Se reconoce en el documento?",
+  "Redacten el perfil del cargo clave del Trabajo aplicado 3 (pueden usar el armador de la actividad 4.4 y guardarlo como PDF).",
+  "Intercambien el borrador con otro equipo. ¿Entienden lo mismo al leerlo?",
 ])}
 ${ia(
   "«Revisa este borrador de descriptor de cargo y señala: funciones sin verbo o sin frecuencia, requisitos no verificables y posibles sesgos. No lo reescribas completo, sólo marca los problemas: [pega el borrador].»",
   "pedirle que marque y no que reescriba los obliga a corregir ustedes, que es donde está el aprendizaje.",
 )}`),
     actividad: actividad("4.4 Actividad interactiva: Armador de descriptor de cargo", "m4-armador-descriptor", "Ubica 10 datos en las secciones correctas del descriptor y luego arma el descriptor de un cargo de tu organización.", 15),
-    hito: lectura("4.6 Hito 4 del trabajo aplicado: Informe final", hito(4, "Informe final y descriptor de cargo", [
-      "<strong>Descriptor de cargo</strong> completo de un cargo clave de la organización, con sus competencias y niveles.",
-      "<strong>Análisis de brechas</strong> de quien ocupa el cargo (o de un perfil tipo) y un plan de capacitación.",
-      "<strong>Mapa de subsistemas:</strong> cuáles existen, cuáles faltan y una recomendación priorizada.",
-      "<strong>Informe final integrado:</strong> organización (Hito 1), diagnóstico (Hito 2), plan de cambio (Hito 3) y este hito, con conclusiones y aprendizajes del equipo.",
-    ], [
-      ["Descriptor", "Funciones bien redactadas, requisitos verificables y competencias con nivel."],
-      ["Integración", "El informe conecta diagnóstico, cambio y cargo en una misma historia."],
-      ["Aporte a la organización", "Las recomendaciones son concretas, priorizadas y realistas para su tamaño."],
-    ], "Consejo de Ucenin: cierren con una devolución a la organización. Agradecer y compartir los resultados también es parte de la gestión de personas."), 10),
+    trabajo: trabajo({
+      prefijo: "4.6",
+      num: 3,
+      titulo: "Subsistemas, perfil de cargo y brechas",
+      pregunta: "¿Qué subsistema falla y qué cargo se necesita?",
+      limite: "2027-06-01T03:59:00.000Z",
+      hasta: "lunes 31 de mayo",
+      nombreCaso: "Producciones Sigma",
+      caso: CASO_SIGMA,
+      extra: `<h3>Dos postulantes al cargo clave</h3>
+<p>La empresa ya entrevistó a dos personas. Ustedes definen el nivel que exige el cargo (escala 1 a 4) y lo comparan con el nivel observado:</p>
+<table>
+<thead><tr><th>Competencia</th><th>Postulante 1: Marcela</th><th>Postulante 2: Rodrigo</th></tr></thead>
+<tbody>
+<tr><td>Liderazgo de equipos</td><td>3</td><td>2</td></tr>
+<tr><td>Comunicación y retroalimentación</td><td>4</td><td>2</td></tr>
+<tr><td>Conocimiento del proceso productivo</td><td>2</td><td>4</td></tr>
+<tr><td>Herramientas digitales</td><td>2</td><td>3</td></tr>
+</tbody>
+</table>
+<p>Marcela dirigió equipos en una empresa de alimentos y no conoce la industria automotriz. Rodrigo lleva 8 años en la planta de Sigma y nunca ha tenido personas a cargo.</p>`,
+      pasos: [
+        "<strong>Ubiquen el subsistema que falla</strong> y muestren qué dato del caso lo respalda.",
+        "<strong>Redacten el perfil del cargo clave</strong>, con sus competencias y el nivel requerido (pueden usar el armador de la actividad 4.4).",
+        "<strong>Calculen las brechas de los 2 postulantes</strong> y decidan a quién elegir y cómo cerrar sus brechas.",
+      ],
+      subir: "El <strong>perfil de cargo</strong>, la <strong>tabla de brechas</strong> y la <strong>decisión fundamentada</strong>.",
+      bootcamp: "el Bootcamp 3, donde propondrán una solución a un cliente.",
+    }),
   },
 };

@@ -12,6 +12,8 @@ export interface ItemLite {
   tipoContenido: Tipo;
   duracionMin: number;
   orden: number;
+  /** Trabajo aplicado: pide subir un archivo. Siempre está abierto y no frena el avance (tiene su propia fecha). */
+  pideEntrega: boolean;
 }
 
 export interface LeccionLite {
@@ -81,25 +83,25 @@ export function calcularEstado(modulo: ModuloLite, progresos: ProgresoLite[]): E
   const previas = leccionFinal ? lecciones.slice(0, -1) : [];
   const requeridas = Math.min(Math.max(modulo.leccionesReqDesafio, 0), previas.length);
   const aprobadas = previas.filter((l) => {
-    const s = statsLeccion.get(l.id)!;
-    return s.total > 0 && s.completados === s.total;
+    // Los trabajos aplicados se entregan en su propia fecha: no cuentan para abrir el desafío.
+    return l.items.length > 0 && l.items.every((i) => i.pideEntrega || completados.has(i.id));
   }).length;
   const desafioActivo = !!leccionFinal && requeridas > 0;
   const desafioAbierto = !desafioActivo || aprobadas >= requeridas;
 
   const bloqueos = new Map<number, MotivoBloqueo | null>();
-  itemsOrdenados.forEach((item, idx) => {
+  let previo: ItemLite | null = null;
+  for (const item of itemsOrdenados) {
+    const anterior: ItemLite | null = previo;
+    if (!item.pideEntrega) previo = item;
     // Lo ya completado nunca se vuelve a bloquear (p. ej. si el docente inserta contenido nuevo).
-    if (completados.has(item.id)) return bloqueos.set(item.id, null);
-    if (desafioActivo && !desafioAbierto && item.leccionId === leccionFinal!.id) {
-      return bloqueos.set(item.id, { tipo: "desafio", requeridas, aprobadas });
-    }
-    if (modulo.bloqueoSecuencial && idx > 0) {
-      const previo = itemsOrdenados[idx - 1];
-      if (!completados.has(previo.id)) return bloqueos.set(item.id, { tipo: "secuencial", previo });
-    }
-    bloqueos.set(item.id, null);
-  });
+    if (completados.has(item.id) || item.pideEntrega) bloqueos.set(item.id, null);
+    else if (desafioActivo && !desafioAbierto && item.leccionId === leccionFinal!.id) {
+      bloqueos.set(item.id, { tipo: "desafio", requeridas, aprobadas });
+    } else if (modulo.bloqueoSecuencial && anterior && !completados.has(anterior.id)) {
+      bloqueos.set(item.id, { tipo: "secuencial", previo: anterior });
+    } else bloqueos.set(item.id, null);
+  }
 
   return {
     lecciones,
