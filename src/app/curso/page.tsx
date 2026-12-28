@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { hrefPanelDocente } from "@/lib/catalogo";
 import { getCompletadosRecientes, getModuloCurso, getModulos, getProgresoModulo } from "@/server/queries/curso";
 import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
+import { hrefSemana } from "@/lib/semanas";
+import { haySemanas } from "@/server/queries/semanas";
 import { CourseShell } from "@/components/curso/course-shell";
 import { hrefIntro, introConContenido } from "@/lib/intro";
 
@@ -68,7 +70,11 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
     );
   }
 
-  const [progresos, recientes] = await Promise.all([getProgresoModulo(user.id, modulo.id), getCompletadosRecientes(user.id)]);
+  const [progresos, recientes, conSemanas] = await Promise.all([
+    getProgresoModulo(user.id, modulo.id),
+    getCompletadosRecientes(user.id),
+    haySemanas(curso, esGestor),
+  ]);
 
   return (
     <CourseShell
@@ -79,6 +85,7 @@ export default async function CursoPage({ searchParams }: { searchParams: Promis
       recientesIniciales={recientes}
       itemSolicitado={Number(params.item) || null}
       intro={hayIntro || esGestor ? { href: hrefIntro(curso.slug), conVideo: !!curso.introVideoUrl } : null}
+      hrefSemana={conSemanas ? hrefSemana(curso.slug) : null}
       usuario={{
         id: user.id,
         nombre: user.name ?? user.email ?? "Usuario",

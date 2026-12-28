@@ -101,6 +101,9 @@ model Curso {
   /// Si es true, la introducción aparece primero cada vez que se entra al curso.
   introObligatoria  Boolean  @default(true) @map("intro_obligatoria")
 
+  /// Si es true, los estudiantes ven «Tu semana» (calendario). Los docentes la ven siempre.
+  semanasVisibles   Boolean  @default(false) @map("semanas_visibles")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -108,6 +111,7 @@ model Curso {
   inscripciones Inscripcion[]
   introVistas   IntroVista[]
   preguntas     PreguntaPildora[]
+  semanas       SemanaCurso[]
 
   @@index([estado, semestre])
   @@map("cursos")
@@ -127,6 +131,31 @@ model Inscripcion {
   @@unique([usuarioId, cursoId])
   @@index([cursoId, rol])
   @@map("inscripciones")
+}
+
+/// Calendario del curso («Tu semana»): una fila por semana del semestre.
+model SemanaCurso {
+  id         Int      @id @default(autoincrement())
+  cursoId    Int      @map("curso_id")
+  numero     Int
+  /// Lunes de la semana (sólo fecha).
+  inicio     DateTime @db.Date
+  /// "Ciclo 1: Rol del gestor". null en semanas sin actividades.
+  ciclo      String?
+  tema       String
+  /// Trabajo por cuenta propia, además de las lecciones: una tarea por elemento.
+  tareas     String[] @default([])
+  /// Lecciones que se estudian esta semana. Las que se borran del curso simplemente dejan de mostrarse.
+  leccionIds Int[]    @default([]) @map("leccion_ids")
+  /// [{ tipo, fecha: "2027-03-09", titulo, detalle }] (ver src/lib/semanas.ts)
+  eventos    Json     @default("[]") @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  curso Curso @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+  @@unique([cursoId, numero])
+  @@map("semanas_curso")
 }
 
 /// 1. Módulos del curso (ej. MOD-02 Análisis Organizacional y Situación Actual).

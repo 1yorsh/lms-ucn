@@ -5,6 +5,7 @@ import { useCallback, useEffect } from "react";
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   Check,
   CheckCircle2,
   Clock,
@@ -37,9 +38,11 @@ interface Props {
   usuario: UsuarioHeader;
   /** Docente o admin: ve accesos de edición y no deja registro de visita. */
   gestor: boolean;
+  /** Enlace a «Tu semana» (null si el curso no tiene calendario visible). */
+  hrefSemana: string | null;
 }
 
-export function PortadaCurso({ data, usuario, gestor }: Props) {
+export function PortadaCurso({ data, usuario, gestor, hrefSemana }: Props) {
   const { curso, intro, ruta, totales, docentes, vista } = data;
   const tema = TEMAS[esTema(curso.tema) ? curso.tema : "general"];
   const avance = pct(totales.completados, totales.items);
@@ -139,6 +142,11 @@ export function PortadaCurso({ data, usuario, gestor }: Props) {
                     className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-bold text-brand shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-blue-50"
                   >
                     {textoCta} <ArrowRight className="size-5" aria-hidden />
+                  </Link>
+                )}
+                {hrefSemana && (
+                  <Link href={hrefSemana} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white/15 px-6 text-base font-bold ring-1 ring-white/30 transition hover:bg-white/25">
+                    <CalendarDays className="size-5" aria-hidden /> Tu semana
                   </Link>
                 )}
                 <a href="#ruta" className="inline-flex h-12 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white/90 ring-1 ring-white/30 hover:bg-white/10">

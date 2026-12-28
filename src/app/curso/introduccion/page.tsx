@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { hrefPanelDocente } from "@/lib/catalogo";
 import { getIntroCurso } from "@/server/queries/intro";
 import { accesoCurso, gestiona, puedeVer } from "@/server/services/permisos";
+import { hrefSemana } from "@/lib/semanas";
+import { haySemanas } from "@/server/queries/semanas";
 import { PortadaCurso } from "@/components/intro/portada-curso";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ c?: string }> }): Promise<Metadata> {
@@ -20,7 +22,7 @@ export default async function IntroduccionPage({ searchParams }: { searchParams:
   const { c } = await searchParams;
   if (!c) redirect("/cursos");
 
-  const curso = await prisma.curso.findUnique({ where: { slug: c }, select: { id: true, slug: true, titulo: true, estado: true } });
+  const curso = await prisma.curso.findUnique({ where: { slug: c }, select: { id: true, slug: true, titulo: true, estado: true, semanasVisibles: true } });
   if (!curso) notFound();
 
   const acceso = await accesoCurso(user, curso.id);
@@ -35,13 +37,14 @@ export default async function IntroduccionPage({ searchParams }: { searchParams:
   }
 
   const gestor = gestiona(acceso);
-  const data = await getIntroCurso(curso.id, user.id, { incluirBorradores: gestor });
+  const [data, conSemanas] = await Promise.all([getIntroCurso(curso.id, user.id, { incluirBorradores: gestor }), haySemanas(curso, gestor)]);
   if (!data) notFound();
 
   return (
     <PortadaCurso
       data={data}
       gestor={gestor}
+      hrefSemana={conSemanas ? hrefSemana(curso.slug) : null}
       usuario={{
         nombre: user.name ?? user.email ?? "Usuario",
         correo: user.email ?? "",
