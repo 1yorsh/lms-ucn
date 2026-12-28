@@ -13,6 +13,8 @@ import { DocenteHeader, type TabDocente } from "@/components/docente/docente-hea
 import { Seguimiento } from "@/components/docente/seguimiento";
 import { Constructor } from "@/components/docente/constructor";
 import { EditorIntro } from "@/components/docente/editor-intro";
+import { EditorCalendario } from "@/components/docente/editor-calendario";
+import { getCalendarioEditor } from "@/server/queries/semanas";
 import { getIntroEditor } from "@/server/queries/intro";
 import { contarPendientes, getPreguntasCurso } from "@/server/queries/preguntas";
 import { PreguntasCurso } from "@/components/docente/preguntas-curso";
@@ -27,10 +29,10 @@ import { cn, etiquetaModulo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Panel Docente" };
 
-export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string; hito?: string }> }) {
+export default async function DocentePage({ searchParams }: { searchParams: Promise<{ curso?: string; tab?: string; modulo?: string; hito?: string; semana?: string }> }) {
   const user = await requireDocentePage();
   const params = await searchParams;
-  const tab: TabDocente = (["entregas", "constructor", "estudiantes", "introduccion", "preguntas"] as const).find((t) => t === params.tab) ?? "seguimiento";
+  const tab: TabDocente = (["entregas", "constructor", "estudiantes", "introduccion", "preguntas", "calendario"] as const).find((t) => t === params.tab) ?? "seguimiento";
 
   const mios = await cursosGestionados(user);
   if (!params.curso) {
@@ -89,6 +91,16 @@ export default async function DocentePage({ searchParams }: { searchParams: Prom
       <div className="flex min-h-dvh flex-col">
         {header}
         <EditorIntro datos={datos} curso={{ id: curso.id, titulo: curso.titulo }} hrefVista={hrefIntro(curso.slug)} />
+      </div>
+    );
+  }
+
+  if (tab === "calendario") {
+    const datos = await getCalendarioEditor(curso.id);
+    return (
+      <div className="flex min-h-dvh flex-col">
+        {header}
+        <EditorCalendario datos={datos} curso={{ id: curso.id, slug: curso.slug }} semanaInicial={Number(params.semana) || null} />
       </div>
     );
   }

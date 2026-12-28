@@ -13,6 +13,7 @@ import bcrypt from "bcryptjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTENIDO, VIDEO_DEMO } from "./seed-data";
+import { asegurarSemanasGCH } from "./modulos/semanas";
 import { cargarModulos } from "./modulos/cargar";
 import { asegurarCursos, asegurarIntroGCH, cursoGCH } from "./modulos/cursos";
 
@@ -170,6 +171,7 @@ async function main() {
   // ---------- Módulos 1 a 4 (prisma/modulos/): MÓD 1, 3 y 4 completos + desafío final del MÓD 2 ----------
   console.log("→ Cargando módulos del curso…");
   await cargarModulos(prisma, { estadoNuevo: PRODUCCION ? "Borrador" : "Publicado" });
+  await asegurarSemanasGCH(prisma, gchId);
 
   // ---------- Progreso de prueba (sólo local) ----------
   if (!PRODUCCION) {

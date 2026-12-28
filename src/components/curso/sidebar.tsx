@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, ChevronDown, ChevronRight, Flag, Lock, PlayCircle, Sparkles, Target, Trophy, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronRight, Flag, Lock, PlayCircle, Sparkles, Target, Trophy, X } from "lucide-react";
 import type { EstadoModulo } from "@/lib/progress-engine";
 import { useHoy } from "@/lib/hooks";
 import { cn, esMismoDia, etiquetaModulo, TIPO_LABEL } from "@/lib/utils";
@@ -19,11 +19,12 @@ interface Props {
   activoId: number | null;
   recientes: string[];
   intro: { href: string; conVideo: boolean } | null;
+  hrefSemana: string | null;
   onSelect: (id: number) => void;
   onClose: () => void;
 }
 
-export function Sidebar({ modulo, modulos, estado, activoId, recientes, intro, onSelect, onClose }: Props) {
+export function Sidebar({ modulo, modulos, estado, activoId, recientes, intro, hrefSemana, onSelect, onClose }: Props) {
   const leccionActiva = estado.itemsOrdenados.find((i) => i.id === activoId)?.leccionId;
   const [abiertas, setAbiertas] = useState<Set<number>>(() => new Set(leccionActiva ? [leccionActiva] : []));
   const [leccionPrevia, setLeccionPrevia] = useState(leccionActiva);
@@ -63,6 +64,19 @@ export function Sidebar({ modulo, modulos, estado, activoId, recientes, intro, o
             <span className="block text-xs text-white/75">{intro.conVideo ? "Video de bienvenida y ruta" : "Bienvenida y ruta del curso"}</span>
           </span>
           <ChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      )}
+
+      {hrefSemana && (
+        <Link href={hrefSemana} className="group flex items-center gap-3 rounded-xl border border-line bg-white p-3 transition hover:border-brand/40">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <CalendarDays className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-sm font-bold">Tu semana</span>
+            <span className="block text-xs text-muted">Qué hacer ahora y calendario</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
 

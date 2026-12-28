@@ -14,6 +14,7 @@ export const TABS_TUTORIAL = {
   entregas: { nombre: "Entregas", accion: "Abrir Entregas" },
   preguntas: { nombre: "Preguntas", accion: "Abrir Preguntas" },
   introduccion: { nombre: "Introducción", accion: "Abrir Introducción" },
+  calendario: { nombre: "Calendario", accion: "Abrir Calendario" },
   constructor: { nombre: "Constructor de Módulos", accion: "Abrir el Constructor" },
   estudiantes: { nombre: "Estudiantes", accion: "Abrir Estudiantes" },
 } as const satisfies Record<TabDocente, { nombre: string; accion: string }>;

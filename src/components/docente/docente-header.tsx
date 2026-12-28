@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowLeft, BarChart3, Blocks, Clapperboard, Inbox, MessagesSquare, Repeat, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, Blocks, CalendarDays, Clapperboard, Inbox, MessagesSquare, Repeat, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefCurso, hrefPanelDocente } from "@/lib/catalogo";
 import type { Tutorial } from "@/lib/tutoriales";
 import { AyudaPestana } from "@/components/desarrollo/ayuda-pestana";
 import { Logo } from "@/components/ui/logo";
 
-export type TabDocente = "seguimiento" | "entregas" | "preguntas" | "introduccion" | "constructor" | "estudiantes";
+export type TabDocente = "seguimiento" | "entregas" | "preguntas" | "introduccion" | "calendario" | "constructor" | "estudiantes";
 
 export function DocenteHeader({
   tab,
@@ -29,6 +29,7 @@ export function DocenteHeader({
     { id: "entregas", label: "Entregas", icon: Inbox },
     { id: "preguntas", label: "Preguntas", icon: MessagesSquare },
     { id: "introduccion", label: "Introducción", icon: Clapperboard },
+    { id: "calendario", label: "Calendario", icon: CalendarDays },
     { id: "constructor", label: "Constructor de Módulos", icon: Blocks },
     { id: "estudiantes", label: "Estudiantes", icon: Users },
   ] as const;
@@ -53,18 +54,18 @@ export function DocenteHeader({
             )}
           </h1>
         </div>
-        <nav className="flex gap-2" aria-label="Secciones del panel">
+        <nav className="scrollbar-thin flex max-w-full gap-2 overflow-x-auto" aria-label="Secciones del panel">
           {tabs.map((t) => (
             <Link
               key={t.id}
               href={`${base}&tab=${t.id}`}
               aria-current={tab === t.id ? "page" : undefined}
               className={cn(
-                "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors",
+                "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors",
                 tab === t.id ? "bg-brand text-white shadow-sm" : "border border-line bg-white text-slate-600 hover:bg-slate-50",
               )}
             >
-              <t.icon className="size-4" /> <span className="hidden lg:inline">{t.label}</span>
+              <t.icon className="size-4" /> <span className="sr-only xl:not-sr-only">{t.label}</span>
               {t.id === "preguntas" && pendientes > 0 && (
                 <span
                   className={cn("rounded-full px-1.5 text-[11px] leading-5 font-bold", tab === t.id ? "bg-white text-brand" : "bg-danger text-white")}
