@@ -13,7 +13,7 @@ export async function verificarAcceso(usuario: { id: string; rol: string }, item
     include: {
       modulo: {
         include: {
-          curso: { select: { id: true, estado: true } }, lecciones: { include: { items: { select: { id: true, leccionId: true, title: true, tipoContenido: true, duracionMin: true, orden: true } } } } },
+          curso: { select: { id: true, estado: true } }, lecciones: { include: { items: { select: { id: true, leccionId: true, title: true, tipoContenido: true, duracionMin: true, orden: true, pideEntrega: true } } } } },
       },
     },
   });

@@ -1,18 +1,19 @@
 /**
- * MÓDULO 3 · Motivación, Clima y Gestión del Cambio
+ * MÓDULO 4 · Motivación, Clima y Gestión del Cambio
  * Fuente: Clase 5 (Teorías de motivación), Clase 7 (Desarrollo organizacional),
  * Clase 8 (Plan de gestión de cambio) y Clase 10 (Clima y cultura organizacional, caso Producciones Sigma).
  * Resultados de aprendizaje 5 y 6 del programa.
  */
 import { p, VIDEOS, type ModuloDef } from "./tipos";
-import { M3 } from "./ampliacion";
+import { M4 } from "./ampliacion";
+import { CASO_SIGMA } from "./casos";
 
-export const MOD03: ModuloDef = {
-  codigo: "MOD-03",
+export const MOTIVACION: ModuloDef = {
+  codigo: "MOD-04",
   title: "Motivación, Clima y Gestión del Cambio",
   descripcion:
     "Evaluar el fenómeno de motivación y clima organizacional, y diseñar un plan de gestión del cambio atingente a la implementación de un proyecto: teorías de motivación, clima y cultura, resistencia al cambio, desarrollo organizacional, modelo de Lewin, diagrama de campo de fuerzas y plan de gestión del cambio.",
-  orden: 3,
+  orden: 4,
   leccionesReqDesafio: 4,
   modo: "completo",
   lecciones: [
@@ -65,8 +66,8 @@ export const MOD03: ModuloDef = {
 </table>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Comportamiento organizacional</em>, cap. 9; Robbins, <em>Comportamiento organizacional</em>, caps. 6, 7 y 17.</p>`,
         },
-        M3.l1.lectura,
-        M3.l1.actividad,
+        M4.l1.lectura,
+        M4.l1.actividad,
         {
           title: "1.6 Actividad: ¿Qué teoría lo explica?",
           tipo: "ActividadHTML",
@@ -134,8 +135,8 @@ export const MOD03: ModuloDef = {
 </ul>
 <blockquote>Conecta con el Módulo 1: el gestor que acompaña este proceso ejerce el rol de <strong>agente de cambio</strong>.</blockquote>`,
         },
-        M3.l2.lectura,
-        M3.l2.actividad,
+        M4.l2.lectura,
+        M4.l2.actividad,
         {
           title: "2.6 Actividad: Clima, cultura y resistencia",
           tipo: "ActividadHTML",
@@ -202,8 +203,8 @@ export const MOD03: ModuloDef = {
 <blockquote>Las fuerzas no pueden ser supuestos: su redacción debe ser justa, precisa y concisa.</blockquote>
 <p><strong>Para profundizar:</strong> Chiavenato, <em>Comportamiento organizacional</em>, caps. 14 y 15; Robbins, cap. 1.</p>`,
         },
-        M3.l3.lectura,
-        M3.l3.actividad,
+        M4.l3.lectura,
+        M4.l3.actividad,
         {
           title: "3.6 Actividad: Lewin y campo de fuerzas",
           tipo: "ActividadHTML",
@@ -266,8 +267,8 @@ export const MOD03: ModuloDef = {
 </ul>
 <blockquote>Muy importante: un buen plan responde <strong>¿cómo hacemos el cambio?</strong> Su estructura se adapta a cada organización y debe ser flexible ante lo inesperado.</blockquote>`,
         },
-        M3.l4.lectura,
-        M3.l4.actividad,
+        M4.l4.lectura,
+        M4.l4.actividad,
         {
           title: "4.5 Actividad: Arma el plan de cambio",
           tipo: "ActividadHTML",
@@ -283,7 +284,7 @@ export const MOD03: ModuloDef = {
             p(7, "¿Qué pregunta clave debe responder un buen plan de cambio organizacional?", "¿Quién tiene la culpa del problema?", "¿Cuánto cuesta no hacer nada?", "¿Cómo hacemos el cambio?", "C", "El plan es la hoja de ruta: debe dejar claro cómo se hará el cambio."),
           ],
         },
-        M3.l4.hito,
+        M4.l4.trabajo,
       ],
     },
     // ---------------------------------------------------------------- Desafío final
@@ -291,7 +292,7 @@ export const MOD03: ModuloDef = {
       subgrupo: "Desafío final del módulo",
       title: "Desafío final: El caso Producciones Sigma",
       objetivo:
-        "Integrar los Módulos 1, 2 y 3: analizar el caso Producciones Sigma con la mirada del gestor, el diagnóstico y el análisis de problemas, y proponer cómo gestionar el cambio.",
+        "Integrar los cuatro módulos: analizar el caso Producciones Sigma con la mirada del gestor, el diagnóstico y los subsistemas, y proponer cómo gestionar el cambio.",
       items: [
         {
           title: "5.1 Caso: Producciones Sigma S.A.",
@@ -299,24 +300,14 @@ export const MOD03: ModuloDef = {
           duracion: 7,
           html: `<h2>Caso de análisis: Producciones Sigma S.A.</h2>
 <p><em>Caso de análisis de la Clase 10 del curso.</em></p>
-<p>Producciones Sigma S.A. es una empresa manufacturera con más de 20 años en el mercado nacional, especializada en <strong>componentes metálicos para la industria automotriz</strong>. En la última década creció con fuerza: amplió su planta y contrató a <strong>más de 200 empleados nuevos en tres años</strong>.</p>
-<p>A pesar del éxito comercial, hay problemas graves de clima y cultura:</p>
-<ul>
-<li>La <strong>rotación voluntaria subió un 35%</strong> en dos años, sobre todo entre operarios de planta y supervisores.</li>
-<li>Las encuestas de clima muestran <strong>baja satisfacción laboral</strong>, un <strong>liderazgo percibido como autoritario</strong> y poca integración entre áreas.</li>
-<li>Los valores informales (<strong>favoritismo, miedo al error y escasa retroalimentación</strong>) contradicen los valores formales que promueve la empresa: <strong>innovación, trabajo en equipo y mejora continua</strong>.</li>
-<li>Una <strong>reestructuración para reducir costos</strong> cerró un turno completo y redistribuyó al personal de forma forzada, <strong>sin consultar a los líderes de área ni comunicar el motivo</strong>. Se acentuó la percepción de una cultura de control verticalista, que privilegia la eficiencia sobre el bienestar.</li>
-<li>Surgieron <strong>conflictos entre supervisores y operarios</strong> que afectan el rendimiento y la seguridad en planta.</li>
-<li>Hay <strong>resistencia a las mejoras tecnológicas</strong> (digitalización, software de control de producción). Algunos líderes intermedios prefieren los métodos tradicionales y <strong>no promueven la capacitación</strong>, lo que genera brechas generacionales y de competencias. Ciertos mandos medios respaldan informalmente este inmovilismo.</li>
-</ul>
-<p>Ante la presión de los sindicatos y la caída de la productividad, el gerente general encarga a un equipo de análisis organizacional (<strong>tu equipo</strong>) un diagnóstico completo y propuestas de mejora con sustento técnico. La gerencia decidió avanzar en la <strong>digitalización del control de producción</strong>.</p>
-<blockquote><strong>Instrucciones:</strong> la parte 1 integra los Módulos 1 y 2 (gestor, entorno de trabajo, diagnóstico y árbol). La parte 2 aplica el Módulo 3 (motivación, cultura, resistencia y plan de cambio).</blockquote>`,
+${CASO_SIGMA}
+<blockquote><strong>Instrucciones:</strong> la parte 1 integra los Módulos 1, 2 y 3 (gestor, entorno de trabajo, diagnóstico, árbol y subsistemas). La parte 2 aplica el Módulo 4 (motivación, cultura, resistencia y plan de cambio).</blockquote>`,
         },
         {
           title: "5.2 Desafío parte 1: Diagnóstico del caso Sigma",
           tipo: "ActividadHTML",
           duracion: 7,
-          html: `<p>Analiza el caso con lo aprendido en los Módulos 1 y 2.</p>`,
+          html: `<p>Analiza el caso con lo aprendido en los Módulos 1, 2 y 3.</p>`,
           quiz: [
             p(1, "Liderazgo autoritario, favoritismo, miedo al error y poca integración entre áreas corresponden, en el modelo de Porras, a…", "Factores sociales", "Entorno físico", "Tecnología del trabajo", "A", "Liderazgo, cultura, confianza y comunicación son factores sociales del entorno de trabajo."),
             p(2, "La reestructuración se decidió sin consultar ni comunicar el motivo. ¿Qué rol de Ulrich faltó ejercer al área de personas?", "Experto en administración y gestión", "Líder de efectividad y socio de los trabajadores", "Ninguno: era una decisión solo financiera", "B", "Gestionar el aporte de los trabajadores y lo que la empresa les entrega implica escucharlos y comunicarles."),
@@ -324,6 +315,7 @@ export const MOD03: ModuloDef = {
             p(4, "En una Matriz de Vester del caso, el «aumento de la rotación voluntaria» probablemente se comporte como un problema…", "Pasivo (dependiente): un efecto que sirve como indicador", "Activo (motriz): causa de fondo", "Indiferente (autónomo)", "A", "La rotación es consecuencia de otros problemas (liderazgo, clima, cultura) y sirve para medir el impacto."),
             p(5, "¿Cuál de estos enunciados está bien formulado para el Árbol de Problemas del caso?", "Falta de capacitación para los mandos medios", "Mandos medios con baja disposición a capacitar a sus equipos", "Necesidad de un nuevo software de producción", "B", "Describe una situación negativa existente; «Falta de…» y «Necesidad de…» esconden la solución."),
             p(6, "La contradicción entre los valores formales (innovación, trabajo en equipo) y los informales (favoritismo, miedo al error) es, ante todo, un problema de…", "Cultura organizacional", "Tecnología del trabajo", "Entorno físico", "A", "La cultura son los valores, creencias y conductas compartidas; aquí lo declarado y lo vivido no coinciden."),
+            p(7, "Los líderes intermedios no promueven la capacitación y aparecen brechas de competencias. ¿En qué subsistema se origina ese problema?", "Integración", "Retención", "Desarrollo", "C", "La capacitación y el desarrollo de las personas pertenecen al subsistema de desarrollo."),
           ],
         },
         {

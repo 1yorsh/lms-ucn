@@ -54,7 +54,7 @@ export async function getLeccionesSemana(cursoId: number, usuarioId: string, lec
   const modulos = await prisma.modulo.findMany({
     where: { cursoId, lecciones: { some: { id: { in: leccionIds } } }, ...(incluirBorradores ? {} : { estado: "Publicado" as const }) },
     include: {
-      lecciones: { include: { items: { select: { id: true, leccionId: true, title: true, tipoContenido: true, duracionMin: true, orden: true } } } },
+      lecciones: { include: { items: { select: { id: true, leccionId: true, title: true, tipoContenido: true, duracionMin: true, orden: true, pideEntrega: true } } } },
       progresos: { where: { usuarioId }, select: { itemId: true, completado: true, puntajeActividad: true, fechaCompletado: true } },
     },
   });
@@ -63,7 +63,9 @@ export async function getLeccionesSemana(cursoId: number, usuarioId: string, lec
     const estado = calcularEstado(m, m.progresos.map((p) => ({ ...p, fechaCompletado: p.fechaCompletado?.toISOString() ?? null })));
     for (const l of estado.lecciones) {
       const abierta = (i: ItemLite) => !estado.bloqueos.get(i.id);
-      const destino = l.items.find((i) => abierta(i) && !estado.completados.has(i.id)) ?? l.items.find(abierta);
+      // Los trabajos aplicados siempre están abiertos: no indican si la lección ya se puede empezar.
+      const propias = l.items.some((i) => !i.pideEntrega) ? l.items.filter((i) => !i.pideEntrega) : l.items;
+      const destino = propias.find((i) => abierta(i) && !estado.completados.has(i.id)) ?? l.items.find((i) => !estado.completados.has(i.id) && propias.some(abierta) && abierta(i)) ?? propias.find(abierta);
       const { total, completados } = estado.statsLeccion.get(l.id)!;
       porId.set(l.id, {
         id: l.id,

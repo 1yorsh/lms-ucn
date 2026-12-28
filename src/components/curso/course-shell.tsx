@@ -71,7 +71,7 @@ export function CourseShell({ modulo, modulos, progresosIniciales, recientesInic
     if (!activo) return;
     const sig = siguienteItem(estado, activo.id);
     if (!sig) return toast("¡Llegaste al final del módulo! 🎉", "success");
-    if (estado.bloqueos.get(sig.id) && !estado.completados.has(activo.id)) {
+    if (estado.bloqueos.get(sig.id) && !activo.pideEntrega && !estado.completados.has(activo.id)) {
       return toast("Completa esta píldora antes de avanzar: es obligatoria para desbloquear la siguiente.", "lock");
     }
     abrirItem(sig.id);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, Check, ChevronDown, ChevronRight, Flag, Lock, PlayCircle, Sparkles, Target, Trophy, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronRight, FileUp, Flag, Lock, PlayCircle, Sparkles, Target, Trophy, X } from "lucide-react";
 import type { EstadoModulo } from "@/lib/progress-engine";
 import { useHoy } from "@/lib/hooks";
 import { cn, esMismoDia, etiquetaModulo, TIPO_LABEL } from "@/lib/utils";
@@ -105,6 +105,23 @@ export function Sidebar({ modulo, modulos, estado, activoId, recientes, intro, h
       </nav>
 
       <MetaDiaria recientes={recientes} />
+
+      {/* Trabajos aplicados: abiertos desde el inicio del módulo */}
+      {estado.itemsOrdenados.filter((i) => i.pideEntrega).map((i) => (
+        <button
+          key={i.id}
+          onClick={() => onSelect(i.id)}
+          className="flex w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left transition hover:border-brand/40"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            {estado.completados.has(i.id) ? <Check className="size-5" aria-hidden /> : <FileUp className="size-5" aria-hidden />}
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-sm font-bold">{i.title.replace(/^\d+\.\d+\s+/, "")}</span>
+            <span className="mt-0.5 block text-xs text-muted">{estado.completados.has(i.id) ? "Listo" : "Ya puedes avanzar en él"}</span>
+          </span>
+        </button>
+      ))}
 
       {/* Temario en acordeón */}
       <div className="space-y-2.5">

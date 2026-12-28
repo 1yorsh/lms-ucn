@@ -6,6 +6,7 @@
  */
 import { p, VIDEOS, type ModuloDef } from "./tipos";
 import { M1 } from "./ampliacion";
+import { CASO_FRUTICOLA } from "./casos";
 
 export const MOD01: ModuloDef = {
   codigo: "MOD-01",
@@ -262,7 +263,7 @@ export const MOD01: ModuloDef = {
             p(6, "Frente a equipos diversos en edad, género, cultura o profesión, la clase propone…", "Formar equipos lo más parecidos posible", "Evitar la diversidad para reducir conflictos", "Valorar la diferencia como un potencial", "C", "Adaptarse a personas distintas a uno es un desafío y, a la vez, una fuente de potencial."),
           ],
         },
-        M1.l4.hito,
+        M1.l4.trabajo,
       ],
     },
     // ---------------------------------------------------------------- Desafío final
@@ -278,18 +279,7 @@ export const MOD01: ModuloDef = {
           duracion: 6,
           html: `<h2>Caso: Frutícola Valle del Elqui</h2>
 <p><em>Caso ficticio con fines formativos.</em></p>
-<p>Frutícola Valle del Elqui es una empresa familiar de la Región de Coquimbo que produce y embala uva de mesa. Tiene <strong>25 trabajadores permanentes</strong> y, en temporada de cosecha, contrata a unos <strong>60 temporeros</strong>.</p>
-<ul>
-<li>El dueño, don Hernán, <strong>toma todas las decisiones</strong>. Los supervisores solo transmiten órdenes y los trabajadores ejecutan. Hay muchos niveles de jefatura para una empresa pequeña.</li>
-<li>Los temporeros se contratan <strong>solo para la cosecha, sin inducción ni capacitación</strong>. Cada año llegan personas nuevas que cometen los mismos errores de embalaje.</li>
-<li>En la sala de embalaje hace <strong>mucho calor</strong> en verano y la iluminación es deficiente.</li>
-<li>El bono se paga <strong>solo por cajas embaladas</strong>, sin considerar la calidad. Este año aumentaron los rechazos de fruta.</li>
-<li>El supervisor de packing <strong>no da retroalimentación</strong> y el equipo desconfía de él.</li>
-<li>La empresa acaba de cerrar un <strong>contrato de exportación con clientes asiáticos</strong> que exigen certificaciones de calidad e inocuidad, y la gerencia quiere implementar un <strong>software de trazabilidad</strong>.</li>
-<li>Paula, la encargada de personas, hoy <strong>solo gestiona contratos y sueldos</strong>.</li>
-<li>Don Hernán repite que «los temporeros no se comprometen, da lo mismo capacitarlos».</li>
-</ul>
-<p>Paula quiere proponer un <strong>programa de capacitación y un plan de carrera</strong> para los temporeros que vuelven cada temporada, y te pide ayuda para analizar la situación con lo aprendido en el módulo.</p>
+${CASO_FRUTICOLA}
 <blockquote><strong>Instrucciones:</strong> el desafío tiene dos partes. Ten este caso a mano mientras respondes.</blockquote>`,
         },
         {

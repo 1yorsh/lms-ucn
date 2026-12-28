@@ -14,14 +14,14 @@ import { quizSchema } from "../../src/lib/quiz";
 import type { LeccionDef, ModuloDef } from "./tipos";
 import { MOD01 } from "./mod01";
 import { MOD02 } from "./mod02-desafio";
-import { MOD03 } from "./mod03";
-import { MOD04 } from "./mod04";
+import { SUBSISTEMAS } from "./subsistemas";
+import { MOTIVACION } from "./motivacion";
 import { cursoGCH } from "./cursos";
 import { aplicarAmpliaciones, datosItem } from "./ampliar";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-export const MODULOS: ModuloDef[] = [MOD01, MOD02, MOD03, MOD04];
+export const MODULOS: ModuloDef[] = [MOD01, MOD02, SUBSISTEMAS, MOTIVACION];
 
 export interface OpcionesCarga {
   /** Estado de los módulos que se crean desde cero. */

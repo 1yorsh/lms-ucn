@@ -60,7 +60,7 @@ export function EntregaHito({ itemId, usuarioId, rubrica, fechaLimite, onProgres
   return (
     <section className="mt-8 rounded-xl border-2 border-brand/25 bg-brand-softer/50 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lg font-bold text-ink">Entrega del hito</h3>
+        <h3 className="text-lg font-bold text-ink">Entrega del trabajo aplicado</h3>
         {fechaLimite && (
           <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold", vencida ? "bg-danger-soft text-danger" : "bg-white text-slate-600")}>
             <CalendarClock className="size-4" /> Fecha límite: {formatFechaHora(fechaLimite)}
