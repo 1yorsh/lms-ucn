@@ -17,7 +17,7 @@ La asignación docente/estudiante por curso vive en la tabla `inscripciones`. Es
 
 | Ruta | Quién | Qué hace |
 |---|---|---|
-| `/login` | todos | Acceso con correo y contraseña (y Microsoft 365 opcional) |
+| `/login` | todos | Acceso con correo y contraseña (y Google o Microsoft 365 opcional) |
 | `/cursos` | todos | Portafolio: cursos propios y resto de la malla |
 | `/curso?c=<slug>` | inscritos, docentes del curso, admin | Temario en acordeón, bloqueos, meta diaria, visor de video/lectura/quiz |
 | `/docente?curso=<slug>&tab=seguimiento` | docente del curso, admin | KPIs, buscador de estudiantes y desglose por píldora |
@@ -29,14 +29,14 @@ La asignación docente/estudiante por curso vive en la tabla `inscripciones`. Es
 ## Stack
 
 Next.js 15 (App Router, Server Actions) · TypeScript · Tailwind CSS 4 · Lucide · Prisma 6 + PostgreSQL ·
-Auth.js v5 (JWT, credenciales + Microsoft Entra ID opcional) · Zod · sanitize-html.
+Auth.js v5 (JWT, credenciales + Google o Microsoft Entra ID opcionales) · Zod · sanitize-html.
 
 ## Puesta en marcha local
 
 Requisitos: Node 20+ y Docker (o cualquier PostgreSQL 14+).
 
 ```bash
-docker compose up -d          # PostgreSQL 16 en localhost:5432 (usuario/clave/db: lms)
+docker compose -f docker-compose.dev.yml up -d   # PostgreSQL 16 en localhost:5432 (usuario/clave/db: lms)
 cp .env.example .env          # y cambia AUTH_SECRET (npx auth secret)
 npm install
 npx prisma migrate dev        # crea las tablas
@@ -54,7 +54,8 @@ Cuentas demo (contraseña `Lms2026!`):
 
 `npm run db:seed` sólo corre sobre una base vacía. Para borrar todo y recrear los datos demo usa `npm run db:reseed`.
 
-**Producción:** sigue la guía paso a paso en [DEPLOY.md](DEPLOY.md) (Neon + Vercel + dominio UCN + Microsoft 365).
+**Producción:** [INSTALACION-UCN.md](INSTALACION-UCN.md) para un servidor propio con Docker, o
+[DEPLOY.md](DEPLOY.md) para Neon + Vercel.
 
 ### Usuarios desde la terminal
 

@@ -1,5 +1,6 @@
 import { Download, FileText } from "lucide-react";
 import { formatoBytes, type Adjunto } from "@/lib/archivos";
+import { conBase } from "@/lib/ruta-base";
 
 /** Archivos que el docente adjuntó a la píldora (PDF, presentaciones, plantillas…). */
 export function ListaAdjuntos({ adjuntos }: { adjuntos: Adjunto[] }) {
@@ -11,7 +12,7 @@ export function ListaAdjuntos({ adjuntos }: { adjuntos: Adjunto[] }) {
         {adjuntos.map((a) => (
           <li key={a.url}>
             <a
-              href={a.url}
+              href={conBase(a.url)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 rounded-lg border border-line bg-white px-3 py-2.5 text-sm hover:border-brand/40 hover:bg-brand-softer"

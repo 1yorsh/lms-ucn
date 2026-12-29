@@ -4,14 +4,15 @@ import { useRef } from "react";
 import { marcarTutorialVisto } from "@/server/actions/tutoriales";
 import type { Tutorial } from "@/lib/tutoriales";
 import { cn } from "@/lib/utils";
+import { conBase } from "@/lib/ruta-base";
 
 /** Reproductor de un tutorial: al llegar al 90 % queda marcado como visto. */
 export function VideoTutorial({ tutorial, className }: { tutorial: Tutorial; className?: string }) {
   const marcado = useRef(false);
   return (
     <video
-      src={tutorial.videoUrl}
-      poster={tutorial.portadaUrl ?? undefined}
+      src={conBase(tutorial.videoUrl)}
+      poster={conBase(tutorial.portadaUrl)}
       controls
       playsInline
       preload="metadata"

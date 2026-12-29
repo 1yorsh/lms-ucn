@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+archivos
+.env*
+.vercel
+*.md
+*.tsbuildinfo
+docker-compose*.yml

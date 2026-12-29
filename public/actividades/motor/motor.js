@@ -130,7 +130,7 @@
         fin(nota, "Tu nota combina la parte 1 (" + notaBase + "%, primer intento) y el desafío de aplicación (" + pd + "%).");
       });
     },
-    ucenin: function (html) { var d = el("div", "ucenin"); d.innerHTML = '<img class="av" src="/actividades/motor/ucenin.png" alt="" aria-hidden="true"><div>' + html + "</div>"; return d; },
+    ucenin: function (html) { var d = el("div", "ucenin"); d.innerHTML = '<img class="av" src="motor/ucenin.png" alt="" aria-hidden="true"><div>' + html + "</div>"; return d; },
     iniciar: function (cfg) {
       LMS.encabezado(cfg.titulo, cfg.etiqueta);
       var main = el("main"); document.body.appendChild(main);

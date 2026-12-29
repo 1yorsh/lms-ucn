@@ -10,7 +10,8 @@ import { sanitizarHtml } from "@/lib/sanitize";
 import { resolverActividad } from "@/lib/actividad";
 import { parseQuiz, quizSchema } from "@/lib/quiz";
 import { esRutaLocal } from "@/lib/video";
-import { adjuntoSchema, parseAdjuntos, prefijoContenido, rubricaSchema } from "@/lib/archivos";
+import { ALMACEN_LOCAL, adjuntoSchema, parseAdjuntos, prefijoContenido, rubricaSchema } from "@/lib/archivos";
+import { rutaDeUrl } from "../services/almacen-local";
 import { borrarBlobs } from "../services/archivos";
 import type { ActionResult } from "../types";
 
@@ -125,8 +126,9 @@ const itemSchema = z
     }
   });
 
-/** Los archivos subidos deben estar en la carpeta del curso dentro de Vercel Blob. */
+/** Los archivos subidos deben estar en la carpeta del curso dentro del almacén. */
 function esArchivoDelCurso(url: string, cursoId: number) {
+  if (ALMACEN_LOCAL && url.startsWith("/")) return !!rutaDeUrl(url)?.startsWith(prefijoContenido(cursoId));
   try {
     const u = new URL(url);
     return u.hostname.endsWith(".blob.vercel-storage.com") && decodeURIComponent(u.pathname.slice(1)).startsWith(prefijoContenido(cursoId));

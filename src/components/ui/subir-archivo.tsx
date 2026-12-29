@@ -2,9 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
-import { upload } from "@vercel/blob/client";
 import { Button, type ButtonProps } from "./button";
-import { accesoEntregas } from "@/server/actions/entregas";
+import { subirArchivo } from "@/lib/subir";
 import { nombreSeguro, formatoBytes, prefijoContenido, prefijoEntrega, PREFIJO_TUTORIALES, type DestinoSubida } from "@/lib/archivos";
 
 export interface ArchivoSubido {
@@ -30,7 +29,7 @@ export function carpetaDestino(destino: DestinoSubida, usuarioId?: string) {
 }
 
 /**
- * Botón que abre el selector de archivos y sube directo a Vercel Blob mostrando el avance.
+ * Botón que abre el selector de archivos y sube directo al almacén mostrando el avance.
  * `usuarioId` sólo se usa en las entregas (carpeta propia del estudiante).
  */
 export function BotonSubir({
@@ -58,16 +57,8 @@ export function BotonSubir({
     let activa = true; // el último aviso de avance puede llegar cuando la subida ya terminó
     setAvance(0);
     try {
-      // Las entregas de estudiantes son privadas: sólo las abren su autor y el docente.
-      const access = destino.tipo === "entrega" ? await accesoEntregas() : "public";
-      const blob = await upload(carpeta + nombreSeguro(file.name), file, {
-        access,
-        handleUploadUrl: "/api/subir",
-        clientPayload: JSON.stringify(destino),
-        multipart: file.size > 20 * 1024 * 1024,
-        onUploadProgress: (p) => activa && setAvance(Math.round(p.percentage)),
-      });
-      await onSubido({ url: blob.url, nombre: file.name, bytes: file.size, tipo: file.type || null });
+      const url = await subirArchivo(carpeta + nombreSeguro(file.name), file, destino, (pct) => activa && setAvance(Math.round(pct)));
+      await onSubido({ url, nombre: file.name, bytes: file.size, tipo: file.type || null });
     } catch (e) {
       onError(mensajeError(e, max));
     } finally {

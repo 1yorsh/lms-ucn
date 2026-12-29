@@ -10,6 +10,7 @@ import { companerosDeEquipo, enviarEntrega, miEntrega } from "@/server/actions/e
 import type { ProgresoLite } from "@/lib/progress-engine";
 import type { EntregaVista } from "@/server/types";
 import { cn, formatFechaHora } from "@/lib/utils";
+import { conBase } from "@/lib/ruta-base";
 
 const ESTADO = {
   Enviada: { label: "Entregada, esperando corrección", cls: "bg-brand-soft text-brand" },
@@ -79,7 +80,7 @@ export function EntregaHito({ itemId, usuarioId, rubrica, fechaLimite, onProgres
             <span className={cn("rounded-full px-3 py-1 text-xs font-bold", ESTADO[entrega.estado].cls)}>{ESTADO[entrega.estado].label}</span>
             {entrega.atrasada && <span className="rounded-full bg-danger-soft px-3 py-1 text-xs font-bold text-danger">Entregada después de la fecha límite</span>}
           </div>
-          <a href={entrega.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
+          <a href={conBase(entrega.href)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
             <FileText className="size-4" /> {entrega.archivoNombre} <span className="font-normal text-muted">({formatoBytes(entrega.archivoBytes)})</span>
           </a>
           <p className="text-xs text-muted">

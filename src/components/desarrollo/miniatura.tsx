@@ -2,13 +2,14 @@ import { Clapperboard, Play } from "lucide-react";
 import { formatTiempo } from "@/lib/intro";
 import type { Tutorial } from "@/lib/tutoriales";
 import { cn } from "@/lib/utils";
+import { conBase } from "@/lib/ruta-base";
 
 export function Miniatura({ tutorial, grande, className }: { tutorial: Tutorial; grande?: boolean; className?: string }) {
   return (
     <span className={cn("group/mini relative block aspect-video overflow-hidden rounded-xl bg-slate-900", className)}>
       {tutorial.portadaUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={tutorial.portadaUrl} alt="" className="absolute inset-0 size-full object-cover" />
+        <img src={conBase(tutorial.portadaUrl)} alt="" className="absolute inset-0 size-full object-cover" />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950 text-white/50">
           <Clapperboard className={grande ? "size-14" : "size-7"} strokeWidth={1.5} aria-hidden />

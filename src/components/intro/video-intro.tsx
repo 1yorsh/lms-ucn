@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Clapperboard, Play, RotateCcw } from "lucide-react";
 import { resolverVideo } from "@/lib/video";
 import { formatTiempo, portadaAutomatica, urlConInicio } from "@/lib/intro";
+import { conBase } from "@/lib/ruta-base";
 
 interface Props {
   url: string | null;
@@ -33,7 +34,7 @@ export function VideoIntro({ url, portada, titulo, duracionSeg, sinVideo, onAvan
   const videoRef = useRef<HTMLVideoElement>(null);
   const reportado = useRef(0);
 
-  const imagen = portada || portadaAutomatica(url);
+  const imagen = conBase(portada) || portadaAutomatica(url);
 
   const informar = useCallback(
     (pct: number) => {
@@ -153,7 +154,7 @@ export function VideoIntro({ url, portada, titulo, duracionSeg, sinVideo, onAvan
             <p className="max-w-md text-xl font-bold sm:text-2xl">¿Listo para empezar?</p>
             <div className="flex flex-wrap justify-center gap-3">
               {siguiente && (
-                <a href={siguiente.href} className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-bold text-brand hover:bg-blue-50">
+                <a href={conBase(siguiente.href)} className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-bold text-brand hover:bg-blue-50">
                   {siguiente.texto} <ArrowRight className="size-4" aria-hidden />
                 </a>
               )}

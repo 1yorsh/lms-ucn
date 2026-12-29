@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, LoaderCircle, Maximize2, Minimize2, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { conBase } from "@/lib/ruta-base";
 
 /**
  * Muestra un simulador HTML aislado en un iframe y avisa cuando el estudiante lo termina.
  * La actividad se hace dentro de la página; "Pantalla completa" usa la pantalla completa del
  * navegador sobre el mismo iframe (no se recarga, no se pierde el avance y la nota se guarda igual).
  */
-export function ActividadInteractiva({ src, title, onCompletada }: { src: string; title: string; onCompletada?: (puntaje?: number) => void }) {
+export function ActividadInteractiva({ src: ruta, title, onCompletada }: { src: string; title: string; onCompletada?: (puntaje?: number) => void }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const caja = useRef<HTMLDivElement>(null);
   const cb = useRef(onCompletada);
@@ -22,7 +23,8 @@ export function ActividadInteractiva({ src, title, onCompletada }: { src: string
   const [montado, setMontado] = useState(false);
   // Las actividades del propio sitio necesitan su origen real: sin él, el navegador las trata como
   // de otro sitio y puede bloquear su hoja de estilos y su motor (se veían en blanco en producción).
-  const propia = src.startsWith("/actividades/");
+  const propia = ruta.startsWith("/actividades/");
+  const src = conBase(ruta);
   useEffect(() => setMontado(true), []);
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sesionActual, sesionDocente } from "@/lib/auth-guards";
-import { parseRubrica, prefijoEntrega } from "@/lib/archivos";
+import { parseRubrica, prefijoEntrega, urlArchivoSchema } from "@/lib/archivos";
 import type { ProgresoLite } from "@/lib/progress-engine";
 import { verificarAcceso } from "../services/acceso";
 import { borrarBlobs, entregasPrivadas, verificarBlob } from "../services/archivos";
@@ -58,7 +58,7 @@ export async function companerosDeEquipo(itemIdRaw: number): Promise<ActionResul
 
 const envioSchema = z.object({
   itemId: idSchema,
-  url: z.string().url().max(1000),
+  url: urlArchivoSchema,
   nombre: z.string().trim().min(1).max(200),
   /** Compañeros de equipo (sin quien entrega). */
   integrantes: z.array(z.string().max(100)).max(15, "Máximo 15 compañeros por equipo.").default([]),
