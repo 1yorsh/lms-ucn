@@ -6,7 +6,7 @@ en la misma ruta dentro del servidor: `http://localhost/guanaquero`.
 ## Requisitos
 
 - Docker con Docker Compose v2.24 o posterior.
-- 4 GB de RAM para compilar y 20 GB de disco (ver [Espacio](#espacio-en-disco)).
+- 4 GB de RAM para compilar y 30 GB de disco: unos 10 para la instalación y 20 para datos (ver [Espacio](#espacio-en-disco)).
 - Salida a internet: Docker Hub y npm para compilar, y Google para el ingreso.
 
 ## Instalación
@@ -115,9 +115,14 @@ docker compose exec -T app tar -C /datos -xf - < archivos-AAAA-MM-DD.tar
 | Entregas | máximo 25 MB por archivo, 4 trabajos por equipo en el semestre |
 | Material y videos nuevos de los docentes | máximo 50 MB por documento y 500 MB por video |
 
-Con 60 estudiantes en equipos de 5, las entregas ocupan como máximo 1,2 GB por semestre (12 equipos × 4 trabajos × 25 MB).
-Sumando unos 20 videos nuevos de 25 MB y 300 MB de material, son **2 GB por semestre en el peor caso**:
-5 GB para datos alcanzan para dos semestres.
+Estimación en el peor caso, con 60 estudiantes por curso en equipos de 5 (12 equipos × 4 trabajos × 25 MB = 1,2 GB de entregas):
+
+| Cursos | Primer semestre | Cada semestre siguiente |
+|---|---|---|
+| 1 | 2 GB (entregas, unos 20 videos de 25 MB y 300 MB de material) | 1,2 GB |
+| 4 | 8 GB | 5 GB |
+
+Para datos, 5 GB alcanzan para un curso durante dos semestres. Con cuatro cursos se recomiendan 20 GB, unos tres semestres.
 
 ## Seguridad
 
