@@ -60,11 +60,25 @@ const haceDias = (dias: number, hora = 10, min = 0) => {
 
 const RESET = process.argv.includes("--reset");
 const PRODUCCION = process.argv.includes("--produccion");
+/** Instalación con Docker: si la base ya tiene datos, termina sin error ni cambios. */
+const SI_VACIA = process.argv.includes("--si-vacia");
+/** Deja los módulos visibles para los estudiantes desde el inicio. */
+const PUBLICADO = process.argv.includes("--publicado");
+/** Con ingreso por Google el administrador no necesita contraseña propia. */
+const CON_GOOGLE = !!process.env.AUTH_GOOGLE_ID;
+
+let cargando = false;
 
 async function main() {
   const destino = new URL(process.env.DATABASE_URL ?? "postgresql://?");
   console.log(`→ Base de datos: ${destino.hostname}${destino.pathname}${PRODUCCION ? "  (modo producción)" : ""}`);
-  const existentes = (await prisma.usuario.count()) + (await prisma.modulo.count());
+  let existentes = (await prisma.usuario.count()) + (await prisma.modulo.count());
+  // Una carga anterior que se cortó al principio (sólo el administrador, sin contenido) se repite completa.
+  if (SI_VACIA && (await prisma.usuario.count()) <= 1 && (await prisma.itemContenido.count()) === 0) existentes = 0;
+  if (existentes > 0 && SI_VACIA) {
+    console.log("✓ La base ya tiene datos: no se cambió nada.");
+    return;
+  }
   if (existentes > 0 && !(RESET && !PRODUCCION)) {
     console.error(
       "✗ La base de datos ya tiene datos; el seed no se ejecutó para no borrarlos.\n" +
@@ -74,6 +88,7 @@ async function main() {
     );
     process.exit(1);
   }
+  cargando = true;
   console.log("→ Limpiando datos…");
   await prisma.progresoEstudiante.deleteMany();
   await prisma.itemContenido.deleteMany();
@@ -86,12 +101,12 @@ async function main() {
     const correo = process.env.DOCENTE_CORREO?.trim().toLowerCase();
     const nombre = process.env.DOCENTE_NOMBRE?.trim();
     const password = process.env.DOCENTE_PASSWORD ?? "";
-    if (!correo || !nombre || password.length < 10) {
-      console.error("✗ Define DOCENTE_CORREO, DOCENTE_NOMBRE y DOCENTE_PASSWORD (mínimo 10 caracteres) en .env.produccion");
+    if (!correo || !nombre || (password || !CON_GOOGLE ? password.length < 10 : false)) {
+      console.error("✗ Faltan DOCENTE_CORREO, DOCENTE_NOMBRE o DOCENTE_PASSWORD (mínimo 10 caracteres; opcional si se ingresa con Google)");
       process.exit(1);
     }
     // El docente responsable es además administrador (crea cursos y asigna personas).
-    await prisma.usuario.create({ data: { nombre, correo, rol: "ADMIN", passwordHash: await bcrypt.hash(password, 12) } });
+    await prisma.usuario.create({ data: { nombre, correo, rol: "ADMIN", passwordHash: password ? await bcrypt.hash(password, 12) : null } });
   }
   const passwordHash = PRODUCCION ? "" : await bcrypt.hash(PASSWORD_DEMO, 10);
   const demo = PRODUCCION
@@ -170,7 +185,7 @@ async function main() {
 
   // ---------- Módulos 1 a 4 (prisma/modulos/): MÓD 1, 3 y 4 completos + desafío final del MÓD 2 ----------
   console.log("→ Cargando módulos del curso…");
-  await cargarModulos(prisma, { estadoNuevo: PRODUCCION ? "Borrador" : "Publicado" });
+  await cargarModulos(prisma, { estadoNuevo: PRODUCCION && !PUBLICADO ? "Borrador" : "Publicado" });
   await asegurarSemanasGCH(prisma, gchId);
 
   // ---------- Progreso de prueba (sólo local) ----------
@@ -242,8 +257,13 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
+  .catch(async (e) => {
     console.error(e);
+    // La base partió vacía: se borra lo cargado a medias para poder intentarlo de nuevo.
+    if (SI_VACIA && cargando) {
+      await prisma.modulo.deleteMany().catch(() => {});
+      await prisma.usuario.deleteMany().catch(() => {});
+    }
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());

@@ -1,3 +1,5 @@
+import { conBase } from "./ruta-base";
+
 /** Ruta absoluta dentro del mismo sitio ("/videos/x.mp4"), sin permitir "//otro-dominio". */
 export const esRutaLocal = (url: string) => /^\/(?!\/)\S+$/.test(url.trim());
 
@@ -11,7 +13,7 @@ export type FuenteVideo =
 export function resolverVideo(url: string | null | undefined): FuenteVideo {
   if (!url) return { tipo: "invalido" };
   // Archivo servido por la propia plataforma (carpeta public/), p. ej. "/videos/capi/01.mp4".
-  if (esRutaLocal(url)) return { tipo: "archivo", src: url.trim() };
+  if (esRutaLocal(url)) return { tipo: "archivo", src: conBase(url.trim()) };
   let u: URL;
   try {
     u = new URL(url.trim());

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { conBase } from "@/lib/ruta-base";
 
 /**
  * Identidad institucional de la Universidad Católica del Norte.
@@ -19,7 +20,7 @@ export const UCN = {
 export function SelloUCN({ className, priority }: { className?: string; priority?: boolean }) {
   return (
     <Image
-      src={UCN.sello}
+      src={conBase(UCN.sello)}
       alt={`Sello de la ${UCN.nombre}`}
       width={320}
       height={320}
@@ -34,7 +35,7 @@ export function SelloUCN({ className, priority }: { className?: string; priority
 export function LogoIngenieria({ className, variante = "color" }: { className?: string; variante?: "color" | "blanco" }) {
   return (
     <Image
-      src={UCN.ingenieria}
+      src={conBase(UCN.ingenieria)}
       alt={`${UCN.unidad}, ${UCN.nombre}`}
       width={500}
       height={219}

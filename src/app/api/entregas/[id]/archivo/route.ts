@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { get } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { error, parseId, usuarioApi } from "@/server/http";
+import { ALMACEN_LOCAL } from "@/lib/archivos";
+import { cabecerasArchivo, responderLocal, rutaDeUrl } from "@/server/services/almacen-local";
 import { accesoCurso, gestiona } from "@/server/services/permisos";
 import { esBlobPrivado, tokenPrivado } from "@/server/services/archivos";
 
-/** Tipos que el navegador puede mostrar sin riesgo; el resto se descarga. */
-const SE_MUESTRAN = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"]);
-
 /** Abre el archivo de una entrega: sólo su equipo y los docentes del curso. */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, res } = await usuarioApi();
   if (res) return res;
   const id = parseId((await params).id);
@@ -21,6 +20,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!e) return error(404, "La entrega no existe");
   if (e.usuarioId !== user.id && !e.integrantes.includes(user.id) && !gestiona(await accesoCurso(user, e.item.modulo.cursoId))) return error(403, "No puedes ver esta entrega");
 
+  // Entregas en el disco del servidor (instalación con Docker).
+  const ruta = ALMACEN_LOCAL ? rutaDeUrl(e.archivoUrl) : null;
+  if (ruta) return (await responderLocal(req, ruta, e.archivoNombre)) ?? error(404, "No se encontró el archivo de la entrega");
+
   // Entregas antiguas (almacén público): se redirige como antes.
   if (!esBlobPrivado(e.archivoUrl)) {
     return NextResponse.redirect(e.archivoUrl, { headers: { "Cache-Control": "private, no-store" } });
@@ -30,17 +33,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const r = await get(e.archivoUrl, { access: "private", token: tokenPrivado() }).catch(() => null);
   if (!r || r.statusCode !== 200) return error(404, "No se encontró el archivo de la entrega");
   const tipo = (r.blob.contentType || "application/octet-stream").split(";")[0].trim().toLowerCase();
-  const disposicion = SE_MUESTRAN.has(tipo) ? "inline" : "attachment";
   return new NextResponse(r.stream, {
-    headers: {
-      "Content-Type": tipo,
-      "Content-Length": String(r.blob.size),
-      "Content-Disposition": `${disposicion}; filename*=UTF-8''${encodeURIComponent(e.archivoNombre)}`,
-      "X-Content-Type-Options": "nosniff",
-      // Aunque alguien lograra subir algo dañino, el navegador no ejecutará scripts desde aquí.
-      // (El visor de PDF de Chrome no abre con "sandbox", por eso el PDF queda fuera; su contenido ya se verificó.)
-      ...(tipo === "application/pdf" ? {} : { "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self' data:" }),
-      "Cache-Control": "private, no-store",
-    },
+    headers: { ...cabecerasArchivo(tipo, e.archivoNombre), "Content-Length": String(r.blob.size) },
   });
 }

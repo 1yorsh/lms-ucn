@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { upload } from "@vercel/blob/client";
 import { ArrowLeft, Clapperboard, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BotonSubir, carpetaDestino } from "@/components/ui/subir-archivo";
+import { subirArchivo } from "@/lib/subir";
 import { useToast } from "@/components/ui/toast";
 import { Field, Input, Select, Textarea, Toggle } from "@/components/docente/form-fields";
 import { ACCEPT_IMAGEN, ACCEPT_VIDEO_TUTORIAL, MAX_IMAGEN, MAX_VIDEO } from "@/lib/archivos";
@@ -14,6 +14,7 @@ import { capturarVideo } from "@/lib/capturar-video";
 import { formatTiempo } from "@/lib/intro";
 import { GRUPOS, IDS_TAB, TABS_TUTORIAL, type GrupoTutorial, type Tutorial } from "@/lib/tutoriales";
 import { guardarTutorial } from "@/server/actions/tutoriales";
+import { conBase } from "@/lib/ruta-base";
 
 const PORTADA = { tipo: "tutorial" } as const;
 
@@ -38,9 +39,7 @@ export function FormTutorial({ tutorial }: { tutorial: Tutorial | null }) {
     const { duracionSeg, portada: imagen } = (await captura.current) ?? { duracionSeg: 0, portada: null };
     let nueva: string | null = null;
     if (imagen) {
-      nueva = await upload(carpetaDestino(PORTADA) + imagen.name, imagen, { access: "public", handleUploadUrl: "/api/subir", clientPayload: JSON.stringify(PORTADA) })
-        .then((b) => b.url)
-        .catch(() => null);
+      nueva = await subirArchivo(carpetaDestino(PORTADA) + imagen.name, imagen, PORTADA).catch(() => null);
     }
     setVideo({ url, duracionSeg });
     setPortada(nueva);
@@ -106,7 +105,7 @@ export function FormTutorial({ tutorial }: { tutorial: Tutorial | null }) {
 
         <div className="space-y-4 rounded-card border border-line bg-white p-5">
           {video.url ? (
-            <video key={video.url} src={video.url} poster={portada ?? undefined} controls playsInline preload="metadata" className="aspect-video w-full rounded-lg bg-slate-900" />
+            <video key={video.url} src={conBase(video.url)} poster={conBase(portada)} controls playsInline preload="metadata" className="aspect-video w-full rounded-lg bg-slate-900" />
           ) : (
             <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-lg bg-slate-100 text-sm text-muted">
               <Clapperboard className="size-8" strokeWidth={1.5} aria-hidden /> Aún no hay video

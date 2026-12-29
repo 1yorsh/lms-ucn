@@ -1,5 +1,7 @@
 import "server-only";
 import { del, get, head } from "@vercel/blob";
+import { ALMACEN_LOCAL, PREFIJO_LOCAL } from "@/lib/archivos";
+import { borrarLocal, infoLocal, primerosBytesLocal, rutaDeUrl } from "./almacen-local";
 
 /**
  * Entregas de estudiantes en un almacén PRIVADO de Vercel Blob.
@@ -26,10 +28,11 @@ const opciones = (url: string) => (esBlobPrivado(url) ? { token: tokenPrivado() 
 
 /**
  * Comprueba que una URL recibida del navegador sea un archivo de NUESTRO almacén
- * Vercel Blob, que esté dentro de la carpeta esperada y que su contenido corresponda
+ * (Vercel Blob o el disco del servidor), que esté dentro de la carpeta esperada y que su contenido corresponda
  * al tipo declarado (un PDF que de verdad sea PDF). Devuelve sus datos reales.
  */
 export async function verificarBlob(url: string, prefijo: string) {
+  if (ALMACEN_LOCAL) return verificarLocal(url, prefijo);
   let u: URL;
   try {
     u = new URL(url);
@@ -48,9 +51,23 @@ export async function verificarBlob(url: string, prefijo: string) {
   const inicio = await primerosBytes(info.url);
   if (!inicio || !contenidoCoincide(tipo, inicio)) {
     await borrarBlobs([info.url]);
-    throw new Error("El archivo no es lo que dice ser (su contenido no corresponde a su tipo). Revísalo y súbelo de nuevo.");
+    throw new Error(NO_COINCIDE);
   }
   return { url: info.url, bytes: info.size, tipo, ruta };
+}
+
+const NO_COINCIDE = "El archivo no es lo que dice ser (su contenido no corresponde a su tipo). Revísalo y súbelo de nuevo.";
+
+async function verificarLocal(url: string, prefijo: string) {
+  const ruta = rutaDeUrl(url);
+  if (!ruta?.startsWith(prefijo)) throw new Error("El archivo no corresponde a esta entrega.");
+  const info = await infoLocal(ruta);
+  if (!info) throw new Error("No se encontró el archivo subido. Intenta subirlo de nuevo.");
+  if (!contenidoCoincide(info.tipo, await primerosBytesLocal(ruta, 512))) {
+    await borrarLocal(ruta);
+    throw new Error(NO_COINCIDE);
+  }
+  return { url: PREFIJO_LOCAL + ruta, bytes: info.bytes, tipo: info.tipo, ruta };
 }
 
 /** Lee sólo el comienzo del archivo (suficiente para reconocer su formato). */
@@ -114,6 +131,10 @@ export function contenidoCoincide(tipo: string | null, b: Uint8Array): boolean {
 
 /** Borra archivos del almacén sin interrumpir la acción si falla (p. ej. ya no existen). */
 export async function borrarBlobs(urls: (string | null | undefined)[]) {
+  if (ALMACEN_LOCAL) {
+    const rutas = urls.map((u) => (u ? rutaDeUrl(u) : null)).filter((r): r is string => !!r);
+    await Promise.all(rutas.map((r) => borrarLocal(r).catch((e) => console.error("[archivos] no se pudo borrar", e))));
+  }
   const lista = urls.filter((u): u is string => !!u && /\.blob\.vercel-storage\.com\//.test(u));
   if (!lista.length) return;
   const privados = lista.filter(esBlobPrivado);

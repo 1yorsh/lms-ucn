@@ -2,6 +2,7 @@
 
 import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn, signOut } from "@/auth";
+import { conBase, sinBase } from "@/lib/ruta-base";
 import { BLOQUEO_MIN, MAX_FALLOS } from "@/server/services/limite-login";
 
 export type LoginState = { error?: string; email?: string } | undefined;
@@ -11,9 +12,10 @@ const destinoSeguro = (v: FormDataEntryValue | null) => {
   const s = typeof v === "string" ? v : "";
   try {
     const u = new URL(s, "http://local");
-    return u.pathname.startsWith("/") && !u.pathname.startsWith("//") && u.pathname !== "/login" ? u.pathname + u.search : "/cursos";
+    const ruta = sinBase(u.pathname);
+    return conBase(ruta.startsWith("/") && !ruta.startsWith("//") && ruta !== "/login" ? ruta + u.search : "/cursos");
   } catch {
-    return "/cursos";
+    return conBase("/cursos");
   }
 };
 
@@ -44,6 +46,10 @@ export async function loginMicrosoft(formData: FormData) {
   await signIn("microsoft-entra-id", { redirectTo: destinoSeguro(formData.get("callbackUrl")) });
 }
 
+export async function loginGoogle(formData: FormData) {
+  await signIn("google", { redirectTo: destinoSeguro(formData.get("callbackUrl")) });
+}
+
 export async function logoutAction() {
-  await signOut({ redirectTo: "/login" });
+  await signOut({ redirectTo: conBase("/login") });
 }

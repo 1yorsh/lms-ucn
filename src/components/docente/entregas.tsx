@@ -11,6 +11,7 @@ import { corregirEntrega } from "@/server/actions/entregas";
 import type { EntregaVista, FilaEntregaDocente, HitoDocente } from "@/server/types";
 import { cn, formatFechaHora } from "@/lib/utils";
 import { Field, Input, Textarea } from "./form-fields";
+import { conBase } from "@/lib/ruta-base";
 
 const ESTADO = {
   sin: { label: "Sin entrega", cls: "bg-slate-100 text-slate-500" },
@@ -137,7 +138,7 @@ function Correccion({ fila, entrega, hito }: { fila: FilaEntregaDocente; entrega
     <article className="space-y-5 rounded-[14px] border border-line bg-white p-5 sm:p-6">
       <header className="space-y-2">
         <h2 className="text-lg font-bold">{fila.nombre}</h2>
-        <a href={entrega.href} target="_blank" rel="noopener noreferrer" className="flex w-fit items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-softer">
+        <a href={conBase(entrega.href)} target="_blank" rel="noopener noreferrer" className="flex w-fit items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-softer">
           <FileText className="size-4" /> {entrega.archivoNombre}
           <span className="font-normal text-muted">({formatoBytes(entrega.archivoBytes)})</span>
           <Download className="size-4" />

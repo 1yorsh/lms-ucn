@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 /**
- * Archivos del LMS (Vercel Blob).
+ * Archivos del LMS. Se guardan en Vercel Blob o, en un servidor propio, en su disco
+ * (ALMACEN_LOCAL; ver src/server/services/almacen-local.ts).
  *  - contenido: videos y documentos que el docente sube desde el Panel Docente.
  *  - tutorial:  video o portada de Desarrollo docente (sólo ADMIN).
  *  - entrega:   archivo que el estudiante sube en un hito del trabajo aplicado.
@@ -69,10 +70,21 @@ export function formatoBytes(n: number) {
   return `${(n / MB).toFixed(n < 10 * MB ? 1 : 0).replace(".", ",")} MB`;
 }
 
+/** Con almacenamiento local los archivos se guardan en el disco del servidor. Se fija al compilar. */
+export const ALMACEN_LOCAL = process.env.NEXT_PUBLIC_ALMACEN === "local";
+/** Dirección de los archivos guardados en el servidor: /api/archivos/<ruta dentro del almacén>. */
+export const PREFIJO_LOCAL = "/api/archivos/";
+
+/** Archivo subido: enlace https de Vercel Blob o una ruta de este servidor. */
+export const urlArchivoSchema = z
+  .string()
+  .max(1000)
+  .refine((v) => v.startsWith(PREFIJO_LOCAL) || z.string().url().safeParse(v).success, "La dirección del archivo no es válida.");
+
 // ---------- Adjuntos de una píldora ----------
 export const adjuntoSchema = z.object({
   nombre: z.string().trim().min(1).max(200),
-  url: z.string().url().max(1000),
+  url: urlArchivoSchema,
   bytes: z.number().int().min(0),
   tipo: z.string().max(200).nullable().optional(),
 });

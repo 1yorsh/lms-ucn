@@ -1,5 +1,6 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import type { Provider } from "next-auth/providers";
 import bcrypt from "bcryptjs";
@@ -51,20 +52,25 @@ const providers: Provider[] = [
 export const entraIdHabilitado = !!process.env.AUTH_MICROSOFT_ENTRA_ID_ID;
 if (entraIdHabilitado) providers.push(MicrosoftEntraID);
 
-const docentesPorCorreo = (process.env.DOCENTES_EMAILS ?? "")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
+// Opcional: cuentas Google de la universidad (Google Workspace).
+export const googleHabilitado = !!process.env.AUTH_GOOGLE_ID;
+if (googleHabilitado) providers.push(Google({ authorization: { params: { scope: "openid email profile", prompt: "select_account" } } }));
+
+const lista = (v: string | undefined) => (v ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+const docentesPorCorreo = lista(process.env.DOCENTES_EMAILS);
+/** Sólo entran con Google los correos de estos dominios: cualquiera puede tener una cuenta de Google. */
+const dominiosGoogle = lista(process.env.DOMINIOS_GOOGLE || "ucn.cl,alumnos.ucn.cl");
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers,
   callbacks: {
     ...authConfig.callbacks,
-    async signIn({ user, account }) {
-      if (account?.provider !== "microsoft-entra-id") return true;
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "credentials") return true;
       const correo = user.email?.toLowerCase();
       if (!correo) return false;
+      if (account?.provider === "google" && (profile?.email_verified !== true || !dominiosGoogle.includes(correo.split("@")[1]))) return false;
       await prisma.usuario.upsert({
         where: { correo },
         update: { ultimoAcceso: new Date(), nombre: user.name ?? undefined },

@@ -29,7 +29,19 @@ class SinModuloCero {
   }
 }
 
+/** RUTA_BASE: "guanaquero", "/guanaquero" o vacía si el LMS ocupa todo el dominio. */
+const rutaBase = (process.env.RUTA_BASE ?? "").trim().replace(/^\/+|\/+$/g, "");
+if (rutaBase && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(rutaBase)) {
+  throw new Error("RUTA_BASE sólo admite minúsculas, números y guiones. Ejemplo: guanaquero");
+}
+const basePath = rutaBase ? `/${rutaBase}` : "";
+/** Dirección pública: permite los formularios aunque el proxy de la universidad no reenvíe el nombre del sitio. */
+const sitio = URL.canParse(process.env.AUTH_URL ?? "") ? new URL(process.env.AUTH_URL!).host : null;
+
 const nextConfig: NextConfig = {
+  basePath,
+  env: { NEXT_PUBLIC_RUTA_BASE: basePath },
+  ...(process.env.SALIDA_DOCKER === "1" ? { output: "standalone" as const } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   webpack(config) {
@@ -37,7 +49,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   experimental: {
-    serverActions: { bodySizeLimit: "2mb" },
+    serverActions: { bodySizeLimit: "2mb", ...(sitio ? { allowedOrigins: [sitio] } : {}) },
   },
   async headers() {
     return [
@@ -47,6 +59,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
     ];
